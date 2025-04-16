@@ -26,7 +26,7 @@ function Login() {
                     // 텍스트 응답에서 로그인 성공을 확인
                     localStorage.setItem("token", "your_token") // 실제 토큰 값 설정 필요
                     alert("로그인 성공!")
-                    window.location.href = "/"
+                    window.location.href = "/"  //로그인 성공시 메인화면
                 } else {
                     throw new Error("로그인 실패")
                 }
