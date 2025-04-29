@@ -13,7 +13,7 @@ function Login() {
 
         console.log("로그인 시도:", { email, password })
 
-        fetch("http://localhost:8080/api/auth/login", {
+        fetch("http://localhost:8080/api/users/login", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",

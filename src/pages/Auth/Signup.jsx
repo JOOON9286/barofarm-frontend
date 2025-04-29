@@ -21,7 +21,7 @@ function Signup() {
 
         console.log("회원가입 시도:", { email, password, name, phone })
 
-        fetch('http://localhost:8080/api/auth/register', {
+        fetch('http://localhost:8080/api/users/register', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -50,7 +50,6 @@ function Signup() {
                 <div className="logo-container">
                     <img src="/logo.svg" alt="BAROFARM 로고" className="logo" />
                 </div>
-
                 <h2 className="auth-title">회원가입</h2>
 
                 <form onSubmit={handleSubmit} className="auth-form">
