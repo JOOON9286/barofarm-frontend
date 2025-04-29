@@ -47,9 +47,6 @@
     border: 1px solid #eee;
 }
 
-.plan-card.popular {
-    border: 2px solid #4a8f3c;
-}
 
 .popular-badge {
     position: absolute;
@@ -209,4 +206,28 @@
     .plan-name {
         font-size: 1.3rem;
     }
+}
+
+
+.plans-grid {
+    align-items: stretch;
+}
+
+.plan-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+/* hover 시 초록 강조 */
+.card-highlight:hover {
+    border: 2px solid #4a8f3c;
+    background-color: #f0f9f1; /*배경 색 */
+    box-shadow: 0 4px 12px rgba(74, 143, 60, 0.2);
+    transition: all 0.3s ease;
+}
+
+/* 버튼 정렬 깔끔하게 */
+.subscribe-button {
+    margin-top: auto;
 }
