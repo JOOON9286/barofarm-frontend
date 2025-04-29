@@ -9,7 +9,7 @@ const bannerData = [
         title: "로컬푸드를 기억해주세요!",
         description: "유기농, 제철, 친환경 과일, 농부의 정성까지 오늘도 건강하게 시작하세요.",
         tags: ["#지구를위한한끼", "#로컬푸드사랑"],
-        image: "/farmer.png",
+        image: "/",
         color: "#e8f5e9",
     },
     {
