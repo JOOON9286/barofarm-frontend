@@ -51,7 +51,7 @@ const Footer = () => {
                             <h3>회사 소개</h3>
                             <ul>
                                 <li>
-                                    <a href="/about">로컬팜 소개</a>
+                                    <a href="/src/pages/About">로컬팜 소개</a>
                                 </li>
                                 <li>
                                     <a href="/farmers">농부 소개</a>
