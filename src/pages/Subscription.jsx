@@ -12,7 +12,7 @@ function Subscription() {
             period: "주 1회",
             description: "제철 유기농 채소를 엄선하여 배송해 드립니다.",
             items: ["시금치", "당근", "양파", "감자", "브로콜리", "등 제철 채소 5-7종"],
-            image: "/placeholder.svg?height=200&width=300",
+            image: "/vegetable-box.png",
             popular: true,
         },
         {
@@ -22,7 +22,7 @@ function Subscription() {
             period: "주 1회",
             description: "달콤한 제철 과일을 엄선하여 배송해 드립니다.",
             items: ["사과", "배", "귤", "딸기", "포도", "등 제철 과일 3-5종"],
-            image: "/placeholder.svg?height=200&width=300",
+            image: "/fruit-box.png",
             popular: false,
         },
         {
@@ -32,7 +32,7 @@ function Subscription() {
             period: "주 1회",
             description: "채소와 과일을 함께 즐길 수 있는 구성입니다.",
             items: ["채소 3-4종", "과일 2-3종", "계절에 따라 구성이 변경됩니다"],
-            image: "/placeholder.svg?height=200&width=300",
+            image: "/mixed-box.png",
             popular: false,
         },
     ]
