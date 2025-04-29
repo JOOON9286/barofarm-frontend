@@ -1,10 +1,12 @@
 "use client"
 
 import { useState } from "react"
+import { useLocation, Link } from "react-router-dom"
 import "./Header.css"
 
 const Header = () => {
     const [searchTerm, setSearchTerm] = useState("")
+    const location = useLocation()
 
     const handleSearch = (e) => {
         e.preventDefault()
@@ -14,11 +16,10 @@ const Header = () => {
     return (
         <header className="header">
             <div className="header-container">
-                <   div className="logo">
-                    <a href="/">
+                <div className="logo">
+                    <Link to="/">
                         <img src="/logo.svg" alt="장바구니 아이콘" className="logo-icon" />
-
-                    </a>
+                    </Link>
                 </div>
 
                 <form className="search-form" onSubmit={handleSearch}>
@@ -47,26 +48,26 @@ const Header = () => {
                 </form>
 
                 <div className="login-button">
-                    <a href="/login">로그인/회원가입</a>
+                    <Link to="/login">로그인/회원가입</Link>
                 </div>
             </div>
 
             <nav className="main-nav">
                 <ul>
-                    <li className="active">
-                        <a href="/category">카테고리</a>
+                    <li className={location.pathname === "/category" ? "active" : ""}>
+                        <Link to="/category">카테고리</Link>
                     </li>
-                    <li>
-                        <a href="/about">로컬푸드란?</a>
+                    <li className={location.pathname === "/about" ? "active" : ""}>
+                        <Link to="/about">로컬푸드란?</Link>
                     </li>
-                    <li>
-                        <a href="/market">로컬푸드 매장 찾기</a>
+                    <li className={location.pathname === "/market" ? "active" : ""}>
+                        <Link to="/market">로컬푸드 매장 찾기</Link>
                     </li>
-                    <li>
-                        <a href="/subscription">정기구독</a>
+                    <li className={location.pathname === "/subscription" ? "active" : ""}>
+                        <Link to="/subscription">정기구독</Link>
                     </li>
-                    <li>
-                        <a href="/b2b">B2B 거래상담</a>
+                    <li className={location.pathname === "/b2b" ? "active" : ""}>
+                        <Link to="/b2b">B2B 거래상담</Link>
                     </li>
                 </ul>
             </nav>
