@@ -78,10 +78,11 @@
     padding: 0;
     list-style: none;
     display: flex;
+    justify-content: center; /* Add this to center the navigation items */
 }
 
 .main-nav li {
-    padding: 15px 20px;
+    padding: 15px 25px; /* Increased horizontal padding from 20px to 25px */
 }
 
 .main-nav li.active {

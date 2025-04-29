@@ -54,7 +54,7 @@ const Header = () => {
             <nav className="main-nav">
                 <ul>
                     <li className="active">
-                        <a href="/">카테고리</a>
+                        <a href="/category">카테고리</a>
                     </li>
                     <li>
                         <a href="/about">로컬푸드란?</a>
@@ -63,7 +63,7 @@ const Header = () => {
                         <a href="/market">로컬푸드 매장 찾기</a>
                     </li>
                     <li>
-                        <a href="/farm">정기구독</a>
+                        <a href="/subscription">정기구독</a>
                     </li>
                     <li>
                         <a href="/b2b">B2B 거래상담</a>
