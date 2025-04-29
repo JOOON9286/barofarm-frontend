@@ -40,7 +40,7 @@ function Subscription() {
     const testimonials = [
         {
             id: 1,
-            name: "김지영",
+            name: "김준",
             location: "서울시 강남구",
             comment:
                 "매주 배송되는 신선한 채소로 건강한 식단을 유지하고 있어요. 아이들도 좋아해서 가족 모두가 만족하고 있습니다.",
@@ -48,14 +48,14 @@ function Subscription() {
         },
         {
             id: 2,
-            name: "이상호",
+            name: "이현욱",
             location: "경기도 성남시",
             comment: "직접 농장에서 수확한 듯한 신선함이 느껴져요. 마트에서 살 때보다 오래 보관할 수 있어서 좋습니다.",
             rating: 4,
         },
         {
             id: 3,
-            name: "박미라",
+            name: "노종민",
             location: "인천시 연수구",
             comment:
                 "정기구독 시작한 지 3개월 됐는데, 매번 다양한 채소가 와서 새로운 요리에 도전하게 되네요. 신선도도 최고예요!",
