@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import "./Banner.css"
+import "../../styles/components/sections/Banner.css"
 
 const bannerData = [
     {

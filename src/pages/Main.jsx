@@ -1,10 +1,11 @@
 // src/pages/Home.jsx
-import Header from "../components/Header"
-import Banner from "../components/Banner"
-import ProductList from "../components/ProductList"
-import Features from "../components/Features"
-import Footer from "../components/Footer"
+import Header from "../components/layout/Header"
+import Banner from "../components/sections/Banner"
+import ProductList from "../components/sections/ProductList"
+import Features from "../components/sections/Features"
+import Footer from "../components/layout/Footer"
 import "../App.css"
+import ProductDetail from "./ProductDetail";
 
 function Home() {
     return (

@@ -1,4 +1,4 @@
-import "./LocalFoodInfo.css"
+import "../../styles/components/sections/LocalFoodInfo.css"
 
 const LocalFoodInfo = () => {
     const benefits = [

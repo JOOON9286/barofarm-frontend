@@ -1,7 +1,7 @@
-import Header from "../components/Header"
-import Footer from "../components/Footer"
+import Header from "../components/layout/Header"
+import Footer from "../components/layout/Footer"
 import "../App.css"
-import "./Category.css"
+import "../styles/pages/Category.css"
 
 function Category() {
     return (
@@ -46,23 +46,6 @@ function Category() {
                             구경하기 →
                         </a>
                     </div>
-                </div>
-
-                <h2 className="popular-title">인기 상품</h2>
-                <div className="product-grid">
-                    {[1, 2, 3, 4].map((item) => (
-                        <div key={item} className="product-card">
-                            <img src="/placeholder.svg?height=200&width=200" alt="상품 이미지" className="product-image" />
-                            <div className="product-info">
-                                <h3>유기농 상품 {item}</h3>
-                                <p className="product-origin">강원도 횡성</p>
-                                <div className="product-price-container">
-                                    <span className="product-price">12,000원</span>
-                                    <button className="add-cart-button">담기</button>
-                                </div>
-                            </div>
-                        </div>
-                    ))}
                 </div>
             </main>
             <Footer />

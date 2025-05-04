@@ -1,4 +1,4 @@
-import "./Features.css"
+import "../../styles/components/sections/Features.css"
 
 const Features = () => {
     const features = [

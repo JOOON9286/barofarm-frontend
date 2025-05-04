@@ -1,7 +1,7 @@
-import Header from "../components/Header"
-import Footer from "../components/Footer"
+import Header from "../components/layout/Header"
+import Footer from "../components/layout/Footer"
 import "../App.css"
-import "./Subscription.css"
+import "../styles/pages/Subscription.css"
 
 function Subscription() {
     const subscriptionPlans = [

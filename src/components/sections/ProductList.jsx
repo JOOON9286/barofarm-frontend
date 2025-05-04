@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import "./ProductList.css"
+import "../../styles/components/sections/ProductList.css"
 
 const ProductList = () => {
     const [visibleProducts, setVisibleProducts] = useState(6)
@@ -10,11 +10,11 @@ const ProductList = () => {
     const products = [
         {
             id: 1,
-            name: "냉동 찰 옥수수수 12개",
-            price: 18500,
+            name: "토마토 한묶음",
+            price: 9000,
             discount: 7,
             origin: "국내산",
-            image: "/placeholder.svg?height=200&width=200",
+            image: "/tomato.jpg",
             rating: 4.7,
             reviewCount: 214,
             badges: ["NEW"],
@@ -127,19 +127,38 @@ const ProductList = () => {
             if (i < fullStars) {
                 stars.push(
                     <span key={i} className="star filled">
-            ★
-          </span>,
+                        ★
+                    </span>,
                 )
             } else {
                 stars.push(
                     <span key={i} className="star">
-            ★
-          </span>,
+                        ★
+                    </span>,
                 )
             }
         }
 
         return stars
+    }
+
+    // 인라인 스타일 정의 - CSS 충돌 방지
+    const gridStyle = {
+        display: 'grid',
+        gridTemplateColumns: 'repeat(3, 1fr)', // 한 줄에 3개 상품
+        gap: '24px',
+        width: '100%'
+    }
+
+    const cardStyle = {
+        backgroundColor: 'white',
+        borderRadius: '8px',
+        overflow: 'hidden',
+        boxShadow: '0 2px 10px rgba(0, 0, 0, 0.05)',
+        display: 'flex',
+        flexDirection: 'column',
+        minWidth: '0',
+        width: '100%'
     }
 
     return (
@@ -149,9 +168,10 @@ const ProductList = () => {
                 <p>지역 농부들이 정성껏 키운 제철 농산물을 만나보세요</p>
             </div>
 
-            <div className="product-grid">
+            {/* 인라인 스타일 적용 */}
+            <div style={gridStyle}>
                 {products.slice(0, visibleProducts).map((product) => (
-                    <div key={product.id} className="product-card">
+                    <div key={product.id} style={cardStyle}>
                         <div className="product-image">
                             <img src={product.image || "/placeholder.svg"} alt={product.name} />
 
@@ -172,8 +192,8 @@ const ProductList = () => {
 
                                     return (
                                         <span key={index} className={badgeClass}>
-                      {badge}
-                    </span>
+                                            {badge}
+                                        </span>
                                     )
                                 })}
                             </div>
@@ -186,15 +206,15 @@ const ProductList = () => {
                             <div className="rating-container">
                                 <div className="stars">{renderStars(product.rating)}</div>
                                 <span className="review-count">
-                  {product.rating} ({product.reviewCount})
-                </span>
+                                    {product.rating} ({product.reviewCount})
+                                </span>
                             </div>
 
                             <div className="product-price">
                                 {product.discount > 0 && <span className="original-price">{product.price.toLocaleString()}원</span>}
                                 <span className="discounted-price">
-                  {calculateDiscountedPrice(product.price, product.discount).toLocaleString()}원
-                </span>
+                                    {calculateDiscountedPrice(product.price, product.discount).toLocaleString()}원
+                                </span>
                             </div>
                         </div>
 

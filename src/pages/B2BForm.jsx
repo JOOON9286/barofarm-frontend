@@ -1,9 +1,9 @@
 "use client"
 
 import { useState } from "react"
-import Header from "../components/Header"
-import Footer from "../components/Footer"
-import "./B2BForm.css"
+import Header from "../components/layout/Header"
+import Footer from "../components/layout/Footer"
+import "../styles/pages/B2BForm.css"
 
 const B2BForm = () => {
     const [formData, setFormData] = useState({

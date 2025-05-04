@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { Link } from "react-router-dom"
-import "./Auth.css"
+import "../../styles/pages/Auth.css"
 
 function Signup() {
     const [email, setEmail] = useState("")

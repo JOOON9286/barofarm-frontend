@@ -1,4 +1,4 @@
-import "./Footer.css"
+import "../../styles/components/layout/Footer.css"
 
 const Footer = () => {
     return (
@@ -6,7 +6,7 @@ const Footer = () => {
             <div className="footer-container">
                 <div className="footer-top">
                     <div className="footer-logo">
-                        <h2>로컬팜</h2>
+                        <h2>로컬푸드</h2>
                         <p>신선한 로컬푸드를 당신의 식탁으로</p>
                     </div>
 
@@ -69,9 +69,9 @@ const Footer = () => {
 
                 <div className="footer-bottom">
                     <div className="footer-info">
-                        <p>상호명: (주)로컬팜 | 대표: 홍길동 | 사업자등록번호: 123-45-67890</p>
-                        <p>주소: 서울특별시 강남구 테헤란로 123 | 통신판매업신고: 제2023-서울강남-1234호</p>
-                        <p>고객센터: 1588-1234 (평일 09:00 ~ 18:00, 주말/공휴일 휴무)</p>
+                        <p>상호명: (주)바로팜 | 대표: 노종민 | 사업자등록번호: 123-45-67890</p>
+                        <p>주소: 서울특별시 노원구 덕릉로 123 | 통신판매업신고: 제2025-서울노원-1234호</p>
+                        <p>고객센터: 1234-5678 (평일 09:00 ~ 18:00, 주말/공휴일 휴무)</p>
                     </div>
 
                     <div className="footer-social">
@@ -127,7 +127,7 @@ const Footer = () => {
                 </div>
 
                 <div className="copyright">
-                    <p>&copy; 2023 로컬팜. All rights reserved.</p>
+                    <p>&copy; 2025 로컬팜. All rights reserved.</p>
                 </div>
             </div>
         </footer>
