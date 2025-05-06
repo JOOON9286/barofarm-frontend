@@ -17,7 +17,7 @@ const Header = () => {
         <header className="header">
             <div className="header-container">
                 <div className="logo">
-                    <Link to="/public">
+                    <Link to="/">
                         <img src="/logo.svg" alt="장바구니 아이콘" className="logo-icon" />
                     </Link>
                 </div>
