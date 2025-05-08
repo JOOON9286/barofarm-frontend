@@ -7,33 +7,53 @@ import "../../styles/pages/Auth.css"
 function Login() {
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
+    const [isLoading, setIsLoading] = useState(false)
 
     const handleSubmit = (e) => {
         e.preventDefault()
+        setIsLoading(true)
 
         console.log("로그인 시도:", { email, password })
 
-        fetch("http://localhost:8080/api/users/login", {
+        fetch("http://localhost:8080/api/auth/login", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
             },
             body: JSON.stringify({ email, password }),
         })
-            .then((response) => response.text())  // 텍스트로 응답 받기
-            .then((text) => {
-                if (text.includes("로그인 성공")) {
-                    // 텍스트 응답에서 로그인 성공을 확인
-                    localStorage.setItem("token", "your_token") // 실제 토큰 값 설정 필요
-                    alert("로그인 성공!")
-                    window.location.href = "/"  //로그인 성공시 메인화면
+            .then((response) => {
+                if (!response.ok) {
+                    throw new Error("로그인 실패: " + response.statusText)
+                }
+                return response.json()
+            })
+            .then((data) => {
+                console.log("로그인 응답 데이터:", data)
+
+                if (data.accessToken) {
+                    localStorage.setItem("accessToken", data.accessToken)
+                    localStorage.setItem("refreshToken", data.refreshToken)
+
+                    // 응답에서 사용자 이름 바로 사용
+                    const userName = data.name || data.userName || data.username
+                    if (userName) {
+                        localStorage.setItem("userName", userName)
+                        alert(`${userName}님, 환영합니다!`)
+                    }
+
+                    // 메인 화면으로 이동
+                    setIsLoading(false)
+                    window.location.href = "/"
                 } else {
-                    throw new Error("로그인 실패")
+                    setIsLoading(false)
+                    alert("로그인 실패: accessToken이 없습니다.")
                 }
             })
             .catch((error) => {
                 console.error("로그인 오류:", error)
                 alert("로그인에 실패했습니다.")
+                setIsLoading(false)
             })
     }
 
@@ -55,6 +75,7 @@ function Login() {
                             onChange={(e) => setEmail(e.target.value)}
                             required
                             className="form-input"
+                            disabled={isLoading}
                         />
                     </div>
                     <div className="form-group">
@@ -65,10 +86,11 @@ function Login() {
                             onChange={(e) => setPassword(e.target.value)}
                             required
                             className="form-input"
+                            disabled={isLoading}
                         />
                     </div>
-                    <button type="submit" className="auth-button">
-                        로그인
+                    <button type="submit" className="auth-button" disabled={isLoading}>
+                        {isLoading ? "로그인 중..." : "로그인"}
                     </button>
                 </form>
 
