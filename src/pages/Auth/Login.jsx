@@ -61,7 +61,9 @@ function Login() {
         <div className="auth-container">
             <div className="auth-card">
                 <div className="logo-container">
+                    <Link to="/">
                     <img src="/logo.svg" alt="BAROFARM 로고" className="logo" />
+                    </Link>
                 </div>
 
                 <h2 className="auth-title">로그인</h2>
