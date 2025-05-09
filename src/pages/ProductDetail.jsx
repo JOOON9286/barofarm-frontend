@@ -12,23 +12,31 @@ function ProductDetail() {
     const [quantity, setQuantity] = useState(1)
     const [activeTab, setActiveTab] = useState("description")
     const [selectedImage, setSelectedImage] = useState(0)
+    const [selectedDeliveryDate, setSelectedDeliveryDate] = useState("")
+    const [selectedDeliveryTime, setSelectedDeliveryTime] = useState("")
 
-    // 상품 상세 정보 (실제로는 API에서 가져와야 함)
+    // 상품 상세 정보 (실제로는 백앤드 API에 요청)
     const product = {
         id: id || 1,
-        name: "유기농 당근",
+        name: "토마토",
         price: 3800,
         discount: 10,
         discountedPrice: 3420,
-        origin: "강원도 횡성",
-        farmer: "김철수 농부",
+        origin: "노원구",
+        farmer: {
+            name: "노종민",
+            experience: "15년",
+            farmName: "종민네 농장",
+            description: "3대째 이어오는 친환경 농법으로 정성껏 재배합니다.",
+            image: "/farmer1.jpg",
+        },
         rating: 4.8,
         reviewCount: 128,
         stock: 50,
         description:
-            "강원도 횡성에서 정성껏 재배한 유기농 당근입니다. 아삭한 식감과 달콤한 맛이 일품입니다. 샐러드, 즙, 반찬 등 다양한 요리에 활용해보세요.",
+            "토마토 맛있어요.",
         images: [
-            "/placeholder.svg?height=400&width=400",
+            "/tomato.jpg",
             "/placeholder.svg?height=400&width=400",
             "/placeholder.svg?height=400&width=400",
             "/placeholder.svg?height=400&width=400",
@@ -48,6 +56,37 @@ function ProductDetail() {
         },
     }
 
+    // 배송 날짜 옵션 생성 (오늘로부터 3일 후부터 10일 후까지)
+    const getDeliveryDateOptions = () => {
+        const options = []
+        const today = new Date()
+
+        for (let i = 3; i <= 10; i++) {
+            const date = new Date(today)
+            date.setDate(today.getDate() + i)
+
+            const year = date.getFullYear()
+            const month = String(date.getMonth() + 1).padStart(2, "0")
+            const day = String(date.getDate()).padStart(2, "0")
+            const dayOfWeek = ["일", "월", "화", "수", "목", "금", "토"][date.getDay()]
+
+            const formattedDate = `${month}월 ${day}일 (${dayOfWeek})`
+            const dateValue = `${year}-${month}-${day}`
+
+            options.push({ label: formattedDate, value: dateValue })
+        }
+
+        return options
+    }
+
+    // 배송 시간 옵션
+    const deliveryTimeOptions = [
+        { label: "아침 (07:00 ~ 11:00)", value: "morning" },
+        { label: "점심 (11:00 ~ 17:00)", value: "noon" },
+        { label: "저녁 (17:00 ~ 19:00)", value: "evening" },
+        { label: "밤 (19:00 ~ 21:00)", value: "night" },
+    ]
+
     const handleQuantityChange = (amount) => {
         const newQuantity = quantity + amount
         if (newQuantity >= 1 && newQuantity <= product.stock) {
@@ -56,150 +95,281 @@ function ProductDetail() {
     }
 
     const handleAddToCart = () => {
-        alert(`장바구니에 ${product.name} ${quantity}개가 추가되었습니다.`)
+        if (!selectedDeliveryDate || !selectedDeliveryTime) {
+            alert("배송 날짜와 시간을 선택해주세요.")
+            return
+        }
+        alert(
+            `장바구니에 ${product.name} ${quantity}개가 추가되었습니다.\n배송 날짜: ${selectedDeliveryDate}\n배송 시간: ${selectedDeliveryTime}`,
+        )
     }
 
     const handleBuyNow = () => {
-        alert(`${product.name} ${quantity}개 구매를 진행합니다.`)
+        if (!selectedDeliveryDate || !selectedDeliveryTime) {
+            alert("배송 날짜와 시간을 선택해주세요.")
+            return
+        }
+        alert(
+            `${product.name} ${quantity}개 구매를 진행합니다.\n배송 날짜: ${selectedDeliveryDate}\n배송 시간: ${selectedDeliveryTime}`,
+        )
     }
+
+    // 추천 상품 데이터
+    const recommendedProducts = [
+        {
+            id: 1,
+            name: "추천 상품 1",
+            price: 12000,
+            discount: 0,
+            image: "/placeholder.svg?height=100&width=100",
+            origin: "경상북도 상주",
+        },
+        {
+            id: 2,
+            name: "추천 상품 2",
+            price: 12000,
+            discount: 10,
+            discountedPrice: 10800,
+            image: "/placeholder.svg?height=100&width=100",
+            origin: "경상북도 상주",
+        },
+        {
+            id: 3,
+            name: "추천 상품 3",
+            price: 12000,
+            discount: 0,
+            image: "/placeholder.svg?height=100&width=100",
+            origin: "경상북도 상주",
+        },
+        {
+            id: 4,
+            name: "추천 상품 4",
+            price: 12000,
+            discount: 10,
+            discountedPrice: 10800,
+            image: "/placeholder.svg?height=100&width=100",
+            origin: "경상북도 상주",
+        },
+    ]
 
     return (
         <div className="App">
             <Header />
-            <main>
-                <div className="product-container">
-                    <div className="product-grid">
-                        {/* 상품 정보 섹션 */}
-                        <div className="product-info-grid">
-                            {/* 상품 이미지 */}
-                            <div>
-                                <div className="product-gallery">
-                                    <img
-                                        src={product.images[selectedImage] || "/placeholder.svg"}
-                                        alt={product.name}
-                                        className="main-image"
-                                    />
-                                </div>
-                                <div className="thumbnail-grid">
-                                    {product.images.map((image, index) => (
-                                        <img
-                                            key={index}
-                                            src={image || "/placeholder.svg"}
-                                            alt={`${product.name} ${index + 1}`}
-                                            className={`thumbnail ${selectedImage === index ? "active" : ""}`}
-                                            onClick={() => setSelectedImage(index)}
-                                        />
-                                    ))}
-                                </div>
+            <main className="product-detail-main">
+                <div className="product-detail-container">
+                    {/* 상품 기본 정보 섹션 */}
+                    <div className="product-main-section">
+                        {/* 상품 이미지 영역 */}
+                        <div className="product-image-section">
+                            <div className="main-image-container">
+                                <img
+                                    src={product.images[selectedImage] || "/placeholder.svg"}
+                                    alt={product.name}
+                                    className="main-product-image"
+                                />
                             </div>
-
-                            {/* 상품 정보 */}
-                            <div>
-                                <div>
-                                    <span className="product-badge">유기농</span>
-                                    <h1 className="product-title">{product.name}</h1>
-                                    <p className="product-origin">
-                                        {product.origin} | {product.farmer}
-                                    </p>
-                                    <div className="product-rating">
-                                        <div className="rating-stars">
-                                            {[...Array(5)].map((_, i) => (
-                                                <span key={i} className={`star ${i < Math.floor(product.rating) ? "filled" : ""}`}>
-                          ★
-                        </span>
-                                            ))}
-                                        </div>
-                                        <span>
-                      {product.rating} ({product.reviewCount}개 후기)
-                    </span>
+                            <div className="thumbnail-container">
+                                {product.images.map((image, index) => (
+                                    <div
+                                        key={index}
+                                        className={`thumbnail-item ${selectedImage === index ? "active" : ""}`}
+                                        onClick={() => setSelectedImage(index)}
+                                    >
+                                        <img src={image || "/placeholder.svg"} alt={`${product.name} ${index + 1}`} />
                                     </div>
-                                </div>
-
-                                <div>
-                                    {product.discount > 0 ? (
-                                        <>
-                                            <p className="original-price">{product.price.toLocaleString()}원</p>
-                                            <div className="price-container">
-                                                <span className="discount-badge">{product.discount}% OFF</span>
-                                                <p className="discounted-price">{product.discountedPrice.toLocaleString()}원</p>
-                                            </div>
-                                        </>
-                                    ) : (
-                                        <p className="discounted-price">{product.price.toLocaleString()}원</p>
-                                    )}
-                                </div>
-
-                                <div className="product-details">
-                                    <div className="detail-row">
-                                        <span>원산지</span>
-                                        <span>{product.origin}</span>
-                                    </div>
-                                    <div className="detail-row">
-                                        <span>배송방법</span>
-                                        <span>새벽배송 / 택배배송</span>
-                                    </div>
-                                    <div className="detail-row">
-                                        <span>배송비</span>
-                                        <span>3,000원 (30,000원 이상 구매 시 무료)</span>
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <div className="quantity-selector">
-                                        <span className="quantity-label">수량</span>
-                                        <div className="quantity-controls">
-                                            <button onClick={() => handleQuantityChange(-1)} className="quantity-button">
-                                                -
-                                            </button>
-                                            <span className="quantity-display">{quantity}</span>
-                                            <button onClick={() => handleQuantityChange(1)} className="quantity-button">
-                                                +
-                                            </button>
-                                        </div>
-                                    </div>
-
-                                    <div className="total-price">
-                                        <span className="total-price-label">총 상품 금액</span>
-                                        <span className="total-price-value">{(product.discountedPrice * quantity).toLocaleString()}원</span>
-                                    </div>
-                                </div>
-
-                                <div className="action-buttons">
-                                    <button onClick={handleAddToCart} className="cart-button">
-                                        장바구니 담기
-                                    </button>
-                                    <button onClick={handleBuyNow} className="buy-button">
-                                        바로 구매하기
-                                    </button>
-                                </div>
+                                ))}
                             </div>
                         </div>
 
-                        {/* 상품 상세 정보 탭 */}
-                        <div>
-                            <div className="product-tabs">
-                                <button
-                                    onClick={() => setActiveTab("description")}
-                                    className={`tab-button ${activeTab === "description" ? "active" : ""}`}
-                                >
-                                    상품 설명
-                                </button>
-                                <button
-                                    onClick={() => setActiveTab("details")}
-                                    className={`tab-button ${activeTab === "details" ? "active" : ""}`}
-                                >
-                                    상세 정보
-                                </button>
-                                <button
-                                    onClick={() => setActiveTab("reviews")}
-                                    className={`tab-button ${activeTab === "reviews" ? "active" : ""}`}
-                                >
-                                    후기 ({product.reviewCount})
-                                </button>
+                        {/* 상품 정보 영역 */}
+                        <div className="product-info-section">
+                            <div className="product-category">농산물</div>
+                            <h1 className="product-title">{product.name}</h1>
+
+                            <div className="product-rating-container">
+                                <div className="stars">
+                                    {[...Array(5)].map((_, i) => (
+                                        <span key={i} className={`star ${i < Math.floor(product.rating) ? "filled" : ""}`}>
+                      ★
+                    </span>
+                                    ))}
+                                </div>
+                                <span className="rating-text">
+                  {product.rating} ({product.reviewCount}개 후기)
+                </span>
                             </div>
 
+                            <div className="price-container">
+                                {product.discount > 0 && (
+                                    <div className="discount-info">
+                                        <span className="discount-rate">{product.discount}%</span>
+                                        <span className="original-price">{product.price.toLocaleString()}원</span>
+                                    </div>
+                                )}
+                                <div className="current-price">{product.discountedPrice.toLocaleString()}원</div>
+                            </div>
+
+                            {/* 농부 정보 섹션 */}
+                            <div className="farmer-info-section">
+                                <div className="farmer-info-header">
+                                    <img
+                                        src={product.farmer.image || "/placeholder.svg"}
+                                        alt={product.farmer.name}
+                                        className="farmer-image"
+                                    />
+                                    <div className="farmer-details">
+                                        <h3 className="farmer-name">{product.farmer.name} 농부</h3>
+                                        <p className="farmer-farm">
+                                            {product.farmer.farmName} | 경력 {product.farmer.experience}
+                                        </p>
+                                    </div>
+                                </div>
+                                <p className="farmer-description">{product.farmer.description}</p>
+                            </div>
+
+                            <div className="product-details-table">
+                                <div className="detail-row">
+                                    <div className="detail-label">원산지</div>
+                                    <div className="detail-value">{product.origin}</div>
+                                </div>
+                                <div className="detail-row">
+                                    <div className="detail-label">배송방법</div>
+                                    <div className="detail-value">새벽배송 / 택배배송</div>
+                                </div>
+                                <div className="detail-row">
+                                    <div className="detail-label">배송비</div>
+                                    <div className="detail-value">3,000원 (30,000원 이상 구매 시 무료)</div>
+                                </div>
+                                <div className="detail-row">
+                                    <div className="detail-label">판매단위</div>
+                                    <div className="detail-value">1팩</div>
+                                </div>
+                                <div className="detail-row">
+                                    <div className="detail-label">중량/용량</div>
+                                    <div className="detail-value">{product.details.weight}</div>
+                                </div>
+                            </div>
+
+                            {/* 배송 날짜 및 시간 선택 */}
+                            <div className="delivery-selection">
+                                <h3 className="delivery-title">배송 날짜/시간 선택</h3>
+
+                                <div className="detail-row">
+                                    <div className="detail-label">배송 날짜</div>
+                                    <div className="detail-value">
+                                        <select
+                                            className="delivery-select"
+                                            value={selectedDeliveryDate}
+                                            onChange={(e) => setSelectedDeliveryDate(e.target.value)}
+                                        >
+                                            <option value="">배송 날짜를 선택해주세요</option>
+                                            {getDeliveryDateOptions().map((option, index) => (
+                                                <option key={index} value={option.value}>
+                                                    {option.label}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div className="detail-row">
+                                    <div className="detail-label">배송 시간</div>
+                                    <div className="detail-value">
+                                        <select
+                                            className="delivery-select"
+                                            value={selectedDeliveryTime}
+                                            onChange={(e) => setSelectedDeliveryTime(e.target.value)}
+                                        >
+                                            <option value="">배송 시간을 선택해주세요</option>
+                                            {deliveryTimeOptions.map((option, index) => (
+                                                <option key={index} value={option.value}>
+                                                    {option.label}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="quantity-section">
+                                <div className="quantity-label">수량</div>
+                                <div className="quantity-control">
+                                    <button onClick={() => handleQuantityChange(-1)} className="quantity-btn">
+                                        -
+                                    </button>
+                                    <input type="text" value={quantity} readOnly className="quantity-input" />
+                                    <button onClick={() => handleQuantityChange(1)} className="quantity-btn">
+                                        +
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="total-price-section">
+                                <div className="total-price-label">총 상품금액</div>
+                                <div className="total-price-value">{(product.discountedPrice * quantity).toLocaleString()}원</div>
+                            </div>
+
+                            <div className="product-actions">
+                                <button className="cart-button" onClick={handleAddToCart}>
+                                    장바구니 담기
+                                </button>
+                                <button className="buy-button" onClick={handleBuyNow}>
+                                    바로 구매하기
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* 상품 상세 정보 탭 */}
+                    <div className="product-tabs-section">
+                        <div className="product-tabs">
+                            <button
+                                onClick={() => setActiveTab("description")}
+                                className={`tab-button ${activeTab === "description" ? "active" : ""}`}
+                            >
+                                상품 설명
+                            </button>
+                            <button
+                                onClick={() => setActiveTab("details")}
+                                className={`tab-button ${activeTab === "details" ? "active" : ""}`}
+                            >
+                                상세 정보
+                            </button>
+                            <button
+                                onClick={() => setActiveTab("reviews")}
+                                className={`tab-button ${activeTab === "reviews" ? "active" : ""}`}
+                            >
+                                후기 ({product.reviewCount})
+                            </button>
+                            <button
+                                onClick={() => setActiveTab("inquiry")}
+                                className={`tab-button ${activeTab === "inquiry" ? "active" : ""}`}
+                            >
+                                문의
+                            </button>
+                        </div>
+
+                        <div className="tab-content">
                             {activeTab === "description" && (
-                                <div className="tab-content">
+                                <div className="description-content">
+                                    <div className="farmer-profile">
+                                        <div className="farmer-profile-header">
+                                            <img
+                                                src={product.farmer.image || "/placeholder.svg"}
+                                                alt={product.farmer.name}
+                                                className="farmer-profile-image"
+                                            />
+                                            <div className="farmer-profile-info">
+                                                <h3>
+                                                    {product.farmer.name} 농부의 {product.name}
+                                                </h3>
+                                                <p>
+                                                    {product.farmer.farmName} | 경력 {product.farmer.experience}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <p className="farmer-profile-description">{product.farmer.description}</p>
+                                    </div>
                                     <p className="product-description">{product.description}</p>
                                     <img src="/placeholder.svg?height=600&width=1000" alt="상품 상세 이미지" className="detail-image" />
                                     <img src="/placeholder.svg?height=600&width=1000" alt="상품 상세 이미지" className="detail-image" />
@@ -207,89 +377,98 @@ function ProductDetail() {
                             )}
 
                             {activeTab === "details" && (
-                                <div className="tab-content">
-                                    <h3 className="info-title">상품 정보</h3>
-
-                                    <div className="info-grid">
-                                        <div className="info-card">
-                                            <h4 className="info-card-title">기본 정보</h4>
-                                            <div className="info-item">
-                                                <span className="info-label">중량/용량</span>
-                                                <span>{product.details.weight}</span>
-                                                <span className="info-label">보관방법</span>
-                                                <span>{product.details.storage}</span>
-                                                <span className="info-label">유통기한</span>
-                                                <span>{product.details.expiry}</span>
-                                                <span className="info-label">배송방법</span>
-                                                <span>{product.details.delivery}</span>
+                                <div className="details-content">
+                                    <h3 className="content-title">상품 정보</h3>
+                                    <div className="info-table">
+                                        <div className="info-row">
+                                            <div className="info-label">품목</div>
+                                            <div className="info-value">{product.name}</div>
+                                        </div>
+                                        <div className="info-row">
+                                            <div className="info-label">원산지</div>
+                                            <div className="info-value">{product.origin}</div>
+                                        </div>
+                                        <div className="info-row">
+                                            <div className="info-label">생산자</div>
+                                            <div className="info-value">
+                                                {product.farmer.name} 농부 ({product.farmer.farmName})
                                             </div>
                                         </div>
-
-                                        <div className="info-card">
-                                            <h4 className="info-card-title">영양 정보</h4>
-                                            <div className="info-item">
-                                                <span className="info-label">열량</span>
-                                                <span>{product.nutrition.calories}</span>
-                                                <span className="info-label">탄수화물</span>
-                                                <span>{product.nutrition.carbs}</span>
-                                                <span className="info-label">단백질</span>
-                                                <span>{product.nutrition.protein}</span>
-                                                <span className="info-label">지방</span>
-                                                <span>{product.nutrition.fat}</span>
-                                                <span className="info-label">비타민 A</span>
-                                                <span>{product.nutrition.vitamin_a}</span>
-                                            </div>
+                                        <div className="info-row">
+                                            <div className="info-label">중량/용량</div>
+                                            <div className="info-value">{product.details.weight}</div>
+                                        </div>
+                                        <div className="info-row">
+                                            <div className="info-label">보관방법</div>
+                                            <div className="info-value">{product.details.storage}</div>
+                                        </div>
+                                        <div className="info-row">
+                                            <div className="info-label">유통기한</div>
+                                            <div className="info-value">{product.details.expiry}</div>
                                         </div>
                                     </div>
 
-                                    <div>
-                                        <h4 className="caution-title">취급 주의사항</h4>
-                                        <ul className="caution-list">
-                                            <li>직사광선을 피해 서늘한 곳에 보관하세요.</li>
-                                            <li>조리 및 보관 시 위생에 주의하세요.</li>
-                                            <li>개봉 후에는 빠른 시일 내에 섭취하는 것을 권장합니다.</li>
-                                            <li>이상이 있을 경우 구매처에 문의하세요.</li>
-                                        </ul>
+                                    <h3 className="content-title">영양 정보</h3>
+                                    <div className="nutrition-table">
+                                        <div className="info-row">
+                                            <div className="info-label">열량</div>
+                                            <div className="info-value">{product.nutrition.calories}</div>
+                                        </div>
+                                        <div className="info-row">
+                                            <div className="info-label">탄수화물</div>
+                                            <div className="info-value">{product.nutrition.carbs}</div>
+                                        </div>
+                                        <div className="info-row">
+                                            <div className="info-label">단백질</div>
+                                            <div className="info-value">{product.nutrition.protein}</div>
+                                        </div>
+                                        <div className="info-row">
+                                            <div className="info-label">지방</div>
+                                            <div className="info-value">{product.nutrition.fat}</div>
+                                        </div>
+                                        <div className="info-row">
+                                            <div className="info-label">비타민 A</div>
+                                            <div className="info-value">{product.nutrition.vitamin_a}</div>
+                                        </div>
                                     </div>
                                 </div>
                             )}
 
                             {activeTab === "reviews" && (
-                                <div className="tab-content">
+                                <div className="reviews-content">
                                     <div className="reviews-header">
-                                        <div>
-                                            <h3 className="reviews-title">구매 후기 ({product.reviewCount})</h3>
-                                            <div className="product-rating">
-                                                <div className="rating-stars">
+                                        <div className="reviews-summary">
+                                            <h3 className="content-title">구매 후기 ({product.reviewCount})</h3>
+                                            <div className="rating-summary">
+                                                <div className="stars">
                                                     {[...Array(5)].map((_, i) => (
                                                         <span key={i} className={`star ${i < Math.floor(product.rating) ? "filled" : ""}`}>
                               ★
                             </span>
                                                     ))}
                                                 </div>
-                                                <span>{product.rating}</span>
+                                                <span className="rating-average">{product.rating}</span>
                                             </div>
                                         </div>
                                         <button className="write-review-button">후기 작성하기</button>
                                     </div>
 
-                                    <div>
-                                        {/* 샘플 리뷰 */}
+                                    <div className="reviews-list">
                                         {[1, 2, 3].map((reviewId) => (
                                             <div key={reviewId} className="review-item">
                                                 <div className="review-header">
-                                                    <div>
-                                                        <div className="rating-stars">
+                                                    <div className="review-rating">
+                                                        <div className="stars">
                                                             {[...Array(5)].map((_, i) => (
-                                                                <span key={i} className={`star ${i < 5 ? "filled" : ""}`}>
+                                                                <span key={i} className="star filled">
                                   ★
                                 </span>
                                                             ))}
                                                         </div>
+                                                    </div>
+                                                    <div className="review-meta">
                                                         <span className="review-author">홍길동</span>
                                                         <span className="review-date">2023.06.15</span>
-                                                    </div>
-                                                    <div>
                                                         <span className="review-verified">구매 확인</span>
                                                     </div>
                                                 </div>
@@ -306,27 +485,37 @@ function ProductDetail() {
                                     </div>
                                 </div>
                             )}
+
+                            {activeTab === "inquiry" && (
+                                <div className="inquiry-content">
+                                    <div className="inquiry-header">
+                                        <h3 className="content-title">상품 문의</h3>
+                                        <button className="write-inquiry-button">문의하기</button>
+                                    </div>
+                                    <div className="no-inquiry-message">등록된 문의가 없습니다.</div>
+                                </div>
+                            )}
                         </div>
                     </div>
 
-                    {/* 추천 상품 */}
-                    <div>
-                        <h2 className="recommended-title">함께 구매하면 좋은 상품</h2>
-                        <div className="recommended-grid">
-                            {[1, 2, 3, 4].map((itemId) => (
-                                <div key={itemId} className="recommended-card">
-                                    <div className="recommended-image-container">
-                                        <img src="/placeholder.svg?height=200&width=200" alt="추천 상품" className="recommended-image" />
-                                        {itemId % 2 === 0 && <span className="recommended-discount">10% OFF</span>}
+                    {/* 함께 구매하면 좋은 상품 */}
+                    <div className="recommended-products-section">
+                        <h3 className="section-title">함께 구매하면 좋은 상품</h3>
+                        <div className="recommended-products-container">
+                            {recommendedProducts.map((item) => (
+                                <div key={item.id} className="recommended-product-item">
+                                    <div className="recommended-product-image">
+                                        <img src={item.image || "/placeholder.svg"} alt={item.name} />
+                                        {item.discount > 0 && <span className="recommended-discount-badge">{item.discount}% OFF</span>}
                                     </div>
-                                    <div className="recommended-info">
-                                        <h3 className="recommended-name">추천 상품 {itemId}</h3>
-                                        <p className="recommended-origin">경상북도 상주</p>
-                                        <div className="recommended-price-container">
-                      <span className={`recommended-price ${itemId % 2 === 0 ? "discounted" : ""}`}>
-                        {(12000 - (itemId % 2 === 0 ? 1200 : 0)).toLocaleString()}원
-                      </span>
-                                            <button className="add-cart-button">담기</button>
+                                    <div className="recommended-product-info">
+                                        <div className="recommended-product-name">{item.name}</div>
+                                        <div className="recommended-product-origin">{item.origin}</div>
+                                        <div className="recommended-product-price-row">
+                                            <div className="recommended-product-price">
+                                                {item.discount > 0 ? item.discountedPrice.toLocaleString() : item.price.toLocaleString()}원
+                                            </div>
+                                            <button className="add-cart-small-btn">담기</button>
                                         </div>
                                     </div>
                                 </div>
