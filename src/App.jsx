@@ -11,6 +11,7 @@ import B2B from "./pages/B2BForm"
 import B2BForm from "./pages/B2BForm"
 import ProductDetail from "./pages/ProductDetail"
 import "./App.css"
+import FarmerDashboard from "./pages/farmer/Dashboard"
 
 function App() {
     return (
@@ -26,6 +27,10 @@ function App() {
                 <Route path="/b2b" element={<B2B />} />
                 <Route path="/b2b/form" element={<B2BForm />} />
                 <Route path="/product/:id" element={<ProductDetail />} />
+
+                {/* 농부 페이지 라우터 추가 */}
+                <Route path="/farmer" element={<FarmerDashboard />} />
+
                 {/* 잘못된 경로 접근 시 로그인으로 리디렉트 */}
                 <Route path="*" element={<Navigate to="/auth/login" replace />} />
             </Routes>
