@@ -118,3 +118,36 @@
         padding: 10px 15px;
     }
 }
+
+/* 기존 CSS에 추가 */
+.user-area {
+    display: flex;
+    align-items: center;
+}
+
+.welcome-message {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.welcome-message span {
+    color: #4a8f3c;
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.logout-btn {
+    background: none;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    color: #666;
+    cursor: pointer;
+    font-size: 12px;
+    padding: 5px 10px;
+}
+
+.logout-btn:hover {
+    background-color: #f5f5f5;
+    color: #333;
+}

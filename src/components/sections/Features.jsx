@@ -12,7 +12,7 @@ const Features = () => {
             id: 2,
             icon: "⬇️",
             title: "친환경 채소를 가장 저렴하게!",
-            description: "30% OFF, 합리적인 가격으로 만나요!",
+            description: "합리적인 가격으로 만나요!",
         },
         {
             id: 3,
