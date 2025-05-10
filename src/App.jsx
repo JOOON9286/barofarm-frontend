@@ -12,6 +12,7 @@ import B2BForm from "./pages/B2BForm"
 import ProductDetail from "./pages/ProductDetail"
 import "./App.css"
 import FarmerDashboard from "./pages/farmer/Dashboard"
+import CategoryProducts from "./pages/CategoryProducts";
 
 function App() {
     return (
@@ -21,6 +22,7 @@ function App() {
                 <Route path="/auth/login" element={<Login />} />
                 <Route path="/auth/signup" element={<Signup />} />
                 <Route path="/category" element={<Category />} />
+                <Route path="/category/:category" element={<CategoryProducts />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/market" element={<Market />} />
                 <Route path="/subscription" element={<Subscription />} />
