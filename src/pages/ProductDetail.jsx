@@ -36,7 +36,7 @@ function ProductDetail() {
         description:
             "토마토 맛있어요.",
         images: [
-            "/tomato.jpg",
+            "/tot.png",
             "/placeholder.svg?height=400&width=400",
             "/placeholder.svg?height=400&width=400",
             "/placeholder.svg?height=400&width=400",
