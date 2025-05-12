@@ -12,7 +12,11 @@ import B2BForm from "./pages/B2BForm"
 import ProductDetail from "./pages/ProductDetail"
 import "./App.css"
 import FarmerDashboard from "./pages/farmer/Dashboard"
-import CategoryProducts from "./pages/CategoryProducts";
+import CategoryProducts from "./pages/CategoryProducts"
+import FarmerProduct from "./pages/farmer/FarmerProduct"
+import FarmerProductRegistration from "./pages/farmer/ProductRegistrationForm"
+import RegisteredProductsPage from "./pages/farmer/RegisteredProductsPage";
+import ProductEditPage from "./pages/farmer/ProductEditPage";
 
 function App() {
     return (
@@ -26,14 +30,18 @@ function App() {
                 <Route path="/about" element={<About />} />
                 <Route path="/market" element={<Market />} />
                 <Route path="/subscription" element={<Subscription />} />
-                <Route path="/b2b" element={<B2B />} />
+                <Route path="/b2b" elxement={<B2B />} />
                 <Route path="/b2b/form" element={<B2BForm />} />
                 <Route path="/product/:id" element={<ProductDetail />} />
 
                 {/* 농부 페이지 라우터 추가 */}
                 <Route path="/farmer" element={<FarmerDashboard />} />
+                <Route path="/farmer/product" element={<FarmerProduct />} />
+                <Route path="/farmer/product/register" element={<FarmerProductRegistration />} />
+                <Route path="/farmer/product/registerproductlist" element={<RegisteredProductsPage />} />
+                <Route path="/farmer/product/producteditpage/:productId" element={<ProductEditPage />} />
 
-                {/* 잘못된 경로 접근 시 로그인으로 리디렉트 */}
+                    {/* 잘못된 경로 접근 시 로그인으로 리디렉트 */}
                 <Route path="*" element={<Navigate to="/auth/login" replace />} />
             </Routes>
         </Router>
