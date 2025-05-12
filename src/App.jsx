@@ -30,7 +30,7 @@ function App() {
                 <Route path="/about" element={<About />} />
                 <Route path="/market" element={<Market />} />
                 <Route path="/subscription" element={<Subscription />} />
-                <Route path="/b2b" elxement={<B2B />} />
+                <Route path="/b2b" element={<B2B />} />
                 <Route path="/b2b/form" element={<B2BForm />} />
                 <Route path="/product/:id" element={<ProductDetail />} />
 
