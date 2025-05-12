@@ -21,7 +21,7 @@ function Signup() {
 
         console.log("회원가입 시도:", { email, password, name, phone })
 
-        fetch('http://localhost:8080/api/users/register', {
+        fetch('http://localhost:8080/api/auth/register', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
