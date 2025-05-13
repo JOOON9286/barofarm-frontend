@@ -15,7 +15,7 @@ const farmerBannerData = [
         title: "판매부터 정산까지, 한 곳에서",
         description: "판매 내역과 정산 내역을 쉽고 편하게 관리하세요.",
         tags: ["#정산간편", "#판매기록"],
-        image: "",
+        image: "/sale.png",
         color: "#e8f5e9",
     },
     {
@@ -23,7 +23,7 @@ const farmerBannerData = [
         title: "농부를 위한 전용 페이지",
         description: "내 정보 수정, 상품 등록 등 모든 기능을 한 곳에서!",
         tags: ["#내정보관리", "#바로팜"],
-        image: "",
+        image: "/farmer2.jpg",
         color: "#fff8e1",
     },
 ]
