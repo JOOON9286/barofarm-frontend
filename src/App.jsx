@@ -17,6 +17,7 @@ import FarmerProduct from "./pages/farmer/FarmerProduct"
 import FarmerProductRegistration from "./pages/farmer/ProductRegistrationForm"
 import RegisteredProductsPage from "./pages/farmer/RegisteredProductsPage";
 import ProductEditPage from "./pages/farmer/ProductEditPage";
+import FarmerProfile from "./pages/farmer/Profile"
 
 function App() {
     return (
@@ -40,6 +41,7 @@ function App() {
                 <Route path="/farmer/product/register" element={<FarmerProductRegistration />} />
                 <Route path="/farmer/product/registerproductlist" element={<RegisteredProductsPage />} />
                 <Route path="/farmer/product/producteditpage/:productId" element={<ProductEditPage />} />
+                <Route path="/farmer/profile" element={<FarmerProfile />} />
 
                     {/* 잘못된 경로 접근 시 로그인으로 리디렉트 */}
                 <Route path="*" element={<Navigate to="/auth/login" replace />} />
