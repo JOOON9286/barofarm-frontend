@@ -14,7 +14,6 @@ import "./App.css"
 import FarmerDashboard from "./pages/farmer/Dashboard"
 import CategoryProducts from "./pages/CategoryProducts"
 import FarmerProduct from "./pages/farmer/FarmerProduct"
-import FarmerProductRegistration from "./pages/farmer/ProductRegistrationForm"
 import RegisteredProductsPage from "./pages/farmer/RegisteredProductsPage";
 import ProductEditPage from "./pages/farmer/ProductEditPage";
 import FarmerProfile from "./pages/farmer/Profile"
@@ -38,7 +37,6 @@ function App() {
                 {/* 농부 페이지 라우터 추가 */}
                 <Route path="/farmer" element={<FarmerDashboard />} />
                 <Route path="/farmer/product" element={<FarmerProduct />} />
-                <Route path="/farmer/product/register" element={<FarmerProductRegistration />} />
                 <Route path="/farmer/product/registerproductlist" element={<RegisteredProductsPage />} />
                 <Route path="/farmer/product/producteditpage/:productId" element={<ProductEditPage />} />
                 <Route path="/farmer/profile" element={<FarmerProfile />} />
