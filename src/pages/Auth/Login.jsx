@@ -13,8 +13,6 @@ function Login() {
         e.preventDefault()
         setIsLoading(true)
 
-        console.log("로그인 시도:", { email, password })
-
         fetch("http://localhost:8080/api/auth/login", {
             method: "POST",
             headers: {
@@ -29,25 +27,31 @@ function Login() {
                 return response.json()
             })
             .then((data) => {
-                console.log("로그인 응답 데이터:", data)
-
                 if (data.accessToken) {
                     localStorage.setItem("accessToken", data.accessToken)
                     localStorage.setItem("refreshToken", data.refreshToken)
 
-                    // 응답에서 사용자 이름 바로 사용
                     const userName = data.name || data.userName || data.username
                     if (userName) {
                         localStorage.setItem("userName", userName)
                         alert(`${userName}님, 환영합니다!`)
                     }
 
-                    // 메인 화면으로 이동
+
+                    const payload = JSON.parse(atob(data.accessToken.split(".")[1]))
+                    const role = payload.role
+                    console.log("role:", role)
+
                     setIsLoading(false)
-                    window.location.href = "/"
+
+                    if (role === "ROLE_FARMER") {
+                        window.location.href = "/farmer"
+                    } else {
+                        window.location.href = "/"
+                    }
                 } else {
-                    setIsLoading(false)
                     alert("로그인 실패: accessToken이 없습니다.")
+                    setIsLoading(false)
                 }
             })
             .catch((error) => {
@@ -62,7 +66,7 @@ function Login() {
             <div className="auth-card">
                 <div className="logo-container">
                     <Link to="/">
-                    <img src="/logo.svg" alt="BAROFARM 로고" className="logo" />
+                        <img src="/logo.svg" alt="BAROFARM 로고" className="logo" />
                     </Link>
                 </div>
 
@@ -97,13 +101,9 @@ function Login() {
                 </form>
 
                 <div className="auth-links">
-                    <Link to="/auth/signup" className="auth-link">
-                        회원가입
-                    </Link>
+                    <Link to="/auth/signup" className="auth-link">회원가입</Link>
                     <span className="divider">|</span>
-                    <Link to="/auth/forgot-password" className="auth-link">
-                        비밀번호 찾기
-                    </Link>
+                    <Link to="/auth/forgot-password" className="auth-link">비밀번호 찾기</Link>
                 </div>
             </div>
         </div>
