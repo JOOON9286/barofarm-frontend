@@ -1,4 +1,5 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
+import axios from "axios"
 import Header from "../../components/layout/Header"
 import Footer from "../../components/layout/Footer"
 import ChangePasswordModal from "./ChangePasswordModal"
@@ -7,11 +8,27 @@ import "../../styles/pages/Farmer/Profile.css"
 
 function FarmerProfile() {
     const [isModalOpen, setIsModalOpen] = useState(false)
+    const [farmerInfo, setFarmerInfo] = useState({
+        name: "",
+        username: "",
+        phone: ""
+    })
+
+    useEffect(() => {
+        const token = localStorage.getItem("accessToken")
+
+        axios.get("http://localhost:8080/api/users/me", {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        })
+            .then(res => setFarmerInfo(res.data))
+            .catch(err => console.error("유저 정보 불러오기 실패:", err))
+    }, [])
 
     return (
         <div className="App">
             <Header />
-
             <div className="farmer-profile-page container">
                 <aside className="sidebar">
                     <h2>B2B</h2>
@@ -38,15 +55,15 @@ function FarmerProfile() {
                         <tbody>
                         <tr>
                             <th>이름</th>
-                            <td>박교현</td>
+                            <td>{farmerInfo.name}</td>
                         </tr>
                         <tr>
                             <th>이메일</th>
-                            <td><strong>abcdef@naver.com</strong></td>
+                            <td><strong>{farmerInfo.username}</strong></td>
                         </tr>
                         <tr>
                             <th>전화번호</th>
-                            <td><strong>010-1234-5678</strong></td>
+                            <td><strong>{farmerInfo.phone}</strong></td>
                         </tr>
                         <tr>
                             <th>비밀번호 변경</th>
@@ -63,7 +80,6 @@ function FarmerProfile() {
                     </table>
                 </main>
             </div>
-
             <ChangePasswordModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
             <Footer />
         </div>
