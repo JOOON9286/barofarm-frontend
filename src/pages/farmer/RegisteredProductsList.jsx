@@ -182,7 +182,7 @@ const RegisteredProductsList = () => {
                         <h3>상품관리</h3>
                         <ul>
                             <li>
-                                <Link to="/farmer/FarmerProduct">상품 등록</Link>
+                                <Link to="/farmer/product">상품 등록</Link>
                             </li>
                             <li className="active">
                                 <Link to="/farmer/RegisteredProductsPage">등록 상품 확인</Link>
@@ -244,7 +244,7 @@ const RegisteredProductsList = () => {
                         <p>
                             총 <span className="highlight">{filteredProducts.length}</span>개의 상품이 등록되어 있습니다.
                         </p>
-                        <Link to="/farmer/FarmerProduct" className="add-product-button">
+                        <Link to="/farmer/Product" className="add-product-button">
                             <svg
                                 xmlns="http://www.w3.org/2000/svg"
                                 width="16"

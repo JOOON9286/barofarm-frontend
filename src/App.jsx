@@ -28,7 +28,6 @@ function App() {
         <>
             <Router>
                 <Routes>
-                    {/* 사용자 페이지 (비회원도 OK, 농부만 차단) */}
                     <Route path="/" element={<Home />} />
                     <Route path="/auth/login" element={<Login />} />
                     <Route path="/auth/signup" element={<Signup />} />
@@ -41,19 +40,15 @@ function App() {
                     <Route path="/b2b/form" element={<UserRouteGuard><B2BForm /></UserRouteGuard>} />
                     <Route path="/product/:id" element={<UserRouteGuard><ProductDetail /></UserRouteGuard>} />
 
-                    {/* 농부 페이지 (ROLE_FARMER만 접근 가능) */}
                     <Route path="/farmer" element={<FarmerRouteGuard><FarmerDashboard /></FarmerRouteGuard>} />
                     <Route path="/farmer/product" element={<FarmerRouteGuard><FarmerProduct /></FarmerRouteGuard>} />
                     <Route path="/farmer/product/registerproductlist" element={<FarmerRouteGuard><RegisteredProductsPage /></FarmerRouteGuard>} />
                     <Route path="/farmer/product/producteditpage/:productId" element={<FarmerRouteGuard><ProductEditPage /></FarmerRouteGuard>} />
                     <Route path="/farmer/profile" element={<FarmerRouteGuard><FarmerProfile /></FarmerRouteGuard>} />
 
-                    {/* 잘못된 경로 접근 시 로그인으로 리디렉트 */}
                     <Route path="*" element={<Navigate to="/auth/login" replace />} />
                 </Routes>
             </Router>
-
-            {/* toast 알림창 */}
             <ToastContainer position="top-center" autoClose={2000} />
         </>
     );
