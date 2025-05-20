@@ -22,6 +22,7 @@ import UserRouteGuard from "./components/guard/UserRouteGuard";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import "./App.css";
+import MyPage from "./pages/User/MyPage";
 
 function App() {
     return (
@@ -45,6 +46,9 @@ function App() {
                     <Route path="/farmer/product/registerproductlist" element={<FarmerRouteGuard><RegisteredProductsPage /></FarmerRouteGuard>} />
                     <Route path="/farmer/product/producteditpage/:productId" element={<FarmerRouteGuard><ProductEditPage /></FarmerRouteGuard>} />
                     <Route path="/farmer/profile" element={<FarmerRouteGuard><FarmerProfile /></FarmerRouteGuard>} />
+
+                    {/* Routes 내부에 마이페이지 라우트 추가 (UserRouteGuard로 보호) */}
+                    <Route path="/mypage" element={<UserRouteGuard><MyPage /></UserRouteGuard>}/>
 
                     <Route path="*" element={<Navigate to="/auth/login" replace />} />
                 </Routes>
