@@ -10,27 +10,26 @@ const Header = () => {
     const [userName, setUserName] = useState("")
     const location = useLocation()
 
-
     //나중엔 로그인 유저 정보에서 가져오도록 수정해야 함
     const isFarmer = location.pathname.startsWith("/farmer")
 
     useEffect(() => {
         // 로컬 스토리지에서 토큰 확인 (accessToken으로 변경)
-        const token = localStorage.getItem('accessToken')
+        const token = localStorage.getItem("accessToken")
 
         if (token) {
             setIsLoggedIn(true)
 
             // 사용자 정보 가져오기
             // 1. 로컬 스토리지에 저장된 사용자 이름이 있는 경우
-            const storedUserName = localStorage.getItem('userName')
+            const storedUserName = localStorage.getItem("userName")
             if (storedUserName) {
                 setUserName(storedUserName)
                 console.log("로컬 스토리지에서 사용자 이름을 가져왔습니다:", storedUserName)
             } else {
                 // 2. JWT 토큰에서 정보 추출
                 try {
-                    const payload = JSON.parse(atob(token.split('.')[1]))
+                    const payload = JSON.parse(atob(token.split(".")[1]))
                     if (payload.name || payload.userName || payload.username) {
                         const extractedName = payload.name || payload.userName || payload.username
                         setUserName(extractedName)
@@ -43,8 +42,7 @@ const Header = () => {
         } else {
             console.log("토큰이 없습니다. 로그인 상태가 아닙니다.")
         }
-    },  [location]); // location을 의존성 배열에 추가
-
+    }, [location]) // location을 의존성 배열에 추가
 
     const handleSearch = (e) => {
         e.preventDefault()
@@ -54,9 +52,9 @@ const Header = () => {
     // 백엔드 API 호출 없이 클라이언트 측에서만 로그아웃 처리
     const handleLogout = () => {
         // 1. 로컬 스토리지에서 모든 인증 관련 데이터 제거
-        localStorage.removeItem('accessToken')
-        localStorage.removeItem('refreshToken')
-        localStorage.removeItem('userName')
+        localStorage.removeItem("accessToken")
+        localStorage.removeItem("refreshToken")
+        localStorage.removeItem("userName")
 
         // 2. 애플리케이션 상태 초기화
         setIsLoggedIn(false)
@@ -77,10 +75,9 @@ const Header = () => {
             <div className="header-container">
                 <div className="logo">
                     <Link to={isFarmer ? "/farmer" : "/"}>
-                        <img src="/logo.svg" alt="장바구니 아이콘" className="logo-icon"/>
+                        <img src="/logo.svg" alt="장바구니 아이콘" className="logo-icon" />
                     </Link>
                 </div>
-
 
                 {!isFarmer && (
                     <form className="search-form" onSubmit={handleSearch}>
@@ -112,8 +109,12 @@ const Header = () => {
                 <div className="user-area">
                     {isLoggedIn ? (
                         <div className="welcome-message">
-                            <span>{userName}님 반갑습니다</span>
-                            <button onClick={handleLogout} className="logout-btn">로그아웃</button>
+                            <Link to="/mypage" className="user-name-link">
+                                <span>{userName}님</span>
+                            </Link>
+                            <button onClick={handleLogout} className="logout-btn">
+                                로그아웃
+                            </button>
                         </div>
                     ) : (
                         <div className="login-button">
