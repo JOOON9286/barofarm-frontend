@@ -27,20 +27,77 @@ function Login() {
                 return response.json()
             })
             .then((data) => {
+                console.log("로그인 응답 데이터:", data) // 응답 데이터 전체 로깅
+
                 if (data.accessToken) {
+                    // accessToken과 refreshToken 저장
                     localStorage.setItem("accessToken", data.accessToken)
                     localStorage.setItem("refreshToken", data.refreshToken)
 
+                    // JWT 토큰에서 정보 추출
+                    const payload = JSON.parse(atob(data.accessToken.split(".")[1]))
+                    console.log("JWT 페이로드:", payload) // JWT 페이로드 전체 로깅
+
+                    const role = payload.role
+                    console.log("role:", role)
+
+                    // userId 저장 (여러 소스에서 시도)
+                    let userId = null
+
+                    // 1. 백엔드 응답에서 user_id 확인 (우선순위 1)
+                    if (data.user_id) {
+                        userId = data.user_id
+                        console.log("백엔드 응답에서 user_id 추출:", userId)
+                    }
+                    // 2. 백엔드 응답에서 userId 확인 (우선순위 2)
+                    else if (data.userId) {
+                        userId = data.userId
+                        console.log("백엔드 응답에서 userId 추출:", userId)
+                    }
+                    // 3. 백엔드 응답에서 id 확인 (우선순위 3)
+                    else if (data.id) {
+                        userId = data.id
+                        console.log("백엔드 응답에서 id 추출:", userId)
+                    }
+                    // 4. JWT 토큰에서 user_id 확인 (우선순위 4)
+                    else if (payload.user_id) {
+                        userId = payload.user_id
+                        console.log("JWT 토큰에서 user_id 추출:", userId)
+                    }
+                    // 5. JWT 토큰에서 sub 확인 (우선순위 5)
+                    else if (payload.sub) {
+                        userId = payload.sub
+                        console.log("JWT 토큰에서 sub 추출:", userId)
+                    }
+                    // 6. JWT 토큰에서 userId 확인 (우선순위 6)
+                    else if (payload.userId) {
+                        userId = payload.userId
+                        console.log("JWT 토큰에서 userId 추출:", userId)
+                    }
+                    // 7. JWT 토큰에서 id 확인 (우선순위 7)
+                    else if (payload.id) {
+                        userId = payload.id
+                        console.log("JWT 토큰에서 id 추출:", userId)
+                    }
+
+                    // userId가 있으면 localStorage에 저장
+                    if (userId) {
+                        localStorage.setItem("userId", userId)
+                        console.log("userId를 localStorage에 저장했습니다:", userId)
+                    } else {
+                        console.warn("userId를 찾을 수 없습니다. 백엔드 응답과 JWT 토큰을 확인하세요.")
+                    }
+
+                    // 이메일 저장
+                    localStorage.setItem("userEmail", email)
+                    console.log("userEmail을 localStorage에 저장했습니다:", email)
+
+                    // userName 저장 (기존 코드)
                     const userName = data.name || data.userName || data.username
                     if (userName) {
                         localStorage.setItem("userName", userName)
                         alert(`${userName}님, 환영합니다!`)
                     }
-
-
-                    const payload = JSON.parse(atob(data.accessToken.split(".")[1]))
-                    const role = payload.role
-                    console.log("role:", role)
 
                     setIsLoading(false)
 
@@ -101,9 +158,13 @@ function Login() {
                 </form>
 
                 <div className="auth-links">
-                    <Link to="/auth/signup" className="auth-link">회원가입</Link>
+                    <Link to="/auth/signup" className="auth-link">
+                        회원가입
+                    </Link>
                     <span className="divider">|</span>
-                    <Link to="/auth/forgot-password" className="auth-link">비밀번호 찾기</Link>
+                    <Link to="/auth/forgot-password" className="auth-link">
+                        비밀번호 찾기
+                    </Link>
                 </div>
             </div>
         </div>
