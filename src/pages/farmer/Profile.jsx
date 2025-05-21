@@ -59,7 +59,7 @@ function FarmerProfile() {
                         </tr>
                         <tr>
                             <th>이메일</th>
-                            <td><strong>{farmerInfo.username}</strong></td>
+                            <td><strong>{farmerInfo.email}</strong></td>
                         </tr>
                         <tr>
                             <th>전화번호</th>
