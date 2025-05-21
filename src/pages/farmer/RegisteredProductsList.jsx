@@ -172,6 +172,14 @@ const RegisteredProductsList = () => {
         return categoryMap[category] || category
     }
 
+    // 현재 판매 가격 계산 함수
+    const getCurrentPrice = (price, discount) => {
+        if (discount > 0) {
+            return Math.round(price * (1 - discount / 100))
+        }
+        return price
+    }
+
     return (
         <div className="registered-products-container">
             <h2 className="page-title">등록 상품 확인</h2>
@@ -192,19 +200,64 @@ const RegisteredProductsList = () => {
                 </div>
 
                 <div className="products-list-container">
-                    <div className="products-filter">
-                        <div className="search-box">
-                            <input
-                                type="text"
-                                placeholder="상품명 검색"
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                            />
-                            <button className="search-button">
+                    <div className="products-header">
+                        <div className="search-filter-container">
+                            <div className="search-box">
+                                <input
+                                    type="text"
+                                    placeholder="상품명 검색"
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                />
+                                <button className="search-button">
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        width="20"
+                                        height="20"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    >
+                                        <circle cx="11" cy="11" r="8"></circle>
+                                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <div className="filter-options">
+                                <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
+                                    <option value="all">전체 카테고리</option>
+                                    <option value="vegetable">채소</option>
+                                    <option value="fruit">과일</option>
+                                    <option value="grain">곡물</option>
+                                    <option value="mushroom">버섯</option>
+                                    <option value="nut">견과류</option>
+                                    <option value="other">기타</option>
+                                </select>
+
+                                <select value={sortOption} onChange={(e) => setSortOption(e.target.value)}>
+                                    <option value="newest">최신순</option>
+                                    <option value="oldest">오래된순</option>
+                                    <option value="priceAsc">가격 낮은순</option>
+                                    <option value="priceDesc">가격 높은순</option>
+                                    <option value="nameAsc">이름 오름차순</option>
+                                    <option value="nameDesc">이름 내림차순</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div className="products-summary">
+                            <p>
+                                총 <span className="highlight">{filteredProducts.length}</span>개의 상품이 등록되어 있습니다.
+                            </p>
+                            <Link to="/farmer/Product" className="add-product-button">
                                 <svg
                                     xmlns="http://www.w3.org/2000/svg"
-                                    width="20"
-                                    height="20"
+                                    width="16"
+                                    height="16"
                                     viewBox="0 0 24 24"
                                     fill="none"
                                     stroke="currentColor"
@@ -212,55 +265,12 @@ const RegisteredProductsList = () => {
                                     strokeLinecap="round"
                                     strokeLinejoin="round"
                                 >
-                                    <circle cx="11" cy="11" r="8"></circle>
-                                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
                                 </svg>
-                            </button>
+                                새 상품 등록
+                            </Link>
                         </div>
-
-                        <div className="filter-options">
-                            <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
-                                <option value="all">전체 카테고리</option>
-                                <option value="vegetable">채소</option>
-                                <option value="fruit">과일</option>
-                                <option value="grain">곡물</option>
-                                <option value="mushroom">버섯</option>
-                                <option value="nut">견과류</option>
-                                <option value="other">기타</option>
-                            </select>
-
-                            <select value={sortOption} onChange={(e) => setSortOption(e.target.value)}>
-                                <option value="newest">최신순</option>
-                                <option value="oldest">오래된순</option>
-                                <option value="priceAsc">가격 낮은순</option>
-                                <option value="priceDesc">가격 높은순</option>
-                                <option value="nameAsc">이름 오름차순</option>
-                                <option value="nameDesc">이름 내림차순</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div className="products-summary">
-                        <p>
-                            총 <span className="highlight">{filteredProducts.length}</span>개의 상품이 등록되어 있습니다.
-                        </p>
-                        <Link to="/farmer/Product" className="add-product-button">
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                width="16"
-                                height="16"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                            >
-                                <line x1="12" y1="5" x2="12" y2="19"></line>
-                                <line x1="5" y1="12" x2="19" y2="12"></line>
-                            </svg>
-                            새 상품 등록
-                        </Link>
                     </div>
 
                     <div className="products-table-container">
@@ -271,7 +281,6 @@ const RegisteredProductsList = () => {
                                 <th>상품명</th>
                                 <th>카테고리</th>
                                 <th>가격</th>
-                                <th>할인</th>
                                 <th>재고</th>
                                 <th>등록일</th>
                                 <th>상태</th>
@@ -288,19 +297,7 @@ const RegisteredProductsList = () => {
                                         <td className="product-name">{product.name}</td>
                                         <td>{getCategoryName(product.category)}</td>
                                         <td className="product-price">
-                                            {product.discount > 0 ? (
-                                                <>
-                                                    <span className="original-price">{product.price.toLocaleString()}원</span>
-                                                    <span className="discounted-price">
-                              {Math.round(product.price * (1 - product.discount / 100)).toLocaleString()}원
-                            </span>
-                                                </>
-                                            ) : (
-                                                <span>{product.price.toLocaleString()}원</span>
-                                            )}
-                                        </td>
-                                        <td className="discount-cell">
-                                            {product.discount > 0 ? <span className="">{product.discount}%</span> : "-"}
+                                            {getCurrentPrice(product.price, product.discount).toLocaleString()}원
                                         </td>
                                         <td>{product.stock}개</td>
                                         <td>{product.createdAt}</td>
@@ -310,18 +307,20 @@ const RegisteredProductsList = () => {
                         </span>
                                         </td>
                                         <td className="action-buttons">
-                                            <Link to={`/farmer/product/producteditpage/${product.id}`} className="edit-button">
-                                                수정
-                                            </Link>
-                                            <button className="delete-button" onClick={() => handleDeleteClick(product)}>
-                                                삭제
-                                            </button>
+                                            <div className="button-group">
+                                                <Link to={`/farmer/product/producteditpage/${product.id}`} className="edit-button">
+                                                    수정
+                                                </Link>
+                                                <button className="delete-button" onClick={() => handleDeleteClick(product)}>
+                                                    삭제
+                                                </button>
+                                            </div>
                                         </td>
                                     </tr>
                                 ))
                             ) : (
                                 <tr>
-                                    <td colSpan="9" className="no-products">
+                                    <td colSpan="8" className="no-products">
                                         등록된 상품이 없습니다.
                                     </td>
                                 </tr>
