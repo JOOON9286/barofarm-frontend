@@ -15,7 +15,7 @@ import FarmerProduct from "./pages/farmer/FarmerProduct";
 import RegisteredProductsPage from "./pages/farmer/RegisteredProductsPage";
 import ProductEditPage from "./pages/farmer/ProductEditPage";
 import FarmerProfile from "./pages/farmer/Profile";
-
+import SalesHistoryPage from "./pages/farmer/SalesHistoryPage"
 import FarmerRouteGuard from "./components/guard/FarmerRouteGuard";
 import UserRouteGuard from "./components/guard/UserRouteGuard";
 
@@ -46,6 +46,7 @@ function App() {
                     <Route path="/farmer/product/registerproductlist" element={<FarmerRouteGuard><RegisteredProductsPage /></FarmerRouteGuard>} />
                     <Route path="/farmer/product/producteditpage/:productId" element={<FarmerRouteGuard><ProductEditPage /></FarmerRouteGuard>} />
                     <Route path="/farmer/profile" element={<FarmerRouteGuard><FarmerProfile /></FarmerRouteGuard>} />
+                    <Route path="/farmer/sales/history" element={<FarmerRouteGuard><SalesHistoryPage /></FarmerRouteGuard>} />
 
                     {/* Routes 내부에 마이페이지 라우트 추가 (UserRouteGuard로 보호) */}
                     <Route path="/mypage" element={<UserRouteGuard><MyPage /></UserRouteGuard>}/>
