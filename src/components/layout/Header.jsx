@@ -149,8 +149,8 @@ const Header = () => {
                             <li className={location.pathname === "/farmer/product" ? "active" : ""}>
                                 <Link to="/farmer/product">상품 등록</Link>
                             </li>
-                            <li className={location.pathname === "/farmer/sales" ? "active" : ""}>
-                                <Link to="/farmer/sales">판매 내역</Link>
+                            <li className={location.pathname === "/farmer/sales/history" ? "active" : ""}>
+                                <Link to="/farmer/sales/history">판매 내역</Link>
                             </li>
                             <li className={location.pathname === "/farmer/settlement" ? "active" : ""}>
                                 <Link to="/farmer/settlement">정산 내역</Link>
