@@ -8,21 +8,19 @@ const ProductEditForm = () => {
     const navigate = useNavigate()
     const { productId } = useParams()
     const [loading, setLoading] = useState(true)
+    const [submitting, setSubmitting] = useState(false)
     const [notFound, setNotFound] = useState(false)
+    const [error, setError] = useState(null)
 
     const [productData, setProductData] = useState({
-        name: "",
+        productName: "",
         category: "",
-        quantity: "",
+        stockQuantity: "",
         price: "",
-        unit: "kg",
-        deliveryTime: "",
+        salesUnit: "kg",
         description: "",
-        isOrganic: false,
         origin: "",
-        harvestDate: "",
-        expiryDate: "",
-        discount: 0,
+        weight: "",
     })
 
     const [productImage, setProductImage] = useState(null)
@@ -31,44 +29,82 @@ const ProductEditForm = () => {
 
     // 상품 데이터 불러오기
     useEffect(() => {
-        const loadProductData = () => {
-            // localStorage에서 상품 목록 가져오기
-            const savedProducts = JSON.parse(localStorage.getItem("registeredProducts") || "[]")
+        const loadProductData = async () => {
+            try {
+                setLoading(true)
+                setError(null)
 
-            // 해당 ID의 상품 찾기
-            const product = savedProducts.find((p) => p.id.toString() === productId)
+                // 인증 토큰 가져오기
+                const accessToken = localStorage.getItem("accessToken")
+                if (!accessToken) {
+                    setError("로그인이 필요합니다.")
+                    setLoading(false)
+                    return
+                }
 
-            if (product) {
-                // 상품 데이터 설정
+                // API 호출로 상품 데이터 가져오기
+                const response = await fetch(`/api/products/my/${productId}`, {
+                    method: "GET",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${accessToken}`,
+                    },
+                })
+
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        setError("인증이 만료되었습니다. 다시 로그인해주세요.")
+                        // 토큰 만료 시 로그인 페이지로 리다이렉트
+                        localStorage.removeItem("accessToken")
+                        localStorage.removeItem("refreshToken")
+                        localStorage.removeItem("userName")
+                        localStorage.removeItem("userId")
+                        localStorage.removeItem("userEmail")
+                        window.location.href = "/auth/login"
+                        return
+                    } else if (response.status === 404) {
+                        setNotFound(true)
+                        setLoading(false)
+                        return
+                    } else if (response.status === 403) {
+                        setError("이 상품에 접근할 권한이 없습니다.")
+                        setLoading(false)
+                        return
+                    }
+                    throw new Error(`HTTP error! status: ${response.status}`)
+                }
+
+                const product = await response.json()
+                console.log("API 응답 데이터:", product)
+
+                // 백엔드 응답을 프론트엔드 형식에 맞게 변환
                 setProductData({
-                    name: product.name || "",
+                    productName: product.productName || "",
                     category: product.category || "",
-                    quantity: product.stock.toString() || "",
-                    price: product.price.toString() || "",
-                    unit: product.unit || "kg",
-                    deliveryTime: product.deliveryTime || "",
+                    stockQuantity: product.stockQuantity?.toString() || "",
+                    price: product.price?.toString() || "",
+                    salesUnit: product.salesUnit || "kg",
                     description: product.description || "",
-                    isOrganic: product.isOrganic || false,
                     origin: product.origin || "",
-                    harvestDate: product.harvestDate || "",
-                    expiryDate: product.expiryDate || "",
-                    discount: product.discount.toString() || "0",
+                    weight: product.weight || "",
                 })
 
                 // 이미지 미리보기 설정
-                if (product.image) {
-                    setPreviewUrl(product.image)
+                if (product.imageUrl) {
+                    setPreviewUrl(product.imageUrl)
                 }
 
                 setLoading(false)
-            } else {
-                // 상품을 찾지 못한 경우
-                setNotFound(true)
+            } catch (error) {
+                console.error("상품 데이터 로드 실패:", error)
+                setError("상품 정보를 불러오는데 실패했습니다.")
                 setLoading(false)
             }
         }
 
-        loadProductData()
+        if (productId) {
+            loadProductData()
+        }
     }, [productId])
 
     const handleChange = (e) => {
@@ -95,57 +131,90 @@ const ProductEditForm = () => {
         fileInputRef.current.click()
     }
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault()
 
-        // localStorage에서 상품 목록 가져오기
-        const savedProducts = JSON.parse(localStorage.getItem("registeredProducts") || "[]")
+        if (submitting) return // 중복 제출 방지
 
-        // 수정할 상품의 인덱스 찾기
-        const productIndex = savedProducts.findIndex((p) => p.id.toString() === productId)
+        try {
+            setSubmitting(true)
+            setError(null)
 
-        if (productIndex !== -1) {
-            // 기존 상품 데이터
-            const existingProduct = savedProducts[productIndex]
-
-            // 수정된 상품 데이터
-            const updatedProduct = {
-                ...existingProduct,
-                name: productData.name,
-                category: productData.category,
-                price: Number(productData.price),
-                stock: Number(productData.quantity),
-                unit: productData.unit,
-                deliveryTime: productData.deliveryTime,
-                description: productData.description,
-                isOrganic: productData.isOrganic,
-                origin: productData.origin,
-                harvestDate: productData.harvestDate,
-                expiryDate: productData.expiryDate,
-                discount: Number(productData.discount),
-                image: previewUrl || existingProduct.image,
-                updatedAt: new Date().toISOString().split("T")[0], // 수정 날짜 추가
+            // 인증 토큰 가져오기
+            const accessToken = localStorage.getItem("accessToken")
+            if (!accessToken) {
+                alert("로그인이 필요합니다.")
+                return
             }
 
-            // 상품 목록 업데이트
-            savedProducts[productIndex] = updatedProduct
+            // 백엔드 API에 맞는 데이터 구조로 변환
+            const updateData = {
+                productName: productData.productName,
+                category: productData.category,
+                price: Number(productData.price),
+                stockQuantity: Number(productData.stockQuantity),
+                description: productData.description,
+                origin: productData.origin,
+                salesUnit: productData.salesUnit,
+                weight: productData.weight,
+                // 이미지는 별도 처리 필요 (현재는 기존 이미지 유지)
+            }
 
-            // localStorage에 저장
-            localStorage.setItem("registeredProducts", JSON.stringify(savedProducts))
+            console.log("전송할 데이터:", updateData)
+
+            // PUT API 호출
+            const response = await fetch(`/api/products/my/${productId}`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${accessToken}`,
+                },
+                body: JSON.stringify(updateData),
+            })
+
+            if (!response.ok) {
+                if (response.status === 401) {
+                    alert("인증이 만료되었습니다. 다시 로그인해주세요.")
+                    localStorage.removeItem("accessToken")
+                    localStorage.removeItem("refreshToken")
+                    localStorage.removeItem("userName")
+                    localStorage.removeItem("userId")
+                    localStorage.removeItem("userEmail")
+                    window.location.href = "/auth/login"
+                    return
+                } else if (response.status === 404) {
+                    alert("상품을 찾을 수 없습니다.")
+                    return
+                } else if (response.status === 403) {
+                    alert("이 상품을 수정할 권한이 없습니다.")
+                    return
+                } else if (response.status === 400) {
+                    const errorData = await response.json()
+                    alert(`입력 데이터가 올바르지 않습니다: ${errorData.message || ""}`)
+                    return
+                }
+                throw new Error(`HTTP error! status: ${response.status}`)
+            }
+
+            const updatedProduct = await response.json()
+            console.log("수정된 상품 데이터:", updatedProduct)
 
             // 성공 메시지 표시
             alert("상품이 성공적으로 수정되었습니다.")
 
             // 등록 상품 확인 페이지로 이동
-            navigate("/farmer/product/registerproductlist")
-        } else {
-            alert("상품을 찾을 수 없습니다.")
+            navigate("/farmer/RegisteredProductsPage")
+        } catch (error) {
+            console.error("상품 수정 실패:", error)
+            alert("상품 수정에 실패했습니다. 다시 시도해주세요.")
+        } finally {
+            setSubmitting(false)
         }
     }
 
     const handleCancel = () => {
         // 취소 시 등록 상품 확인 페이지로 이동
-        navigate("/farmer/product/registerproductlist")
+        navigate("/farmer/RegisteredProductsPage")
     }
 
     if (loading) {
@@ -162,7 +231,21 @@ const ProductEditForm = () => {
                 <div className="error-message">
                     <h2>상품을 찾을 수 없습니다</h2>
                     <p>요청하신 상품 정보를 찾을 수 없습니다.</p>
-                    <button className="submit-button" onClick={() => navigate("/farmer/product/registerproductlist")}>
+                    <button className="submit-button" onClick={() => navigate("/farmer/RegisteredProductsPage")}>
+                        상품 목록으로 돌아가기
+                    </button>
+                </div>
+            </div>
+        )
+    }
+
+    if (error) {
+        return (
+            <div className="product-registration-container">
+                <div className="error-message">
+                    <h2>오류가 발생했습니다</h2>
+                    <p>{error}</p>
+                    <button className="submit-button" onClick={() => navigate("/farmer/RegisteredProductsPage")}>
                         상품 목록으로 돌아가기
                     </button>
                 </div>
@@ -183,7 +266,7 @@ const ProductEditForm = () => {
                                 <a href="/farmer/product">상품 등록</a>
                             </li>
                             <li className="active">
-                                <a href="/farmer/product/registerproductlistnp">등록 상품 확인</a>
+                                <a href="/farmer/RegisteredProductsPage">등록 상품 확인</a>
                             </li>
                         </ul>
                     </div>
@@ -195,12 +278,12 @@ const ProductEditForm = () => {
                     <form className="registration-form" onSubmit={handleSubmit}>
                         <div className="form-row">
                             <div className="form-group full-width">
-                                <label htmlFor="name">상품명</label>
+                                <label htmlFor="productName">상품명</label>
                                 <input
                                     type="text"
-                                    id="name"
-                                    name="name"
-                                    value={productData.name}
+                                    id="productName"
+                                    name="productName"
+                                    value={productData.productName}
                                     onChange={handleChange}
                                     placeholder="상품명을 입력해주세요."
                                     required
@@ -223,26 +306,17 @@ const ProductEditForm = () => {
                             </div>
 
                             <div className="form-group">
-                                <label htmlFor="quantity">수량</label>
-                                <div className="quantity-input-group">
-                                    <input
-                                        type="number"
-                                        id="quantity"
-                                        name="quantity"
-                                        value={productData.quantity}
-                                        onChange={handleChange}
-                                        placeholder="수량을 입력해주세요."
-                                        required
-                                        min="1"
-                                    />
-                                    <select id="unit" name="unit" value={productData.unit} onChange={handleChange}>
-                                        <option value="kg">kg</option>
-                                        <option value="g">g</option>
-                                        <option value="개">개</option>
-                                        <option value="박스">박스</option>
-                                        <option value="묶음">묶음</option>
-                                    </select>
-                                </div>
+                                <label htmlFor="stockQuantity">재고 수량</label>
+                                <input
+                                    type="number"
+                                    id="stockQuantity"
+                                    name="stockQuantity"
+                                    value={productData.stockQuantity}
+                                    onChange={handleChange}
+                                    placeholder="재고 수량을 입력해주세요."
+                                    required
+                                    min="0"
+                                />
                             </div>
                         </div>
 
@@ -262,15 +336,14 @@ const ProductEditForm = () => {
                             </div>
 
                             <div className="form-group">
-                                <label htmlFor="deliveryTime">배달시간</label>
-                                <input
-                                    type="time"
-                                    id="deliveryTime"
-                                    name="deliveryTime"
-                                    value={productData.deliveryTime}
-                                    onChange={handleChange}
-                                    required
-                                />
+                                <label htmlFor="salesUnit">판매 단위</label>
+                                <select id="salesUnit" name="salesUnit" value={productData.salesUnit} onChange={handleChange}>
+                                    <option value="kg">kg</option>
+                                    <option value="g">g</option>
+                                    <option value="개">개</option>
+                                    <option value="박스">박스</option>
+                                    <option value="묶음">묶음</option>
+                                </select>
                             </div>
                         </div>
 
@@ -289,54 +362,15 @@ const ProductEditForm = () => {
                             </div>
 
                             <div className="form-group">
-                                <label htmlFor="discount">할인율 (%)</label>
+                                <label htmlFor="weight">중량</label>
                                 <input
-                                    type="number"
-                                    id="discount"
-                                    name="discount"
-                                    value={productData.discount}
+                                    type="text"
+                                    id="weight"
+                                    name="weight"
+                                    value={productData.weight}
                                     onChange={handleChange}
-                                    placeholder="할인율을 입력해주세요."
-                                    min="0"
-                                    max="100"
+                                    placeholder="중량을 입력해주세요 (예: 1kg, 500g)"
                                 />
-                            </div>
-                        </div>
-
-                        <div className="form-row">
-                            <div className="form-group">
-                                <label htmlFor="harvestDate">수확일</label>
-                                <input
-                                    type="date"
-                                    id="harvestDate"
-                                    name="harvestDate"
-                                    value={productData.harvestDate}
-                                    onChange={handleChange}
-                                />
-                            </div>
-
-                            <div className="form-group">
-                                <label htmlFor="expiryDate">유통기한</label>
-                                <input
-                                    type="date"
-                                    id="expiryDate"
-                                    name="expiryDate"
-                                    value={productData.expiryDate}
-                                    onChange={handleChange}
-                                />
-                            </div>
-                        </div>
-
-                        <div className="form-row">
-                            <div className="form-group checkbox-group">
-                                <input
-                                    type="checkbox"
-                                    id="isOrganic"
-                                    name="isOrganic"
-                                    checked={productData.isOrganic}
-                                    onChange={handleChange}
-                                />
-                                <label htmlFor="isOrganic">유기농 인증 상품</label>
                             </div>
                         </div>
 
@@ -396,11 +430,11 @@ const ProductEditForm = () => {
                         </div>
 
                         <div className="form-actions">
-                            <button type="button" className="cancel-button" onClick={handleCancel}>
+                            <button type="button" className="cancel-button" onClick={handleCancel} disabled={submitting}>
                                 취소
                             </button>
-                            <button type="submit" className="submit-button">
-                                수정 완료
+                            <button type="submit" className="submit-button" disabled={submitting}>
+                                {submitting ? "수정 중..." : "수정 완료"}
                             </button>
                         </div>
                     </form>
