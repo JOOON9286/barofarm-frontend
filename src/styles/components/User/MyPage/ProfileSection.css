@@ -1,0 +1,92 @@
+/* 프로필 섹션 스타일 */
+.profile-section h2 {
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 25px;
+    color: #333;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #eee;
+}
+
+.profile-card {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.profile-info {
+    background-color: #f9f9f9;
+    border-radius: 10px;
+    padding: 25px;
+}
+
+.info-row {
+    display: flex;
+    padding: 15px 0;
+    border-bottom: 1px solid #eee;
+    font-size: 16px;
+}
+
+.info-row:last-child {
+    border-bottom: none;
+}
+
+.info-label {
+    flex: 0 0 150px;
+    font-weight: 500;
+    color: #555;
+}
+
+.info-value {
+    flex: 1;
+    color: #333;
+}
+
+.profile-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.edit-button,
+.change-password-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 15px;
+    border-radius: 4px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.edit-button {
+    background-color: #4a8f3c;
+    color: white;
+    border: none;
+}
+
+.edit-button:hover {
+    background-color: #3a7a2c;
+}
+
+.change-password-button {
+    background-color: #f0f7ed;
+    color: #4a8f3c;
+    border: 1px solid #d0e9c6;
+}
+
+.change-password-button:hover {
+    background-color: #e8f5e9;
+}
+
+/* 반응형 스타일 */
+@media (max-width: 576px) {
+    .info-row {
+        flex-direction: column;
+    }
+
+    .info-label {
+        flex: none;
+        margin-bottom: 5px;
+    }
+}

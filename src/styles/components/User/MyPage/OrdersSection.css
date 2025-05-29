@@ -1,0 +1,159 @@
+/* 주문 내역 섹션 스타일 */
+.orders-section h2 {
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 25px;
+    color: #333;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #eee;
+}
+
+.order-card {
+    border: 1px solid #eee;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+}
+
+.order-header {
+    display: flex;
+    justify-content: space-between;
+    padding: 18px 20px;
+    background-color: #f9f9f9;
+    font-size: 15px;
+}
+
+.order-date {
+    font-weight: 500;
+}
+
+.order-id {
+    color: #666;
+}
+
+.order-status {
+    color: #ff9800;
+    font-weight: 500;
+}
+
+.order-status.completed {
+    color: #4a8f3c;
+}
+
+.order-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 20px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    font-size: 16px;
+}
+
+.order-summary:hover {
+    background-color: #f9f9f9;
+}
+
+.order-items-preview {
+    font-weight: 500;
+}
+
+.order-price {
+    font-weight: 600;
+    color: #4a8f3c;
+}
+
+.order-toggle {
+    color: #999;
+    font-size: 12px;
+}
+
+.order-details {
+    padding: 15px;
+    border-top: 1px solid #eee;
+    background-color: #f9f9f9;
+}
+
+.order-items {
+    margin-bottom: 15px;
+}
+
+.order-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 15px;
+    border-bottom: 1px dashed #eee;
+    background-color: #fff;
+}
+
+.order-item:last-child {
+    border-bottom: none;
+}
+
+.item-name {
+    font-weight: 500;
+    flex: 1;
+}
+
+.item-info {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.item-quantity {
+    color: #666;
+    font-size: 14px;
+    width: 60px;
+    text-align: center;
+}
+
+.item-price {
+    font-weight: 600;
+    color: #4a8f3c;
+    width: 100px;
+    text-align: right;
+}
+
+/* 주문 내역 액션 버튼 */
+.order-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 15px;
+    padding: 10px 15px;
+    background-color: #f5f5f5;
+    border-radius: 0 0 8px 8px;
+}
+
+.review-button,
+.reorder-button {
+    padding: 10px 16px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.review-button {
+    background-color: #f0f7ed;
+    color: #4a8f3c;
+    border: 1px solid #d0e9c6;
+}
+
+.review-button:hover {
+    background-color: #e8f5e9;
+}
+
+.reorder-button {
+    background-color: #4a8f3c;
+    color: white;
+    border: none;
+}
+
+.reorder-button:hover {
+    background-color: #3a7a2c;
+}
