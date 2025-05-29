@@ -22,6 +22,63 @@
     width: 100%;
 }
 
+/* 로딩 및 에러 상태 스타일 */
+.loading-container,
+.error-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    text-align: center;
+}
+
+.loading-spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid #8bc34a;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 16px;
+}
+
+.loading-text {
+    color: #666;
+    font-size: 14px;
+    margin: 0;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+.error-message {
+    color: #e53935;
+    font-size: 16px;
+    margin-bottom: 20px;
+}
+
+.retry-button {
+    background-color: #8bc34a;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.retry-button:hover {
+    background-color: #7cb342;
+}
+
 /* 사이드바 스타일 */
 .sidebar {
     width: 180px; /* 사이드바 너비 약간 감소 */
@@ -197,6 +254,10 @@
     width: 100%;
     border-collapse: collapse;
     table-layout: fixed;
+    background-color: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
 .products-table th,
@@ -209,17 +270,27 @@
 }
 
 .products-table th {
-    background-color: #f9f9f9;
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
     font-weight: 600;
-    color: #333;
+    color: #374151;
     font-size: 14px;
     position: sticky;
     top: 0;
+    border-bottom: 2px solid #e2e8f0;
 }
 
 .products-table td {
     font-size: 14px;
-    color: #555;
+    color: #4b5563;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.products-table tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+.products-table tbody tr:hover {
+    background-color: #f8fafc;
 }
 
 /* 열 너비 조정 - 할인 열 제거 후 재분배 */
@@ -245,8 +316,8 @@
     width: 10%;
 } /* 상태 */
 .products-table th:nth-child(8) {
-    width: 12%;
-} /* 관리 */
+    width: 60px;
+} /* 관리 - 드롭다운 버튼만 들어갈 크기 */
 
 .product-image {
     width: 80px;
@@ -258,6 +329,45 @@
     object-fit: cover;
     border-radius: 4px;
     display: inline-block;
+}
+
+/* 이미지 placeholder 스타일 */
+.no-image-placeholder {
+    width: 50px;
+    height: 50px;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+    border-radius: 8px;
+    border: 1.5px dashed #d1d5db;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.no-image-placeholder:hover {
+    border-color: #9ca3af;
+    background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+}
+
+.image-icon {
+    margin-bottom: 2px;
+    opacity: 0.7;
+    transition: opacity 0.3s ease;
+}
+
+.no-image-placeholder:hover .image-icon {
+    opacity: 1;
+}
+
+.no-image-text {
+    font-size: 8px;
+    color: #9ca3af;
+    font-weight: 500;
+    text-align: center;
+    line-height: 1;
 }
 
 .product-name {
@@ -275,62 +385,159 @@
 }
 
 .status-badge {
-    padding: 4px 10px;
-    border-radius: 12px;
+    padding: 6px 12px;
+    border-radius: 20px;
     font-size: 12px;
-    font-weight: 500;
-    display: inline-block;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    position: relative;
+    overflow: hidden;
 }
 
 .status-badge.active {
-    background-color: #e8f5e9;
-    color: #4a8f3c;
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    color: #059669;
+    border: 1px solid #a7f3d0;
+    box-shadow: 0 1px 3px rgba(5, 150, 105, 0.1);
+}
+
+.status-badge.active::before {
+    content: "";
+    position: absolute;
+    left: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 6px;
+    height: 6px;
+    background-color: #10b981;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
 }
 
 .status-badge.soldout {
-    background-color: #f5f5f5;
-    color: #999;
+    background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+    color: #6b7280;
+    border: 1px solid #d1d5db;
+    box-shadow: 0 1px 3px rgba(107, 114, 128, 0.1);
 }
 
-.button-group {
-    display: flex;
-    justify-content: center;
-    gap: 5px;
+.status-badge.soldout::before {
+    content: "";
+    position: absolute;
+    left: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 6px;
+    height: 6px;
+    background-color: #9ca3af;
+    border-radius: 50%;
 }
 
+@keyframes pulse {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+}
+
+/* 드롭다운 스타일 */
 .action-buttons {
-    white-space: nowrap;
+    position: relative;
+    text-align: center;
 }
 
-.edit-button,
-.delete-button {
-    padding: 5px 10px;
-    border-radius: 4px;
-    font-size: 12px;
-    cursor: pointer;
-    transition: all 0.3s;
+.dropdown-container {
+    position: relative;
     display: inline-block;
 }
 
-.edit-button {
-    background-color: #f0f7ed;
-    color: #4a8f3c;
-    border: 1px solid #d0e9c6;
+.dropdown-trigger {
+    background: none;
+    border: none;
+    padding: 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    color: #6b7280;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+}
+
+.dropdown-trigger:hover {
+    background-color: #f3f4f6;
+    color: #374151;
+}
+
+.dropdown-trigger:focus {
+    outline: none;
+    background-color: #e5e7eb;
+}
+
+.dropdown-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+    min-width: 140px;
+    overflow: hidden;
+    animation: dropdownFadeIn 0.15s ease-out;
+}
+
+@keyframes dropdownFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    font-size: 14px;
+    color: #374151;
     text-decoration: none;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
 }
 
-.edit-button:hover {
-    background-color: #e8f5e9;
+.dropdown-item:hover {
+    background-color: #f9fafb;
 }
 
-.delete-button {
-    background-color: #ffebee;
-    color: #e53935;
-    border: 1px solid #ffcdd2;
+.dropdown-item.delete {
+    color: #dc2626;
 }
 
-.delete-button:hover {
-    background-color: #ffcdd2;
+.dropdown-item.delete:hover {
+    background-color: #fef2f2;
+}
+
+.dropdown-item svg {
+    flex-shrink: 0;
 }
 
 .no-products {
@@ -381,11 +588,13 @@
     left: 0;
     right: 0;
     bottom: 0;
+    width: 100%;
+    height: 100%;
     background-color: rgba(0, 0, 0, 0.5);
     display: flex;
     align-items: center;
     justify-content: center;
-    z-index: 1000;
+    z-index: 9999;
 }
 
 .delete-modal {
@@ -395,6 +604,8 @@
     width: 400px;
     max-width: 90%;
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    position: relative;
+    z-index: 10000;
 }
 
 .delete-modal h3 {
@@ -511,5 +722,283 @@
         margin-left: -10px;
         margin-right: -10px;
         width: calc(100% + 20px);
+    }
+
+    .dropdown-menu {
+        right: -20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .edit-product-modal {
+        width: 100%;
+        height: 100vh;
+        max-height: 100vh;
+        border-radius: 0;
+        margin: 0;
+    }
+
+    .edit-product-modal .image-upload-container {
+        min-height: 120px;
+        padding: 16px;
+    }
+}
+
+/* 수정 모달 스타일 */
+.edit-product-modal {
+    background-color: white;
+    border-radius: 8px;
+    padding: 0;
+    width: 600px;
+    max-width: 95vw;
+    max-height: 85vh; /* 높이를 조금 줄여서 버튼이 보이도록 */
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    position: relative;
+    z-index: 10001;
+    display: flex;
+    flex-direction: column; /* 플렉스 컨테이너로 변경 */
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 25px;
+    border-bottom: 1px solid #eee;
+    background-color: #f8f9fa;
+    flex-shrink: 0; /* 헤더가 줄어들지 않도록 */
+}
+
+.modal-content {
+    padding: 25px;
+    flex: 1; /* 남은 공간을 모두 차지 */
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.modal-content form {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.close-button {
+    background: none;
+    border: none;
+    padding: 8px;
+    cursor: pointer;
+    color: #666;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.close-button:hover {
+    background-color: #f0f0f0;
+    color: #333;
+}
+
+.modal-content {
+    padding: 25px;
+    max-height: calc(90vh - 80px);
+    overflow-y: auto;
+}
+
+.form-row {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.form-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group.full-width {
+    flex: 1 1 100%;
+}
+
+.form-group label {
+    font-size: 14px;
+    font-weight: 500;
+    color: #333;
+    margin-bottom: 8px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+    transition: border-color 0.3s ease;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #8bc34a;
+    box-shadow: 0 0 0 2px rgba(139, 195, 74, 0.1);
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+/* 이미지 업로드 컨테이너 */
+.image-upload-container {
+    border: 2px dashed #ddd;
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-height: 150px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.image-upload-container:hover {
+    border-color: #8bc34a;
+    background-color: #f9f9f9;
+}
+
+.image-preview {
+    max-width: 100%;
+    max-height: 150px;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.image-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.placeholder-icon {
+    color: #999;
+}
+
+.image-placeholder p {
+    margin: 0;
+    color: #666;
+    font-size: 14px;
+}
+
+/* 폼 액션 버튼 */
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: auto; /* 자동으로 하단에 배치 */
+    padding-top: 20px;
+    border-top: 1px solid #eee;
+    flex-shrink: 0; /* 버튼 영역이 줄어들지 않도록 */
+    background-color: white; /* 배경색 추가 */
+}
+
+.form-actions button {
+    padding: 12px 24px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: none;
+}
+
+.form-actions .cancel-button {
+    background-color: #f5f5f5;
+    color: #666;
+    border: 1px solid #ddd;
+}
+
+.form-actions .cancel-button:hover {
+    background-color: #eee;
+    color: #333;
+}
+
+.form-actions .submit-button {
+    background-color: #8bc34a;
+    color: white;
+}
+
+.form-actions .submit-button:hover:not(:disabled) {
+    background-color: #7cb342;
+}
+
+.form-actions .submit-button:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+}
+
+/* 에러 메시지 */
+.modal-content .error-message {
+    background-color: #fef2f2;
+    color: #dc2626;
+    padding: 12px 16px;
+    border-radius: 4px;
+    border: 1px solid #fecaca;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+/* 반응형 스타일 */
+@media (max-width: 768px) {
+    .edit-product-modal {
+        width: 100%;
+        height: 100vh;
+        max-height: 100vh;
+        border-radius: 0; /* 모바일에서는 완전히 직각 */
+        margin: 0;
+    }
+
+    .form-row {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+    .image-upload-container {
+        min-height: 120px;
+        padding: 16px;
+    }
+
+    .modal-content {
+        max-height: calc(100vh - 80px);
+    }
+}
+
+@media (max-width: 480px) {
+    .modal-header {
+        padding: 16px 20px;
+    }
+
+    .modal-content {
+        padding: 20px;
+    }
+
+    .form-actions {
+        flex-direction: column;
+    }
+
+    .form-actions button {
+        width: 100%;
     }
 }
