@@ -1,13 +1,16 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { Link } from "react-router-dom"
+import ReactDOM from "react-dom"
 import "../../styles/components/sections/RegisteredProductsList.css"
 
 const RegisteredProductsList = () => {
     // 상품 목록 상태
     const [products, setProducts] = useState([])
     const [filteredProducts, setFilteredProducts] = useState([])
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState(null)
 
     // 필터링 및 검색 상태
     const [searchTerm, setSearchTerm] = useState("")
@@ -18,83 +21,162 @@ const RegisteredProductsList = () => {
     const [currentPage, setCurrentPage] = useState(1)
     const productsPerPage = 10
 
-    // 모달 상태
+    // 삭제 모달 상태
     const [showDeleteModal, setShowDeleteModal] = useState(false)
     const [productToDelete, setProductToDelete] = useState(null)
 
-    // localStorage에서 상품 데이터 로드
-    useEffect(() => {
-        const loadProducts = () => {
-            // localStorage에서 상품 데이터 가져오기
-            const savedProducts = JSON.parse(localStorage.getItem("registeredProducts") || "[]")
+    // 수정 모달 상태
+    const [showEditModal, setShowEditModal] = useState(false)
+    const [productToEdit, setProductToEdit] = useState(null)
+    const [editLoading, setEditLoading] = useState(false)
+    const [editError, setEditError] = useState(null)
 
-            // 데이터가 있으면 사용, 없으면 샘플 데이터 사용
-            if (savedProducts.length > 0) {
-                setProducts(savedProducts)
-                setFilteredProducts(savedProducts)
-            } else {
-                // 샘플 데이터 (처음 방문 시에만 사용)
-                const sampleProducts = [
-                    {
-                        id: 1,
-                        name: "유기농 당근 1kg",
-                        category: "vegetable",
-                        price: 4900,
-                        discount: 18,
-                        stock: 50,
-                        createdAt: "2023-05-15",
-                        isOrganic: true,
-                        status: "active",
-                        image: "/placeholder.svg?height=80&width=80",
+    // 수정 폼 데이터
+    const [editFormData, setEditFormData] = useState({
+        productName: "",
+        category: "",
+        stockQuantity: "",
+        price: "",
+        salesUnit: "kg",
+        description: "",
+        origin: "",
+        weight: "",
+    })
+
+    // 수정 이미지 상태
+    const [editProductImage, setEditProductImage] = useState(null)
+    const [editPreviewUrl, setEditPreviewUrl] = useState(null)
+    const editFileInputRef = useRef(null)
+
+    // 드롭다운 상태
+    const [openDropdown, setOpenDropdown] = useState(null)
+    const dropdownRef = useRef(null)
+    const editModalRef = useRef(null)
+
+    // API에서 상품 데이터 로드
+    useEffect(() => {
+        const fetchProducts = async () => {
+            try {
+                setLoading(true)
+                setError(null)
+
+                // 인증 토큰 가져오기
+                const accessToken = localStorage.getItem("accessToken")
+                if (!accessToken) {
+                    setError("로그인이 필요합니다.")
+                    setLoading(false)
+                    return
+                }
+
+                // API 호출
+                const response = await fetch("/api/products/my", {
+                    method: "GET",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${accessToken}`,
                     },
-                    {
-                        id: 2,
-                        name: "유기농 오이 3개",
-                        category: "vegetable",
-                        price: 3000,
-                        discount: 25,
-                        stock: 30,
-                        createdAt: "2023-05-20",
-                        isOrganic: true,
-                        status: "active",
-                        image: "/placeholder.svg?height=80&width=80",
-                    },
-                    {
-                        id: 3,
-                        name: "유기농 애호박 1개",
-                        category: "vegetable",
-                        price: 1800,
-                        discount: 40,
-                        stock: 25,
-                        createdAt: "2023-06-01",
-                        isOrganic: true,
-                        status: "active",
-                        image: "/placeholder.svg?height=80&width=80",
-                    },
-                ]
-                setProducts(sampleProducts)
-                setFilteredProducts(sampleProducts)
+                })
+
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        setError("인증이 만료되었습니다. 다시 로그인해주세요.")
+                        localStorage.removeItem("accessToken")
+                        localStorage.removeItem("refreshToken")
+                        localStorage.removeItem("userName")
+                        localStorage.removeItem("userId")
+                        localStorage.removeItem("userEmail")
+                        window.location.href = "/login"
+                        return
+                    }
+                    throw new Error(`HTTP error! status: ${response.status}`)
+                }
+
+                const data = await response.json()
+                console.log("API 응답 데이터:", data)
+
+                // 데이터 구조 변환
+                const transformedProducts = data.map((product) => ({
+                    id: product.productId,
+                    name: product.productName,
+                    category: product.category,
+                    price: product.price,
+                    stockQuantity: product.stockQuantity,
+                    description: product.description,
+                    origin: product.origin,
+                    salesUnit: product.salesUnit,
+                    weight: product.weight,
+                    imageUrl: product.imageUrl,
+                    createdAt: product.createdAt,
+                    updatedAt: product.updatedAt,
+                    userId: product.userId,
+                    status: "active",
+                }))
+
+                setProducts(transformedProducts)
+                setFilteredProducts(transformedProducts)
+                console.log("변환된 상품 데이터:", transformedProducts)
+            } catch (error) {
+                console.error("상품 목록 조회 실패:", error)
+                setError("상품 목록을 불러오는데 실패했습니다. 다시 시도해주세요.")
+            } finally {
+                setLoading(false)
             }
         }
 
-        loadProducts()
+        fetchProducts()
     }, [])
+
+    // 드롭다운 외부 클릭 감지
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+                setOpenDropdown(null)
+            }
+        }
+
+        document.addEventListener("mousedown", handleClickOutside)
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside)
+        }
+    }, [])
+
+    // 수정 모달 외부 클릭 및 ESC 키 감지
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (editModalRef.current && !editModalRef.current.contains(event.target)) {
+                closeEditModal()
+            }
+        }
+
+        const handleEscKey = (event) => {
+            if (event.key === "Escape") {
+                closeEditModal()
+            }
+        }
+
+        if (showEditModal) {
+            document.addEventListener("mousedown", handleClickOutside)
+            document.addEventListener("keydown", handleEscKey)
+        }
+
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside)
+            document.removeEventListener("keydown", handleEscKey)
+        }
+    }, [showEditModal])
 
     // 필터링 및 검색 로직
     useEffect(() => {
         let result = [...products]
 
-        // 카테고리 필터링
         if (categoryFilter !== "all") {
             result = result.filter((product) => product.category === categoryFilter)
         }
 
-        // 검색어 필터링
         if (searchTerm) {
             result = result.filter((product) => product.name.toLowerCase().includes(searchTerm.toLowerCase()))
         }
 
-        // 정렬
         switch (sortOption) {
             case "newest":
                 result.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
@@ -103,18 +185,10 @@ const RegisteredProductsList = () => {
                 result.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
                 break
             case "priceAsc":
-                result.sort(
-                    (a, b) =>
-                        (a.discount > 0 ? a.price * (1 - a.discount / 100) : a.price) -
-                        (b.discount > 0 ? b.price * (1 - b.discount / 100) : b.price),
-                )
+                result.sort((a, b) => a.price - b.price)
                 break
             case "priceDesc":
-                result.sort(
-                    (a, b) =>
-                        (b.discount > 0 ? b.price * (1 - b.discount / 100) : b.price) -
-                        (a.discount > 0 ? a.price * (1 - a.discount / 100) : a.price),
-                )
+                result.sort((a, b) => b.price - a.price)
                 break
             case "nameAsc":
                 result.sort((a, b) => a.name.localeCompare(b.name))
@@ -127,7 +201,7 @@ const RegisteredProductsList = () => {
         }
 
         setFilteredProducts(result)
-        setCurrentPage(1) // 필터링 시 첫 페이지로 리셋
+        setCurrentPage(1)
     }, [products, categoryFilter, searchTerm, sortOption])
 
     // 페이지네이션 로직
@@ -136,30 +210,198 @@ const RegisteredProductsList = () => {
     const currentProducts = filteredProducts.slice(indexOfFirstProduct, indexOfLastProduct)
     const totalPages = Math.ceil(filteredProducts.length / productsPerPage)
 
-    // 페이지 변경 핸들러
     const handlePageChange = (pageNumber) => {
         setCurrentPage(pageNumber)
     }
 
-    // 상품 삭제 핸들러
+    const toggleDropdown = (productId) => {
+        setOpenDropdown(openDropdown === productId ? null : productId)
+    }
+
+    // 삭제 관련 핸들러
     const handleDeleteClick = (product) => {
         setProductToDelete(product)
         setShowDeleteModal(true)
+        setOpenDropdown(null)
     }
 
-    const confirmDelete = () => {
-        // 상품 삭제
-        const updatedProducts = products.filter((p) => p.id !== productToDelete.id)
-        setProducts(updatedProducts)
+    const confirmDelete = async () => {
+        try {
+            const accessToken = localStorage.getItem("accessToken")
+            if (!accessToken) {
+                alert("로그인이 필요합니다.")
+                return
+            }
 
-        // localStorage 업데이트
-        localStorage.setItem("registeredProducts", JSON.stringify(updatedProducts))
+            const response = await fetch(`/api/products/${productToDelete.id}`, {
+                method: "DELETE",
+                headers: {
+                    Authorization: `Bearer ${accessToken}`,
+                },
+            })
 
-        setShowDeleteModal(false)
-        setProductToDelete(null)
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`)
+            }
+
+            const updatedProducts = products.filter((p) => p.id !== productToDelete.id)
+            setProducts(updatedProducts)
+
+            alert("상품이 성공적으로 삭제되었습니다.")
+        } catch (error) {
+            console.error("상품 삭제 실패:", error)
+            alert("상품 삭제에 실패했습니다. 다시 시도해주세요.")
+        } finally {
+            setShowDeleteModal(false)
+            setProductToDelete(null)
+        }
     }
 
-    // 카테고리 한글 이름 변환 함수
+    // 수정 모달 관련 핸들러
+    const handleEditClick = (product) => {
+        setProductToEdit(product)
+        setEditFormData({
+            productName: product.name || "",
+            category: product.category || "",
+            stockQuantity: product.stockQuantity?.toString() || "",
+            price: product.price?.toString() || "",
+            salesUnit: product.salesUnit || "kg",
+            description: product.description || "",
+            origin: product.origin || "",
+            weight: product.weight || "",
+        })
+
+        if (product.imageUrl) {
+            setEditPreviewUrl(product.imageUrl)
+        } else {
+            setEditPreviewUrl(null)
+        }
+
+        setEditProductImage(null)
+        setEditError(null)
+        setShowEditModal(true)
+        setOpenDropdown(null)
+    }
+
+    const closeEditModal = () => {
+        setShowEditModal(false)
+        setProductToEdit(null)
+        setEditFormData({
+            productName: "",
+            category: "",
+            stockQuantity: "",
+            price: "",
+            salesUnit: "kg",
+            description: "",
+            origin: "",
+            weight: "",
+        })
+        setEditProductImage(null)
+        setEditPreviewUrl(null)
+        setEditError(null)
+    }
+
+    const handleEditFormChange = (e) => {
+        const { name, value } = e.target
+        setEditFormData({
+            ...editFormData,
+            [name]: value,
+        })
+    }
+
+    const handleEditImageChange = (e) => {
+        const file = e.target.files[0]
+        if (file) {
+            setEditProductImage(file)
+            const reader = new FileReader()
+            reader.onloadend = () => {
+                setEditPreviewUrl(reader.result)
+            }
+            reader.readAsDataURL(file)
+        }
+    }
+
+    const handleEditImageClick = () => {
+        editFileInputRef.current.click()
+    }
+
+    const handleEditSubmit = async (e) => {
+        e.preventDefault()
+
+        if (editLoading) return
+
+        try {
+            setEditLoading(true)
+            setEditError(null)
+
+            const accessToken = localStorage.getItem("accessToken")
+            if (!accessToken) {
+                throw new Error("로그인이 필요합니다.")
+            }
+
+            const updateData = {
+                productName: editFormData.productName,
+                category: editFormData.category,
+                price: Number(editFormData.price),
+                stockQuantity: Number(editFormData.stockQuantity),
+                description: editFormData.description,
+                origin: editFormData.origin,
+                salesUnit: editFormData.salesUnit,
+                weight: editFormData.weight,
+            }
+
+            const response = await fetch(`/api/products/my/${productToEdit.id}`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${accessToken}`,
+                },
+                body: JSON.stringify(updateData),
+            })
+
+            if (!response.ok) {
+                if (response.status === 401) {
+                    throw new Error("인증이 만료되었습니다. 다시 로그인해주세요.")
+                } else if (response.status === 404) {
+                    throw new Error("상품을 찾을 수 없습니다.")
+                } else if (response.status === 403) {
+                    throw new Error("이 상품을 수정할 권한이 없습니다.")
+                } else if (response.status === 400) {
+                    const errorData = await response.json()
+                    throw new Error(`입력 데이터가 올바르지 않습니다: ${errorData.message || ""}`)
+                }
+                throw new Error(`HTTP error! status: ${response.status}`)
+            }
+
+            // 로컬 상태 업데이트
+            const updatedProducts = products.map((p) =>
+                p.id === productToEdit.id
+                    ? {
+                        ...p,
+                        name: updateData.productName,
+                        category: updateData.category,
+                        price: updateData.price,
+                        stockQuantity: updateData.stockQuantity,
+                        description: updateData.description,
+                        origin: updateData.origin,
+                        salesUnit: updateData.salesUnit,
+                        weight: updateData.weight,
+                    }
+                    : p,
+            )
+            setProducts(updatedProducts)
+
+            closeEditModal()
+            alert("상품이 성공적으로 수정되었습니다.")
+        } catch (error) {
+            console.error("상품 수정 실패:", error)
+            setEditError(error.message || "상품 수정에 실패했습니다. 다시 시도해주세요.")
+        } finally {
+            setEditLoading(false)
+        }
+    }
+
+    // 유틸리티 함수들
     const getCategoryName = (category) => {
         const categoryMap = {
             vegetable: "채소",
@@ -172,12 +414,54 @@ const RegisteredProductsList = () => {
         return categoryMap[category] || category
     }
 
-    // 현재 판매 가격 계산 함수
-    const getCurrentPrice = (price, discount) => {
-        if (discount > 0) {
-            return Math.round(price * (1 - discount / 100))
+    const formatDate = (dateString) => {
+        if (!dateString) return "-"
+        try {
+            const date = new Date(dateString)
+            return date.toLocaleDateString("ko-KR", {
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+            })
+        } catch (error) {
+            return dateString
         }
-        return price
+    }
+
+    const handleImageError = (e) => {
+        if (
+            e.target.src !==
+            "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTAiIGhlaWdodD0iNTAiIHZpZXdCb3g9IjAgMCA1MCA1MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjUwIiBoZWlnaHQ9IjUwIiBmaWxsPSIjRjVGNUY1Ii8+CjxwYXRoIGQ9Ik0yNSAyMEMyNi4zODA3IDIwIDI3LjUgMTguODgwNyAyNy41IDE3LjVDMjcuNSAxNi4xMTkzIDI2LjM4MDcgMTUgMjUgMTVDMjMuNjE5MyAxNSAyMi41IDE2LjExOTMgMjIuNSAxNy41QzIyLjUgMTguODgwNyAyMy42MTkzIDIwIDI1IDIwWiIgZmlsbD0iIzk5OTk5OSIvPgo8cGF0aCBkPSJNMzUgMzVIMTVWMzBMMjAgMjVMMjUgMzBMMzAgMjVMMzUgMzBWMzVaIiBmaWxsPSIjOTk5OTk5Ii8+Cjwvc3ZnPgo="
+        ) {
+            e.target.src =
+                "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTAiIGhlaWdodD0iNTAiIHZpZXdCb3g9IjAgMCA1MCA1MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjUwIiBoZWlnaHQ9IjUwIiBmaWxsPSIjRjVGNUY1Ii8+CjxwYXRoIGQ9Ik0yNSAyMEMyNi4zODA3IDIwIDI3LjUgMTguODgwNyAyNy41IDE3LjVDMjcuNSAxNi4xMTkzIDI2LjM4MDcgMTUgMjUgMTVDMjMuNjE5MyAxNSAyMi41IDE2LjExOTMgMjIuNSAxNy41QzIyLjUgMTguODgwNyAyMy42MTkzIDIwIDI1IDIwWiIgZmlsbD0iIzk5OTk5OSIvPgo8cGF0aCBkPSJNMzUgMzVIMTVWMzBMMjAgMjVMMjUgMzBMMzAgMjVMMzUgMzBWMzVaIiBmaWxsPSIjOTk5OTk5Ii8+Cjwvc3ZnPgo="
+        }
+    }
+
+    if (loading) {
+        return (
+            <div className="registered-products-container">
+                <h2 className="page-title">등록 상품 확인</h2>
+                <div className="loading-container">
+                    <div className="loading-spinner"></div>
+                    <p className="loading-text">상품 목록을 불러오는 중...</p>
+                </div>
+            </div>
+        )
+    }
+
+    if (error) {
+        return (
+            <div className="registered-products-container">
+                <h2 className="page-title">등록 상품 확인</h2>
+                <div className="error-container">
+                    <p className="error-message">{error}</p>
+                    <button className="retry-button" onClick={() => window.location.reload()}>
+                        다시 시도
+                    </button>
+                </div>
+            </div>
+        )
     }
 
     return (
@@ -292,28 +576,124 @@ const RegisteredProductsList = () => {
                                 currentProducts.map((product) => (
                                     <tr key={product.id}>
                                         <td className="product-image">
-                                            <img src={product.image || "/placeholder.svg"} alt={product.name} />
+                                            {product.imageUrl ? (
+                                                <img
+                                                    src={product.imageUrl || "/placeholder.svg"}
+                                                    alt={product.name}
+                                                    onError={handleImageError}
+                                                />
+                                            ) : (
+                                                <div className="no-image-placeholder">
+                                                    <div className="image-icon">
+                                                        <svg
+                                                            width="24"
+                                                            height="24"
+                                                            viewBox="0 0 24 24"
+                                                            fill="none"
+                                                            xmlns="http://www.w3.org/2000/svg"
+                                                        >
+                                                            <rect
+                                                                x="3"
+                                                                y="3"
+                                                                width="18"
+                                                                height="18"
+                                                                rx="2"
+                                                                ry="2"
+                                                                stroke="#9CA3AF"
+                                                                strokeWidth="1.5"
+                                                                fill="none"
+                                                            />
+                                                            <circle cx="8.5" cy="8.5" r="1.5" fill="#9CA3AF" />
+                                                            <polyline points="21,15 16,10 5,21" stroke="#9CA3AF" strokeWidth="1.5" fill="none" />
+                                                        </svg>
+                                                    </div>
+                                                    <span className="no-image-text">이미지 없음</span>
+                                                </div>
+                                            )}
                                         </td>
                                         <td className="product-name">{product.name}</td>
                                         <td>{getCategoryName(product.category)}</td>
-                                        <td className="product-price">
-                                            {getCurrentPrice(product.price, product.discount).toLocaleString()}원
-                                        </td>
-                                        <td>{product.stock}개</td>
-                                        <td>{product.createdAt}</td>
+                                        <td className="product-price">{product.price.toLocaleString()}원</td>
+                                        <td>{product.stockQuantity}</td>
+                                        <td>{formatDate(product.createdAt)}</td>
                                         <td>
                         <span className={`status-badge ${product.status}`}>
                           {product.status === "active" ? "판매중" : "품절"}
                         </span>
                                         </td>
                                         <td className="action-buttons">
-                                            <div className="button-group">
-                                                <Link to={`/farmer/product/producteditpage/${product.id}`} className="edit-button">
-                                                    수정
-                                                </Link>
-                                                <button className="delete-button" onClick={() => handleDeleteClick(product)}>
-                                                    삭제
+                                            <div className="dropdown-container" ref={openDropdown === product.id ? dropdownRef : null}>
+                                                <button
+                                                    className="dropdown-trigger"
+                                                    onClick={() => toggleDropdown(product.id)}
+                                                    aria-label="상품 관리 메뉴"
+                                                >
+                                                    <svg
+                                                        width="20"
+                                                        height="20"
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                    >
+                                                        <circle cx="12" cy="12" r="1" fill="currentColor" />
+                                                        <circle cx="12" cy="5" r="1" fill="currentColor" />
+                                                        <circle cx="12" cy="19" r="1" fill="currentColor" />
+                                                    </svg>
                                                 </button>
+                                                {openDropdown === product.id && (
+                                                    <div className="dropdown-menu">
+                                                        <button className="dropdown-item" onClick={() => handleEditClick(product)}>
+                                                            <svg
+                                                                width="16"
+                                                                height="16"
+                                                                viewBox="0 0 24 24"
+                                                                fill="none"
+                                                                xmlns="http://www.w3.org/2000/svg"
+                                                            >
+                                                                <path
+                                                                    d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"
+                                                                    stroke="currentColor"
+                                                                    strokeWidth="2"
+                                                                    strokeLinecap="round"
+                                                                    strokeLinejoin="round"
+                                                                />
+                                                                <path
+                                                                    d="m18.5 2.5 3 3L12 15l-4 1 1-4 9.5-9.5z"
+                                                                    stroke="currentColor"
+                                                                    strokeWidth="2"
+                                                                    strokeLinecap="round"
+                                                                    strokeLinejoin="round"
+                                                                />
+                                                            </svg>
+                                                            상품 수정
+                                                        </button>
+                                                        <button className="dropdown-item delete" onClick={() => handleDeleteClick(product)}>
+                                                            <svg
+                                                                width="16"
+                                                                height="16"
+                                                                viewBox="0 0 24 24"
+                                                                fill="none"
+                                                                xmlns="http://www.w3.org/2000/svg"
+                                                            >
+                                                                <polyline
+                                                                    points="3,6 5,6 21,6"
+                                                                    stroke="currentColor"
+                                                                    strokeWidth="2"
+                                                                    strokeLinecap="round"
+                                                                    strokeLinejoin="round"
+                                                                />
+                                                                <path
+                                                                    d="m19,6v14a2,2 0 0,1 -2,2H7a2,2 0 0,1 -2,-2V6m3,0V4a2,2 0 0,1 2,-2h4a2,2 0 0,1 2,2v2"
+                                                                    stroke="currentColor"
+                                                                    strokeWidth="2"
+                                                                    strokeLinecap="round"
+                                                                    strokeLinejoin="round"
+                                                                />
+                                                            </svg>
+                                                            상품 삭제
+                                                        </button>
+                                                    </div>
+                                                )}
                                             </div>
                                         </td>
                                     </tr>
@@ -360,25 +740,254 @@ const RegisteredProductsList = () => {
             </div>
 
             {/* 삭제 확인 모달 */}
-            {showDeleteModal && (
-                <div className="modal-overlay">
-                    <div className="delete-modal">
-                        <h3>상품 삭제</h3>
-                        <p>
-                            <strong>{productToDelete?.name}</strong> 상품을 정말 삭제하시겠습니까?
-                        </p>
-                        <p className="warning">이 작업은 되돌릴 수 없습니다.</p>
-                        <div className="modal-buttons">
-                            <button className="cancel-button" onClick={() => setShowDeleteModal(false)}>
-                                취소
-                            </button>
-                            <button className="confirm-delete-button" onClick={confirmDelete}>
-                                삭제
-                            </button>
+            {showDeleteModal &&
+                ReactDOM.createPortal(
+                    <div
+                        className="modal-overlay"
+                        onClick={(e) => {
+                            if (e.target.classList.contains("modal-overlay")) {
+                                setShowDeleteModal(false)
+                            }
+                        }}
+                    >
+                        <div className="delete-modal" onClick={(e) => e.stopPropagation()}>
+                            <h3>상품 삭제</h3>
+                            <p>
+                                <strong>{productToDelete?.name}</strong> 상품을 정말 삭제하시겠습니까?
+                            </p>
+                            <p className="warning">이 작업은 되돌릴 수 없습니다.</p>
+                            <div className="modal-buttons">
+                                <button className="cancel-button" onClick={() => setShowDeleteModal(false)}>
+                                    취소
+                                </button>
+                                <button className="confirm-delete-button" onClick={confirmDelete}>
+                                    삭제
+                                </button>
+                            </div>
                         </div>
-                    </div>
-                </div>
-            )}
+                    </div>,
+                    document.body,
+                )}
+
+            {/* 상품 수정 모달 */}
+            {showEditModal &&
+                ReactDOM.createPortal(
+                    <div
+                        className="modal-overlay"
+                        onClick={(e) => {
+                            if (e.target.classList.contains("modal-overlay")) {
+                                closeEditModal()
+                            }
+                        }}
+                    >
+                        <div className="edit-product-modal" ref={editModalRef} onClick={(e) => e.stopPropagation()}>
+                            <div className="modal-header">
+                                <h2>상품 수정</h2>
+                                <button className="close-button" onClick={closeEditModal} aria-label="닫기">
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        width="24"
+                                        height="24"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    >
+                                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <div className="modal-content">
+                                {editError && <div className="error-message">{editError}</div>}
+
+                                <form onSubmit={handleEditSubmit}>
+                                    <div className="form-row">
+                                        <div className="form-group full-width">
+                                            <label htmlFor="productName">상품명</label>
+                                            <input
+                                                type="text"
+                                                id="productName"
+                                                name="productName"
+                                                value={editFormData.productName}
+                                                onChange={handleEditFormChange}
+                                                placeholder="상품명을 입력해주세요."
+                                                required
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className="form-row">
+                                        <div className="form-group">
+                                            <label htmlFor="category">카테고리</label>
+                                            <select
+                                                id="category"
+                                                name="category"
+                                                value={editFormData.category}
+                                                onChange={handleEditFormChange}
+                                                required
+                                            >
+                                                <option value="">카테고리를 선택해주세요.</option>
+                                                <option value="vegetable">채소</option>
+                                                <option value="fruit">과일</option>
+                                                <option value="grain">곡물</option>
+                                                <option value="mushroom">버섯</option>
+                                                <option value="nut">견과류</option>
+                                                <option value="other">기타</option>
+                                            </select>
+                                        </div>
+
+                                        <div className="form-group">
+                                            <label htmlFor="stockQuantity">재고 수량</label>
+                                            <input
+                                                type="number"
+                                                id="stockQuantity"
+                                                name="stockQuantity"
+                                                value={editFormData.stockQuantity}
+                                                onChange={handleEditFormChange}
+                                                placeholder="재고 수량을 입력해주세요."
+                                                required
+                                                min="0"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className="form-row">
+                                        <div className="form-group">
+                                            <label htmlFor="price">가격 (원)</label>
+                                            <input
+                                                type="number"
+                                                id="price"
+                                                name="price"
+                                                value={editFormData.price}
+                                                onChange={handleEditFormChange}
+                                                placeholder="가격을 입력해주세요."
+                                                required
+                                                min="0"
+                                            />
+                                        </div>
+
+                                        <div className="form-group">
+                                            <label htmlFor="salesUnit">판매 단위</label>
+                                            <select
+                                                id="salesUnit"
+                                                name="salesUnit"
+                                                value={editFormData.salesUnit}
+                                                onChange={handleEditFormChange}
+                                            >
+                                                <option value="kg">kg</option>
+                                                <option value="g">g</option>
+                                                <option value="개">개</option>
+                                                <option value="박스">박스</option>
+                                                <option value="묶음">묶음</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div className="form-row">
+                                        <div className="form-group">
+                                            <label htmlFor="origin">원산지</label>
+                                            <input
+                                                type="text"
+                                                id="origin"
+                                                name="origin"
+                                                value={editFormData.origin}
+                                                onChange={handleEditFormChange}
+                                                placeholder="원산지를 입력해주세요."
+                                                required
+                                            />
+                                        </div>
+
+                                        <div className="form-group">
+                                            <label htmlFor="weight">중량</label>
+                                            <input
+                                                type="text"
+                                                id="weight"
+                                                name="weight"
+                                                value={editFormData.weight}
+                                                onChange={handleEditFormChange}
+                                                placeholder="중량을 입력해주세요 (예: 1kg, 500g)"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className="form-row">
+                                        <div className="form-group full-width">
+                                            <label>상품 이미지</label>
+                                            <div className="image-upload-container" onClick={handleEditImageClick}>
+                                                {editPreviewUrl ? (
+                                                    <img
+                                                        src={editPreviewUrl || "/placeholder.svg"}
+                                                        alt="상품 이미지 미리보기"
+                                                        className="image-preview"
+                                                    />
+                                                ) : (
+                                                    <div className="image-placeholder">
+                                                        <div className="placeholder-icon">
+                                                            <svg
+                                                                xmlns="http://www.w3.org/2000/svg"
+                                                                width="40"
+                                                                height="40"
+                                                                viewBox="0 0 24 24"
+                                                                fill="none"
+                                                                stroke="currentColor"
+                                                                strokeWidth="2"
+                                                                strokeLinecap="round"
+                                                                strokeLinejoin="round"
+                                                            >
+                                                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                                                                <circle cx="8.5" cy="8.5" r="1.5" />
+                                                                <polyline points="21 15 16 10 5 21" />
+                                                            </svg>
+                                                        </div>
+                                                        <p>이미지 선택</p>
+                                                    </div>
+                                                )}
+                                                <input
+                                                    type="file"
+                                                    id="editProductImage"
+                                                    name="editProductImage"
+                                                    onChange={handleEditImageChange}
+                                                    accept="image/*"
+                                                    className="hidden-file-input"
+                                                    ref={editFileInputRef}
+                                                    style={{ display: "none" }}
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="form-row">
+                                        <div className="form-group full-width">
+                                            <label htmlFor="description">상품 설명</label>
+                                            <textarea
+                                                id="description"
+                                                name="description"
+                                                value={editFormData.description}
+                                                onChange={handleEditFormChange}
+                                                placeholder="상품 설명을 입력해주세요."
+                                                rows="5"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className="form-actions">
+                                        <button type="button" className="cancel-button" onClick={closeEditModal} disabled={editLoading}>
+                                            취소
+                                        </button>
+                                        <button type="submit" className="submit-button" disabled={editLoading}>
+                                            {editLoading ? "수정 중..." : "수정 완료"}
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>,
+                    document.body,
+                )}
         </div>
     )
 }
