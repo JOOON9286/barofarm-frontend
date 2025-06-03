@@ -23,9 +23,6 @@ const Footer = () => {
                                 <li>
                                     <a href="/category/grain">곡물</a>
                                 </li>
-                                <li>
-                                    <a href="/category/processed">가공식품</a>
-                                </li>
                             </ul>
                         </div>
 
