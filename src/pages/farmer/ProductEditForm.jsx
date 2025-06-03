@@ -296,12 +296,32 @@ const ProductEditForm = () => {
                                 <label htmlFor="category">카테고리</label>
                                 <select id="category" name="category" value={productData.category} onChange={handleChange} required>
                                     <option value="">카테고리를 선택해주세요.</option>
-                                    <option value="vegetable">채소</option>
-                                    <option value="fruit">과일</option>
-                                    <option value="grain">곡물</option>
-                                    <option value="mushroom">버섯</option>
-                                    <option value="nut">견과류</option>
-                                    <option value="other">기타</option>
+                                    <optgroup label="채소">
+                                        <option value="root_vegetables">고구마/감자/당근</option>
+                                        <option value="leafy_greens">시금치/쌈채소/나물</option>
+                                        <option value="cruciferous_vegetables">브로콜리/파프리카/양배추</option>
+                                        <option value="allium_vegetables">양파/대파/마늘/배추</option>
+                                        <option value="fruit_vegetables">오이/호박/고추</option>
+                                        <option value="sprouts_mushrooms">콩나물/버섯</option>
+                                    </optgroup>
+                                    <optgroup label="과일">
+                                        <option value="apple_pear">사과/배</option>
+                                        <option value="citrus">귤/오렌지/레몬</option>
+                                        <option value="berry">딸기/블루베리/체리</option>
+                                        <option value="tropical">바나나/키위/망고</option>
+                                        <option value="stone_fruit">복숭아/자두/살구</option>
+                                        <option value="melon">참외/멜론/수박</option>
+                                        <option value="grape">포도</option>
+                                    </optgroup>
+                                    <optgroup label="곡물">
+                                        <option value="rice">쌀</option>
+                                        <option value="mixed_grain">잡곡</option>
+                                        <option value="brown_rice">현미</option>
+                                        <option value="nuts">견과류</option>
+                                    </optgroup>
+                                    <optgroup label="기타">
+                                        <option value="other">기타</option>
+                                    </optgroup>
                                 </select>
                             </div>
 

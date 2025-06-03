@@ -29,13 +29,12 @@ function CategoryProducts() {
             icon: "🥕",
             description: "신선한 제철 채소를 만나보세요",
             subcategories: [
-                { name: "고구마/감자/당근", link: "/category/vegetable?sub=root" },
-                { name: "시금치/쌈채소/나물", link: "/category/vegetable?sub=leafy" },
-                { name: "브로콜리/파프리카/양배추", link: "/category/vegetable?sub=cruciferous" },
-                { name: "양파/대파/마늘/배추", link: "/category/vegetable?sub=allium" },
-                { name: "오이/호박/고추", link: "/category/vegetable?sub=cucumber" },
-                { name: "냉동이식간편채소", link: "/category/vegetable?sub=frozen" },
-                { name: "콩나물/버섯", link: "/category/vegetable?sub=bean" },
+                { name: "고구마/감자/당근", link: "/category/vegetable?sub=root_vegetables" },
+                { name: "시금치/쌈채소/나물", link: "/category/vegetable?sub=leafy_greens" },
+                { name: "브로콜리/파프리카/양배추", link: "/category/vegetable?sub=cruciferous_vegetables" },
+                { name: "양파/대파/마늘/배추", link: "/category/vegetable?sub=allium_vegetables" },
+                { name: "오이/호박/고추", link: "/category/vegetable?sub=fruit_vegetables" },
+                { name: "콩나물/버섯", link: "/category/vegetable?sub=sprouts_mushrooms" },
             ],
         },
         fruit: {
@@ -43,12 +42,13 @@ function CategoryProducts() {
             icon: "🍎",
             description: "달콤한 제철 과일을 만나보세요",
             subcategories: [
-                { name: "제철과일", link: "/category/fruit?sub=seasonal" },
-                { name: "국산과일", link: "/category/fruit?sub=domestic" },
-                { name: "수입과일", link: "/category/fruit?sub=imported" },
-                { name: "냉동과일", link: "/category/fruit?sub=frozen" },
-                { name: "견과류", link: "/category/fruit?sub=nuts" },
-                { name: "쌀/잡곡", link: "/category/fruit?sub=rice" },
+                { name: "사과/배", link: "/category/fruit?sub=apple_pear" },
+                { name: "귤/오렌지/레몬", link: "/category/fruit?sub=citrus" },
+                { name: "딸기/블루베리/체리", link: "/category/fruit?sub=berry" },
+                { name: "바나나/키위/망고", link: "/category/fruit?sub=tropical" },
+                { name: "복숭아/자두/살구", link: "/category/fruit?sub=stone_fruit" },
+                { name: "참외/멜론/수박", link: "/category/fruit?sub=melon" },
+                { name: "포도", link: "/category/fruit?sub=grape" },
             ],
         },
         grain: {
@@ -57,24 +57,9 @@ function CategoryProducts() {
             description: "건강한 국내산 곡물을 만나보세요",
             subcategories: [
                 { name: "쌀", link: "/category/grain?sub=rice" },
-                { name: "잡곡", link: "/category/grain?sub=mixed" },
-                { name: "현미", link: "/category/grain?sub=brown" },
+                { name: "잡곡", link: "/category/grain?sub=mixed_grain" },
+                { name: "현미", link: "/category/grain?sub=brown_rice" },
                 { name: "견과류", link: "/category/grain?sub=nuts" },
-                { name: "건조과일", link: "/category/grain?sub=dried" },
-                { name: "건강분말", link: "/category/grain?sub=powder" },
-            ],
-        },
-        processed: {
-            name: "가공식품",
-            icon: "🍯",
-            description: "정성껏 만든 건강한 가공식품",
-            subcategories: [
-                { name: "김치/반찬", link: "/category/processed?sub=kimchi" },
-                { name: "간편식/냉동", link: "/category/processed?sub=frozen" },
-                { name: "양념/소스", link: "/category/processed?sub=sauce" },
-                { name: "장류/오일", link: "/category/processed?sub=paste" },
-                { name: "건강식품", link: "/category/processed?sub=health" },
-                { name: "다이어트식품", link: "/category/processed?sub=diet" },
             ],
         },
     }
@@ -87,97 +72,79 @@ function CategoryProducts() {
         subcategories: [],
     }
 
-    // 상품 데이터 가져오기 (실제로는 API 호출)
+    // 서브카테고리 파라미터 가져오기
+    const searchParams = new URLSearchParams(location.search)
+    const subCategory = searchParams.get("sub")
+
+    // 상품 데이터 가져오기 (백엔드 API 호출)
     useEffect(() => {
-        setLoading(true)
+        const fetchProducts = async () => {
+            setLoading(true)
+            try {
+                const response = await fetch("http://localhost:8080/api/products")
+                if (!response.ok) {
+                    throw new Error("상품 데이터를 불러오는데 실패했습니다.")
+                }
+                const data = await response.json()
 
-        // 더미 데이터 생성
-        const dummyProducts = generateDummyProducts(category, 59)
-
-        // API 호출 시뮬레이션
-        setTimeout(() => {
-            setProducts(dummyProducts)
-            setLoading(false)
-        }, 500)
-    }, [category])
-
-    // 더미 상품 데이터 생성 함수
-    const generateDummyProducts = (category, count) => {
-        const categoryNames = {
-            vegetable: [
-                "청경채",
-                "시금치",
-                "양상추",
-                "당근",
-                "감자",
-                "고구마",
-                "브로콜리",
-                "양배추",
-                "파프리카",
-                "오이",
-                "호박",
-                "고추",
-                "양파",
-                "대파",
-                "마늘",
-                "배추",
-            ],
-            fruit: [
-                "사과",
-                "배",
-                "귤",
-                "딸기",
-                "포도",
-                "바나나",
-                "키위",
-                "망고",
-                "복숭아",
-                "자두",
-                "수박",
-                "참외",
-                "블루베리",
-                "체리",
-            ],
-            grain: ["쌀", "보리", "현미", "찹쌀", "흑미", "귀리", "퀴노아", "잡곡", "콩", "팥", "호두", "아몬드", "캐슈넛"],
-            processed: [
-                "김치",
-                "반찬",
-                "국/탕/찌개",
-                "냉동식품",
-                "즉석밥",
-                "양념",
-                "소스",
-                "장류",
-                "오일",
-                "건강식품",
-                "다이어트식품",
-            ],
+                // 카테고리별로 필터링
+                const filteredProducts = filterProductsByCategory(data, category, subCategory)
+                setProducts(filteredProducts)
+            } catch (error) {
+                console.error("상품 데이터 로딩 오류:", error)
+                setProducts([])
+            } finally {
+                setLoading(false)
+            }
         }
 
-        const names = categoryNames[category] || ["상품"]
-        const origins = ["강원도", "경상북도", "전라남도", "제주도", "충청남도", "경기도"]
-        const brands = ["생산자", "로컬팜", "친환경농장", "유기농장", "자연농장"]
+        fetchProducts()
+    }, [category, subCategory])
 
-        return Array.from({ length: count }, (_, i) => {
-            const name = `${names[i % names.length]} ${Math.floor(i / names.length) + 1}kg`
-            const price = Math.floor(Math.random() * 20000) + 5000
-            const brand = brands[Math.floor(Math.random() * brands.length)]
-            const description = `${origins[Math.floor(Math.random() * origins.length)]} ${brand}`
-
-            return {
-                id: i + 1,
-                name,
-                price,
-                description,
-                origin: origins[Math.floor(Math.random() * origins.length)],
-                image: "/tot.png",
-                // `/placeholder.svg?height=200&width=200&query=${encodeURIComponent(name)}`
-                rating: (Math.random() * 1 + 4).toFixed(1),
-                reviewCount: Math.floor(Math.random() * 900) + 100,
-                isLocal: Math.random() > 0.5,
-                isMorningDelivery: Math.random() > 0.3,
+    // 카테고리별 상품 필터링 함수
+    const filterProductsByCategory = (products, mainCategory, subCategory) => {
+        return products.filter((product) => {
+            // 메인 카테고리 필터링
+            if (mainCategory === "vegetable" && !isVegetableCategory(product.category)) {
+                return false
             }
+            if (mainCategory === "fruit" && !isFruitCategory(product.category)) {
+                return false
+            }
+            if (mainCategory === "grain" && !isGrainCategory(product.category)) {
+                return false
+            }
+
+            // 서브카테고리 필터링
+            if (subCategory) {
+                return product.category === subCategory
+            }
+
+            return true
         })
+    }
+
+    // 카테고리 판별 함수들
+    const isVegetableCategory = (category) => {
+        const vegetableCategories = [
+            "root_vegetables",
+            "leafy_greens",
+            "cruciferous_vegetables",
+            "allium_vegetables",
+            "fruit_vegetables",
+            "sprouts_mushrooms",
+        ]
+        return vegetableCategories.includes(category)
+    }
+
+    const isFruitCategory = (category) => {
+        const fruitCategories = ["apple_pear", "citrus", "berry", "tropical", "stone_fruit", "melon", "grape"]
+        return fruitCategories.includes(category)
+    }
+
+    const isGrainCategory = (category) => {
+        const grainCategories = ["rice", "mixed_grain", "brown_rice", "nuts"]
+        return grainCategories.includes(category)
     }
 
     // 필터 변경 핸들러
@@ -211,9 +178,9 @@ function CategoryProducts() {
                 return false
             }
 
-            // 배송 필터
-            if (filterOptions.localOnly && !product.isLocal) return false
-            if (filterOptions.morningDelivery && !product.isMorningDelivery) return false
+            // 배송 필터 (임시로 랜덤 값 사용, 실제로는 백엔드에서 제공해야 함)
+            if (filterOptions.localOnly && Math.random() > 0.5) return false
+            if (filterOptions.morningDelivery && Math.random() > 0.7) return false
 
             return true
         })
@@ -223,15 +190,13 @@ function CategoryProducts() {
                     return a.price - b.price
                 case "price_desc":
                     return b.price - a.price
-                case "rating":
-                    return b.rating - a.rating
                 case "new":
-                    return b.id - a.id
+                    return new Date(b.createdAt) - new Date(a.createdAt)
                 case "popular":
-                    return b.reviewCount - a.reviewCount
+                    return b.productId - a.productId // 임시로 ID 기준 정렬
                 case "recommend":
                 default:
-                    return 0 // 추천순은 랜덤 정렬로 가정
+                    return 0
             }
         })
 
@@ -381,12 +346,18 @@ function CategoryProducts() {
                             <div className="kurly-products-grid">
                                 {currentProducts.map((product) => (
                                     <div
-                                        key={product.id}
+                                        key={product.productId}
                                         className="kurly-product-card"
-                                        onClick={() => (window.location.href = `/product/${product.id}`)}
+                                        onClick={() => (window.location.href = `/product/${product.productId}`)}
                                     >
                                         <div className="kurly-product-image">
-                                            <img src={product.image || "/placeholder.svg"} alt={product.name} />
+                                            <img
+                                                src={product.imageUrl || "/placeholder.svg?height=200&width=200"}
+                                                alt={product.productName}
+                                                onError={(e) => {
+                                                    e.target.src = "/placeholder.svg?height=200&width=200"
+                                                }}
+                                            />
                                             <button className="kurly-cart-button">
                                                 <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
                                                     <path
@@ -405,8 +376,10 @@ function CategoryProducts() {
 
                                         <div className="kurly-product-info">
                                             <div className="kurly-product-brand">생산자</div>
-                                            <h3 className="kurly-product-name">{product.name}</h3>
-                                            <p className="kurly-product-description">{product.description}</p>
+                                            <h3 className="kurly-product-name">{product.productName}</h3>
+                                            <p className="kurly-product-description">
+                                                {product.origin} • {product.weight} • {product.salesUnit}
+                                            </p>
 
                                             <div className="kurly-product-price">
                                                 <span className="kurly-current-price">{product.price.toLocaleString()}원</span>
