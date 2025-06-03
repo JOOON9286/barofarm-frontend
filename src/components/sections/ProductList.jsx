@@ -6,94 +6,47 @@ import "../../styles/components/sections/ProductList.css"
 const ProductList = () => {
     const [products, setProducts] = useState([])
     const [loading, setLoading] = useState(true)
+    const [error, setError] = useState(null)
     const [visibleProducts, setVisibleProducts] = useState(6)
     const [hoveredProduct, setHoveredProduct] = useState(null)
 
-    // 상품 데이터 가져오기 (실제로는 API 호출)
+    // 상품 데이터 가져오기 (백엔드 API 호출)
     useEffect(() => {
-        setLoading(true)
+        const fetchProducts = async () => {
+            setLoading(true)
+            setError(null)
+            try {
+                const response = await fetch("http://localhost:8080/api/products", {
+                    method: "GET",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                })
 
-        // 더미 데이터 생성
-        const dummyProducts = [
-            {
-                id: 1,
-                name: "청경채 1kg",
-                price: 19605,
-                producer: "생산자",
-                farmInfo: "경상북도 유기농장",
-                image: "/tot.png",
-            },
-            {
-                id: 2,
-                name: "시금치 1kg",
-                price: 6423,
-                producer: "생산자",
-                farmInfo: "경상북도 친환경농장",
-                image: "/tomato.jpg",
-            },
-            {
-                id: 3,
-                name: "양상추 1kg",
-                price: 15739,
-                producer: "생산자",
-                farmInfo: "제주도 로컬팜",
-                image: "/tomato.jpg",
-            },
-            {
-                id: 4,
-                name: "당근 1kg",
-                price: 19950,
-                producer: "생산자",
-                farmInfo: "전라남도 유기농장",
-                image: "/tomato.jpg",
-            },
-            {
-                id: 5,
-                name: "감자 1kg",
-                price: 7823,
-                producer: "생산자",
-                farmInfo: "충청남도 생산자",
-                image: "/tomato.jpg",
-            },
-            {
-                id: 6,
-                name: "고구마 1kg",
-                price: 19152,
-                producer: "생산자",
-                farmInfo: "전라남도 친환경농장",
-                image: "/tomato.jpg",
-            },
-            {
-                id: 7,
-                name: "토마토 1kg",
-                price: 12000,
-                producer: "생산자",
-                farmInfo: "경기도 로컬팜",
-                image: "/tomato.jpg",
-            },
-            {
-                id: 8,
-                name: "딸기 500g",
-                price: 15900,
-                producer: "생산자",
-                farmInfo: "충청북도 친환경농장",
-                image: "/tomato.jpg",
-            },
-            {
-                id: 9,
-                name: "방울토마토 1kg",
-                price: 9900,
-                producer: "생산자",
-                farmInfo: "강원도 유기농장",
-                image: "/tomato.jpg",
-            },
-        ]
+                console.log("API 응답 상태:", response.status)
+                console.log("API 응답 헤더:", response.headers)
 
-        // API 호출 시뮬레이션
-        setTimeout(() => {
-            setProducts(dummyProducts)
-            setLoading(false)
-        }, 500)
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`)
+                }
+
+                const data = await response.json()
+                console.log("받아온 상품 데이터:", data)
+
+                // 최신 상품 순으로 정렬하고 일부만 표시
+                const sortedProducts = data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 12)
+
+                setProducts(sortedProducts)
+            } catch (error) {
+                console.error("상품 데이터 로딩 오류:", error)
+                setError(error.message)
+                setProducts([]) // 에러시 빈 배열로 설정
+            } finally {
+                setLoading(false)
+            }
+        }
+
+        fetchProducts()
     }, [])
 
     const handleViewMore = () => {
@@ -118,29 +71,47 @@ const ProductList = () => {
                     <div className="product-spinner"></div>
                     <p>상품을 불러오는 중입니다...</p>
                 </div>
+            ) : error ? (
+                <div className="product-loading">
+                    <p style={{ color: "red" }}>⚠️ API 연결 오류: {error}</p>
+                    <p style={{ fontSize: "14px", color: "#666" }}>백엔드 서버 연결을 확인해주세요.</p>
+                    <p style={{ fontSize: "12px", color: "#999" }}>
+                        확인사항: 백엔드 서버가 http://localhost:8080에서 실행 중인지, CORS 설정이 되어있는지 확인해주세요.
+                    </p>
+                </div>
+            ) : products.length === 0 ? (
+                <div className="product-loading">
+                    <p>등록된 상품이 없습니다.</p>
+                </div>
             ) : (
                 <>
                     <div className="simple-product-grid">
                         {products.slice(0, visibleProducts).map((product) => (
                             <div
-                                key={product.id}
+                                key={product.productId}
                                 className="simple-product-card"
-                                onClick={() => (window.location.href = `/product/${product.id}`)}
-                                onMouseEnter={() => setHoveredProduct(product.id)}
+                                onClick={() => (window.location.href = `/product/${product.productId}`)}
+                                onMouseEnter={() => setHoveredProduct(product.productId)}
                                 onMouseLeave={() => setHoveredProduct(null)}
                             >
                                 <div className="simple-product-image">
-                                    <img src={product.image || "/placeholder.svg"} alt={product.name} />
-                                    {hoveredProduct === product.id && (
-                                        <button className="simple-cart-button" onClick={(e) => handleAddToCart(e, product.id)}>
+                                    <img
+                                        src={product.imageUrl || "/placeholder.svg?height=200&width=200"}
+                                        alt={product.productName}
+                                        onError={(e) => {
+                                            e.target.src = "/placeholder.svg?height=200&width=200"
+                                        }}
+                                    />
+                                    {hoveredProduct === product.productId && (
+                                        <button className="simple-cart-button" onClick={(e) => handleAddToCart(e, product.productId)}>
                                             <span className="cart-icon">🛒</span> 담기
                                         </button>
                                     )}
                                 </div>
                                 <div className="simple-product-info">
-                                    <div className="simple-product-producer">{product.producer}</div>
-                                    <div className="simple-product-name">{product.name}</div>
-                                    <div className="simple-product-farm">{product.farmInfo}</div>
+                                    <div className="simple-product-producer">생산자</div>
+                                    <div className="simple-product-name">{product.productName}</div>
+                                    <div className="simple-product-farm">{product.origin}</div>
                                     <div className="simple-product-price">{product.price.toLocaleString()}원</div>
                                 </div>
                             </div>
