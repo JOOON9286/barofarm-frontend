@@ -1,13 +1,16 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { useLocation, Link } from "react-router-dom"
+import { FaBell } from "react-icons/fa"
 import "../../styles/components/layout/Header.css"
 
 const Header = () => {
     const [searchTerm, setSearchTerm] = useState("")
     const [isLoggedIn, setIsLoggedIn] = useState(false)
     const [userName, setUserName] = useState("")
+    const [showDropdown, setShowDropdown] = useState(false)
+    const dropdownRef = useRef(null)
     const location = useLocation()
 
     //나중엔 로그인 유저 정보에서 가져오도록 수정해야 함
@@ -30,11 +33,8 @@ const Header = () => {
                 // 2. JWT 토큰에서 정보 추출
                 try {
                     const payload = JSON.parse(atob(token.split(".")[1]))
-                    if (payload.name || payload.userName || payload.username) {
-                        const extractedName = payload.name || payload.userName || payload.username
-                        setUserName(extractedName)
-                        console.log("토큰에서 사용자 이름을 추출했습니다:", extractedName)
-                    }
+                    const extractedName = payload.name || payload.userName || payload.username
+                    setUserName(extractedName)
                 } catch (error) {
                     console.error("토큰에서 사용자 정보를 추출할 수 없습니다:", error)
                 }
@@ -42,7 +42,19 @@ const Header = () => {
         } else {
             console.log("토큰이 없습니다. 로그인 상태가 아닙니다.")
         }
-    }, [location]) // location을 의존성 배열에 추가
+    }, [location])
+
+    useEffect(() => {
+        const handleClickOutside = (e) => {
+            if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+                setShowDropdown(false)
+            }
+        }
+        document.addEventListener("mousedown", handleClickOutside)
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside)
+        }
+    }, [])
 
     const handleSearch = (e) => {
         e.preventDefault()
@@ -108,13 +120,31 @@ const Header = () => {
 
                 <div className="user-area">
                     {isLoggedIn ? (
-                        <div className="welcome-message">
-                            <Link to="/mypage" className="user-name-link">
-                                <span>{userName}님</span>
-                            </Link>
-                            <button onClick={handleLogout} className="logout-btn">
-                                로그아웃
-                            </button>
+                        <div className="user-menu-group">
+                            <div className="welcome-message">
+                                <Link to="/mypage" className="user-name-link">
+                                    <span>{userName}님</span>
+                                </Link>
+                                <button onClick={handleLogout} className="logout-btn">
+                                    로그아웃
+                                </button>
+                            </div>
+
+                            <div className="notification-wrapper" ref={dropdownRef}>
+                                <FaBell
+                                    className="notification-icon"
+                                    onClick={() => setShowDropdown(!showDropdown)}
+                                />
+                                {showDropdown && (
+                                    <div className="notification-dropdown">
+                                        <ul>
+                                            <li> 새 주문이 도착했어요!</li>
+                                            <li> 리뷰가 등록되었어요</li>
+                                            <li> 정산이 완료되었어요</li>
+                                        </ul>
+                                    </div>
+                                )}
+                            </div>
                         </div>
                     ) : (
                         <div className="login-button">
