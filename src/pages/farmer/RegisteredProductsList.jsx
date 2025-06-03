@@ -404,11 +404,42 @@ const RegisteredProductsList = () => {
     // 유틸리티 함수들
     const getCategoryName = (category) => {
         const categoryMap = {
+            // 채소 카테고리
+            root_vegetables: "고구마/감자/당근",
+            leafy_greens: "시금치/쌈채소/나물", // 이 부분이 누락되어 있었습니다
+            leafy_vegetables: "시금치/쌈채소/나물", // 혹시 다른 이름으로도 사용될 수 있어서 추가
+            cruciferous_vegetables: "브로콜리/파프리카/양배추",
+            allium_vegetables: "양파/대파/마늘/배추",
+            fruiting_vegetables: "오이/호박/고추",
+            sprouts_mushrooms: "콩나물/버섯",
+
+            // 과일 카테고리
+            apple_pear: "사과/배",
+            pome_fruits: "사과/배",
+            citrus: "귤/오렌지/레몬",
+            citrus_fruits: "귤/오렌지/레몬",
+            berry: "딸기/블루베리/체리",
+            berries: "딸기/블루베리/체리",
+            tropical: "바나나/키위/망고",
+            tropical_fruits: "바나나/키위/망고",
+            stone_fruit: "복숭아/자두/살구",
+            stone_fruits: "복숭아/자두/살구",
+            melon: "참외/멜론/수박",
+            melon_family: "참외/멜론/수박",
+            grape: "포도",
+            grapes: "포도",
+
+            // 곡물 카테고리
+            rice: "쌀",
+            mixed_grains: "잡곡",
+            brown_rice: "현미",
+            nuts: "견과류",
+
+            // 기존 카테고리 (하위 호환성 유지)
             vegetable: "채소",
             fruit: "과일",
             grain: "곡물",
             mushroom: "버섯",
-            nut: "견과류",
             other: "기타",
         }
         return categoryMap[category] || category
