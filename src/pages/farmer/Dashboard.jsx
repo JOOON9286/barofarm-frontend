@@ -108,7 +108,7 @@ function Dashboard() {
                         <div className="dashboard-card">
                             <div className="card-header">
                                 <Calendar className="card-icon" />
-                                <span className="card-label">이번 주 출고 예정</span>
+                                <span className="card-label">이번 주 배송 예정</span>
                             </div>
                             <ul className="card-list">
                                 <li>6월 5일 - 상추 2kg</li>
