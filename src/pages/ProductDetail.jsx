@@ -1,59 +1,160 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useParams } from "react-router-dom"
 import Header from "../components/layout/Header"
 import Footer from "../components/layout/Footer"
+import LoadingSpinner from "../components/common/LoadingSpinner"
+import ErrorMessage from "../components/common/ErrorMessage"
 import "../App.css"
 import "../styles/pages/ProductDetail.css"
 
 function ProductDetail() {
     const { id } = useParams()
+    const [productData, setProductData] = useState(null)
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState(null)
     const [quantity, setQuantity] = useState(1)
     const [activeTab, setActiveTab] = useState("description")
-    const [selectedImage, setSelectedImage] = useState(0)
     const [selectedDeliveryDate, setSelectedDeliveryDate] = useState("")
     const [selectedDeliveryTime, setSelectedDeliveryTime] = useState("")
 
-    // 상품 상세 정보 (실제로는 백앤드 API에 요청)
-    const product = {
-        id: id || 1,
-        name: "토마토",
-        price: 3800,
-        discount: 10,
-        discountedPrice: 3420,
-        origin: "노원구",
-        farmer: {
-            name: "노종민",
-            experience: "15년",
-            farmName: "종민네 농장",
-            description: "3대째 이어오는 친환경 농법으로 정성껏 재배합니다.",
-            image: "/farmer1.jpg",
-        },
-        rating: 4.8,
-        reviewCount: 128,
-        stock: 50,
-        description:
-            "토마토 맛있어요.",
-        images: [
-            "/tot.png",
-            "/placeholder.svg?height=400&width=400",
-            "/placeholder.svg?height=400&width=400",
-            "/placeholder.svg?height=400&width=400",
-        ],
-        details: {
-            weight: "1kg (5-7개)",
-            storage: "냉장 보관 (0~5℃)",
-            expiry: "수령일로부터 7일 이내 섭취 권장",
-            delivery: "새벽배송 / 택배배송",
-        },
-        nutrition: {
-            calories: "41kcal",
-            carbs: "10g",
-            protein: "0.9g",
-            fat: "0.2g",
-            vitamin_a: "835μg",
-        },
+    // 백엔드에서 상품 데이터 가져오기
+    useEffect(() => {
+        const fetchProduct = async () => {
+            try {
+                setLoading(true)
+                console.log(`API 호출: http://localhost:8080/api/products/${id}`)
+
+                const response = await fetch(`http://localhost:8080/api/products/${id}`, {
+                    method: "GET",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    credentials: "include", // 세션 쿠키 포함
+                })
+
+                console.log("응답 상태:", response.status)
+                console.log("응답 헤더:", response.headers)
+
+                if (!response.ok) {
+                    const errorText = await response.text()
+                    console.log("에러 응답 내용:", errorText)
+                    throw new Error(`HTTP error! status: ${response.status}, message: ${errorText}`)
+                }
+
+                const data = await response.json()
+                console.log("상품 데이터:", data)
+                setProductData(data)
+            } catch (err) {
+                console.error("상품 데이터 로딩 오류:", err)
+                setError(`상품 정보를 불러오는데 실패했습니다. (${err.message})`)
+            } finally {
+                setLoading(false)
+            }
+        }
+
+        if (id) {
+            fetchProduct()
+        }
+    }, [id])
+
+    // 상품 상세 정보 (백엔드 데이터 또는 기본값)
+    const product = productData
+        ? {
+            id: productData.productId,
+            name: productData.productName,
+            price: productData.price,
+            origin: productData.origin,
+            farmer: {
+                name: productData.userName || "농부",
+                experience: "15년",
+                farmName: "농장",
+                description: productData.farmerDescription || "정성껏 재배합니다.",
+                image: "/farmer1.jpg",
+            },
+            rating: 4.8,
+            reviewCount: 128,
+            stock: Number.parseInt(productData.stockQuantity) || 50,
+            description: productData.description || "신선한 농산물입니다.",
+            image: productData.imageUrl || "/placeholder.svg?height=400&width=400",
+            details: {
+                weight: productData.weight || "1kg (5-7개)",
+                storage: "냉장 보관 (0~5℃)",
+                expiry: "수령일로부터 7일 이내 섭취 권장",
+                delivery: "택배배송",
+                salesUnit: productData.salesUnit || "1팩",
+            },
+        }
+        : null
+
+    if (loading) {
+        return (
+            <div className="App">
+                <Header />
+                <main className="product-detail-main">
+                    <LoadingSpinner />
+                </main>
+                <Footer />
+            </div>
+        )
+    }
+
+    if (error) {
+        return (
+            <div className="App">
+                <Header />
+                <main className="product-detail-main">
+                    <ErrorMessage message={error} />
+                </main>
+                <Footer />
+            </div>
+        )
+    }
+
+    if (!product) {
+        return (
+            <div className="App">
+                <Header />
+                <main className="product-detail-main">
+                    <div className="product-detail-container">
+                        <p>상품을 찾을 수 없습니다.</p>
+                    </div>
+                </main>
+                <Footer />
+            </div>
+        )
+    }
+
+    // 카테고리명 변환 함수
+    const getCategoryDisplayName = (category) => {
+        const categoryMap = {
+            // 채소
+            root_vegetables: "고구마/감자/당근",
+            leafy_greens: "시금치/쌈채소/나물",
+            cruciferous_vegetables: "브로콜리/파프리카/양배추",
+            allium_vegetables: "양파/대파/마늘/배추",
+            fruit_vegetables: "오이/호박/고추",
+            sprouts_mushrooms: "콩나물/버섯",
+            // 과일
+            apple_pear: "사과/배",
+            citrus: "귤/오렌지/레몬",
+            berry: "딸기/블루베리/체리",
+            tropical: "바나나/키위/망고",
+            stone_fruit: "복숭아/자두/살구",
+            melon: "참외/멜론/수박",
+            grape: "포도",
+            // 곡물
+            rice: "쌀",
+            mixed_grain: "잡곡",
+            brown_rice: "현미",
+            nuts: "견과류",
+            // 기본값
+            vegetable: "채소",
+            fruit: "과일",
+            grain: "곡물",
+        }
+        return categoryMap[category] || category
     }
 
     // 배송 날짜 옵션 생성 (오늘로부터 3일 후부터 10일 후까지)
@@ -114,44 +215,6 @@ function ProductDetail() {
         )
     }
 
-    // 추천 상품 데이터
-    const recommendedProducts = [
-        {
-            id: 1,
-            name: "추천 상품 1",
-            price: 12000,
-            discount: 0,
-            image: "/placeholder.svg?height=100&width=100",
-            origin: "경상북도 상주",
-        },
-        {
-            id: 2,
-            name: "추천 상품 2",
-            price: 12000,
-            discount: 10,
-            discountedPrice: 10800,
-            image: "/placeholder.svg?height=100&width=100",
-            origin: "경상북도 상주",
-        },
-        {
-            id: 3,
-            name: "추천 상품 3",
-            price: 12000,
-            discount: 0,
-            image: "/placeholder.svg?height=100&width=100",
-            origin: "경상북도 상주",
-        },
-        {
-            id: 4,
-            name: "추천 상품 4",
-            price: 12000,
-            discount: 10,
-            discountedPrice: 10800,
-            image: "/placeholder.svg?height=100&width=100",
-            origin: "경상북도 상주",
-        },
-    ]
-
     return (
         <div className="App">
             <Header />
@@ -162,28 +225,13 @@ function ProductDetail() {
                         {/* 상품 이미지 영역 */}
                         <div className="product-image-section">
                             <div className="main-image-container">
-                                <img
-                                    src={product.images[selectedImage] || "/placeholder.svg"}
-                                    alt={product.name}
-                                    className="main-product-image"
-                                />
-                            </div>
-                            <div className="thumbnail-container">
-                                {product.images.map((image, index) => (
-                                    <div
-                                        key={index}
-                                        className={`thumbnail-item ${selectedImage === index ? "active" : ""}`}
-                                        onClick={() => setSelectedImage(index)}
-                                    >
-                                        <img src={image || "/placeholder.svg"} alt={`${product.name} ${index + 1}`} />
-                                    </div>
-                                ))}
+                                <img src={product.image || "/placeholder.svg"} alt={product.name} className="main-product-image" />
                             </div>
                         </div>
 
                         {/* 상품 정보 영역 */}
                         <div className="product-info-section">
-                            <div className="product-category">농산물</div>
+                            <div className="product-category">{getCategoryDisplayName(product.category)}</div>
                             <h1 className="product-title">{product.name}</h1>
 
                             <div className="product-rating-container">
@@ -200,28 +248,20 @@ function ProductDetail() {
                             </div>
 
                             <div className="price-container">
-                                {product.discount > 0 && (
-                                    <div className="discount-info">
-                                        <span className="discount-rate">{product.discount}%</span>
-                                        <span className="original-price">{product.price.toLocaleString()}원</span>
-                                    </div>
-                                )}
-                                <div className="current-price">{product.discountedPrice.toLocaleString()}원</div>
+                                <div className="current-price">{product.price.toLocaleString()}원</div>
                             </div>
 
                             {/* 농부 정보 섹션 */}
                             <div className="farmer-info-section">
                                 <div className="farmer-info-header">
                                     <img
-                                        src={product.farmer.image || "/placeholder.svg"}
+                                        src={product.farmer.image || "/placeholder.svg?height=60&width=60"}
                                         alt={product.farmer.name}
                                         className="farmer-image"
                                     />
                                     <div className="farmer-details">
                                         <h3 className="farmer-name">{product.farmer.name} 농부</h3>
-                                        <p className="farmer-farm">
-                                            {product.farmer.farmName} | 경력 {product.farmer.experience}
-                                        </p>
+                                        {/* 농장 | 경력 15년 부분 삭제 */}
                                     </div>
                                 </div>
                                 <p className="farmer-description">{product.farmer.description}</p>
@@ -234,7 +274,7 @@ function ProductDetail() {
                                 </div>
                                 <div className="detail-row">
                                     <div className="detail-label">배송방법</div>
-                                    <div className="detail-value">새벽배송 / 택배배송</div>
+                                    <div className="detail-value">택배배송</div>
                                 </div>
                                 <div className="detail-row">
                                     <div className="detail-label">배송비</div>
@@ -242,7 +282,7 @@ function ProductDetail() {
                                 </div>
                                 <div className="detail-row">
                                     <div className="detail-label">판매단위</div>
-                                    <div className="detail-value">1팩</div>
+                                    <div className="detail-value">{productData.salesUnit}</div>
                                 </div>
                                 <div className="detail-row">
                                     <div className="detail-label">중량/용량</div>
@@ -306,7 +346,7 @@ function ProductDetail() {
 
                             <div className="total-price-section">
                                 <div className="total-price-label">총 상품금액</div>
-                                <div className="total-price-value">{(product.discountedPrice * quantity).toLocaleString()}원</div>
+                                <div className="total-price-value">{(product.price * quantity).toLocaleString()}원</div>
                             </div>
 
                             <div className="product-actions">
@@ -355,7 +395,7 @@ function ProductDetail() {
                                     <div className="farmer-profile">
                                         <div className="farmer-profile-header">
                                             <img
-                                                src={product.farmer.image || "/placeholder.svg"}
+                                                src={product.farmer.image || "/placeholder.svg?height=60&width=60"}
                                                 alt={product.farmer.name}
                                                 className="farmer-profile-image"
                                             />
@@ -363,15 +403,12 @@ function ProductDetail() {
                                                 <h3>
                                                     {product.farmer.name} 농부의 {product.name}
                                                 </h3>
-                                                <p>
-                                                    {product.farmer.farmName} | 경력 {product.farmer.experience}
-                                                </p>
+                                                {/* 농장 | 경력 15년 부분 삭제 */}
                                             </div>
                                         </div>
                                         <p className="farmer-profile-description">{product.farmer.description}</p>
                                     </div>
                                     <p className="product-description">{product.description}</p>
-                                    <img src="/placeholder.svg?height=600&width=1000" alt="상품 상세 이미지" className="detail-image" />
                                     <img src="/placeholder.svg?height=600&width=1000" alt="상품 상세 이미지" className="detail-image" />
                                 </div>
                             )}
@@ -390,9 +427,7 @@ function ProductDetail() {
                                         </div>
                                         <div className="info-row">
                                             <div className="info-label">생산자</div>
-                                            <div className="info-value">
-                                                {product.farmer.name} 농부 ({product.farmer.farmName})
-                                            </div>
+                                            <div className="info-value">{product.farmer.name} 농부</div>
                                         </div>
                                         <div className="info-row">
                                             <div className="info-label">중량/용량</div>
@@ -405,30 +440,6 @@ function ProductDetail() {
                                         <div className="info-row">
                                             <div className="info-label">유통기한</div>
                                             <div className="info-value">{product.details.expiry}</div>
-                                        </div>
-                                    </div>
-
-                                    <h3 className="content-title">영양 정보</h3>
-                                    <div className="nutrition-table">
-                                        <div className="info-row">
-                                            <div className="info-label">열량</div>
-                                            <div className="info-value">{product.nutrition.calories}</div>
-                                        </div>
-                                        <div className="info-row">
-                                            <div className="info-label">탄수화물</div>
-                                            <div className="info-value">{product.nutrition.carbs}</div>
-                                        </div>
-                                        <div className="info-row">
-                                            <div className="info-label">단백질</div>
-                                            <div className="info-value">{product.nutrition.protein}</div>
-                                        </div>
-                                        <div className="info-row">
-                                            <div className="info-label">지방</div>
-                                            <div className="info-value">{product.nutrition.fat}</div>
-                                        </div>
-                                        <div className="info-row">
-                                            <div className="info-label">비타민 A</div>
-                                            <div className="info-value">{product.nutrition.vitamin_a}</div>
                                         </div>
                                     </div>
                                 </div>
@@ -495,31 +506,6 @@ function ProductDetail() {
                                     <div className="no-inquiry-message">등록된 문의가 없습니다.</div>
                                 </div>
                             )}
-                        </div>
-                    </div>
-
-                    {/* 함께 구매하면 좋은 상품 */}
-                    <div className="recommended-products-section">
-                        <h3 className="section-title">함께 구매하면 좋은 상품</h3>
-                        <div className="recommended-products-container">
-                            {recommendedProducts.map((item) => (
-                                <div key={item.id} className="recommended-product-item">
-                                    <div className="recommended-product-image">
-                                        <img src={item.image || "/placeholder.svg"} alt={item.name} />
-                                        {item.discount > 0 && <span className="recommended-discount-badge">{item.discount}% OFF</span>}
-                                    </div>
-                                    <div className="recommended-product-info">
-                                        <div className="recommended-product-name">{item.name}</div>
-                                        <div className="recommended-product-origin">{item.origin}</div>
-                                        <div className="recommended-product-price-row">
-                                            <div className="recommended-product-price">
-                                                {item.discount > 0 ? item.discountedPrice.toLocaleString() : item.price.toLocaleString()}원
-                                            </div>
-                                            <button className="add-cart-small-btn">담기</button>
-                                        </div>
-                                    </div>
-                                </div>
-                            ))}
                         </div>
                     </div>
                 </div>
