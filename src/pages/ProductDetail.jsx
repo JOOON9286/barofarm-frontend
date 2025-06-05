@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { useParams } from "react-router-dom"
+import { useParams, useNavigate } from "react-router-dom"
 import Header from "../components/layout/Header"
 import Footer from "../components/layout/Footer"
 import LoadingSpinner from "../components/common/LoadingSpinner"
@@ -11,6 +11,7 @@ import "../styles/pages/ProductDetail.css"
 
 function ProductDetail() {
     const { id } = useParams()
+    const navigate = useNavigate()
     const [productData, setProductData] = useState(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState(null)
@@ -210,9 +211,16 @@ function ProductDetail() {
             alert("배송 날짜와 시간을 선택해주세요.")
             return
         }
-        alert(
-            `${product.name} ${quantity}개 구매를 진행합니다.\n배송 날짜: ${selectedDeliveryDate}\n배송 시간: ${selectedDeliveryTime}`,
-        )
+
+        // 결제 페이지로 이동
+        const params = new URLSearchParams({
+            productId: product.id,
+            quantity: quantity,
+            deliveryDate: selectedDeliveryDate,
+            deliveryTime: selectedDeliveryTime,
+        })
+
+        navigate(`/checkout?${params.toString()}`)
     }
 
     return (
