@@ -1,0 +1,261 @@
+.checkout-main {
+    min-height: calc(100vh - 160px);
+    background-color: #f8f9fa;
+    padding: 20px 0;
+}
+
+.checkout-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.checkout-title {
+    font-size: 28px;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.checkout-section {
+    background: white;
+    border-radius: 8px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.section-title {
+    font-size: 20px;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #4caf50;
+}
+
+/* 주문 상품 */
+.order-product {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+}
+
+.product-image img {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.product-info {
+    flex: 1;
+    text-align: right;
+}
+
+.product-name {
+    font-size: 18px;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 8px;
+}
+
+.product-price {
+    font-size: 16px;
+    color: #4caf50;
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+.product-quantity,
+.product-farmer,
+.product-total {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 4px;
+}
+
+.product-total {
+    font-weight: bold;
+    color: #4caf50;
+    font-size: 16px;
+}
+
+/* 배송 정보 */
+.delivery-info {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.info-label {
+    font-weight: bold;
+    color: #333;
+}
+
+.info-value {
+    color: #666;
+}
+
+/* 폼 그룹 */
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 8px;
+}
+
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #4caf50;
+}
+
+/* 주소 검색 */
+.address-search {
+    display: flex;
+    gap: 8px;
+}
+
+.address-search input {
+    flex: 1;
+}
+
+.address-search-btn {
+    padding: 12px 16px;
+    background-color: #4caf50;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.address-search-btn:hover {
+    background-color: #45a049;
+}
+
+/* 결제 방법 */
+.payment-methods {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.payment-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    transition: background-color 0.2s;
+}
+
+.payment-option:hover {
+    background-color: #f5f5f5;
+}
+
+.payment-option input[type="radio"] {
+    width: auto;
+    margin: 0;
+}
+
+/* 결제 금액 */
+.payment-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+}
+
+.summary-row.total {
+    border-top: 2px solid #ddd;
+    padding-top: 16px;
+    margin-top: 8px;
+    font-size: 18px;
+    font-weight: bold;
+    color: #333;
+}
+
+/* 결제 버튼 */
+.checkout-actions {
+    text-align: center;
+    margin-top: 30px;
+}
+
+.payment-btn {
+    width: 100%;
+    max-width: 400px;
+    padding: 16px 24px;
+    background-color: #4caf50;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.payment-btn:hover:not(:disabled) {
+    background-color: #45a049;
+}
+
+.payment-btn:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+}
+
+/* 반응형 */
+@media (max-width: 768px) {
+    .checkout-container {
+        padding: 0 16px;
+    }
+
+    .checkout-section {
+        padding: 16px;
+    }
+
+    .order-product {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .address-search {
+        flex-direction: column;
+    }
+
+    .address-search-btn {
+        width: 100%;
+    }
+}
