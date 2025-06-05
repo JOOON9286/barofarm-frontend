@@ -109,9 +109,9 @@ const ProductList = () => {
                                     )}
                                 </div>
                                 <div className="simple-product-info">
-                                    <div className="simple-product-producer">생산자</div>
+                                    <div className="simple-product-producer">생산자 {product.userName || "농부"} 농부</div>
                                     <div className="simple-product-name">{product.productName}</div>
-                                    <div className="simple-product-farm">{product.origin}</div>
+                                    <div className="simple-product-farm">생산지 {product.origin}</div>
                                     <div className="simple-product-price">{product.price.toLocaleString()}원</div>
                                 </div>
                             </div>
