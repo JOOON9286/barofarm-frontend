@@ -24,6 +24,7 @@ import "react-toastify/dist/ReactToastify.css";
 import "./App.css";
 import MyPage from "./pages/User/MyPage";
 import SettlementHistoryPage from "./pages/farmer/SettlementHistoryPage";
+import Checkout from "./pages/Pay/Checkout";
 
 function App() {
     return (
@@ -41,7 +42,7 @@ function App() {
                     <Route path="/b2b" element={<UserRouteGuard><B2B /></UserRouteGuard>} />
                     <Route path="/b2b/form" element={<UserRouteGuard><B2BForm /></UserRouteGuard>} />
                     <Route path="/product/:id" element={<UserRouteGuard><ProductDetail /></UserRouteGuard>} />
-
+                    <Route path="/checkout" element={<UserRouteGuard><Checkout /></UserRouteGuard> }/>
                     <Route path="/farmer" element={<FarmerRouteGuard><FarmerDashboard /></FarmerRouteGuard>} />
                     <Route path="/farmer/product" element={<FarmerRouteGuard><FarmerProduct /></FarmerRouteGuard>} />
                     <Route path="/farmer/product/registerproductlist" element={<FarmerRouteGuard><RegisteredProductsPage /></FarmerRouteGuard>} />
