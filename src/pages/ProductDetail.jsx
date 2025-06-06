@@ -19,6 +19,67 @@ function ProductDetail() {
     const [activeTab, setActiveTab] = useState("description")
     const [selectedDeliveryDate, setSelectedDeliveryDate] = useState("")
     const [selectedDeliveryTime, setSelectedDeliveryTime] = useState("")
+    const [userId, setUserId] = useState(null)
+
+    // API 설정
+    const API_BASE_URL = "http://localhost:8080/api"
+
+    const getAuthHeaders = () => {
+        const token = localStorage.getItem("accessToken")
+        return {
+            "Content-Type": "application/json",
+            ...(token && { Authorization: `Bearer ${token}` }),
+        }
+    }
+
+    // JWT 토큰에서 userId 추출
+    const getUserIdFromToken = () => {
+        try {
+            const token = localStorage.getItem("accessToken")
+            if (!token) {
+                console.log("토큰이 없습니다.")
+                return null
+            }
+
+            // JWT 토큰은 header.payload.signature 형태
+            const payload = token.split(".")[1]
+            if (!payload) {
+                console.log("토큰 형식이 올바르지 않습니다.")
+                return null
+            }
+
+            // Base64 디코딩
+            const decodedPayload = JSON.parse(atob(payload))
+            console.log("디코딩된 토큰 페이로드:", decodedPayload)
+
+            // 가능한 userId 필드들 확인
+            const possibleUserIdFields = ["userId", "id", "sub", "user_id", "memberId", "userSeq"]
+            for (const field of possibleUserIdFields) {
+                if (decodedPayload[field]) {
+                    console.log(`토큰에서 ${field} 발견:`, decodedPayload[field])
+                    return decodedPayload[field]
+                }
+            }
+
+            console.log("토큰에서 userId를 찾을 수 없습니다.")
+            return null
+        } catch (error) {
+            console.error("토큰 디코딩 오류:", error)
+            return null
+        }
+    }
+
+    // 사용자 정보 가져오기
+    useEffect(() => {
+        const token = localStorage.getItem("accessToken")
+        if (token) {
+            const extractedUserId = getUserIdFromToken()
+            if (extractedUserId) {
+                setUserId(extractedUserId)
+                console.log("추출된 userId:", extractedUserId)
+            }
+        }
+    }, [])
 
     // 백엔드에서 상품 데이터 가져오기
     useEffect(() => {
@@ -196,14 +257,54 @@ function ProductDetail() {
         }
     }
 
-    const handleAddToCart = () => {
-        if (!selectedDeliveryDate || !selectedDeliveryTime) {
-            alert("배송 날짜와 시간을 선택해주세요.")
-            return
+    const handleAddToCart = async () => {
+        try {
+            const token = localStorage.getItem("accessToken")
+            if (!token) {
+                alert("로그인이 필요합니다.")
+                return
+            }
+
+            // 토큰에서 userId 다시 확인
+            const currentUserId = userId || getUserIdFromToken()
+            console.log("현재 userId:", currentUserId)
+
+            if (!currentUserId) {
+                alert("사용자 정보를 가져올 수 없습니다. 다시 로그인해주세요.")
+                return
+            }
+
+            // 요청 데이터에 userId 추가
+            const requestData = {
+                productId: product.id,
+                userId: currentUserId,
+            }
+            console.log("전송할 데이터:", requestData)
+
+            const response = await fetch(`${API_BASE_URL}/wishlist`, {
+                method: "POST",
+                headers: getAuthHeaders(),
+                body: JSON.stringify(requestData),
+            })
+
+            console.log("응답 상태:", response.status)
+
+            if (!response.ok) {
+                const errorText = await response.text()
+                console.log("에러 응답 내용:", errorText)
+
+                if (response.status === 403) {
+                    alert("로그인이 필요하거나 권한이 없습니다.")
+                    return
+                }
+                throw new Error(`HTTP error! Status: ${response.status}, Message: ${errorText}`)
+            }
+
+            alert("장바구니에 추가되었습니다!")
+        } catch (error) {
+            console.error("장바구니 담기 오류:", error)
+            alert("장바구니 담기에 실패했습니다. 다시 시도해주세요.")
         }
-        alert(
-            `장바구니에 ${product.name} ${quantity}개가 추가되었습니다.\n배송 날짜: ${selectedDeliveryDate}\n배송 시간: ${selectedDeliveryTime}`,
-        )
     }
 
     const handleBuyNow = () => {
