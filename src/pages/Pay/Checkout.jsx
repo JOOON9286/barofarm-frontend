@@ -15,14 +15,19 @@ function Checkout() {
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState(null)
 
-    // URL 파라미터에서 상품 정보 가져오기
+    // URL 파라미터 또는 state에서 상품 정보 가져오기
     const searchParams = new URLSearchParams(location.search)
     const productId = searchParams.get("productId")
     const quantity = Number.parseInt(searchParams.get("quantity")) || 1
     const deliveryDate = searchParams.get("deliveryDate")
     const deliveryTime = searchParams.get("deliveryTime")
 
+    // 장바구니에서 넘어온 여러 상품 정보
+    const multipleProducts = location.state?.isMultipleProducts
+    const cartProducts = location.state?.products || []
+
     const [productData, setProductData] = useState(null)
+    const [products, setProducts] = useState([])
     const [orderInfo, setOrderInfo] = useState({
         recipientName: "",
         recipientPhone: "",
@@ -31,10 +36,20 @@ function Checkout() {
         zipCode: "",
         deliveryRequest: "",
         paymentMethod: "card",
+        deliveryDate: deliveryDate || "",
+        deliveryTime: deliveryTime || "",
     })
 
     // 상품 정보 가져오기
     useEffect(() => {
+        // 장바구니에서 넘어온 경우
+        if (multipleProducts && cartProducts.length > 0) {
+            console.log("장바구니에서 넘어온 상품들:", cartProducts)
+            setProducts(cartProducts)
+            return
+        }
+
+        // 단일 상품 구매인 경우
         if (!productId) {
             setError("상품 정보가 없습니다.")
             return
@@ -57,6 +72,17 @@ function Checkout() {
 
                 const data = await response.json()
                 setProductData(data)
+                setProducts([
+                    {
+                        productId: data.productId,
+                        productName: data.productName,
+                        price: data.price,
+                        imageUrl: data.imageUrl,
+                        producerName: data.userName,
+                        origin: data.origin,
+                        quantity: quantity,
+                    },
+                ])
             } catch (err) {
                 setError(err.message)
             } finally {
@@ -65,7 +91,7 @@ function Checkout() {
         }
 
         fetchProduct()
-    }, [productId])
+    }, [productId, quantity, multipleProducts, cartProducts])
 
     // 배송 시간 표시 변환
     const getDeliveryTimeText = (timeValue) => {
@@ -92,6 +118,24 @@ function Checkout() {
         alert("주소 검색 기능은 추후 구현 예정입니다.")
     }
 
+    // 총 상품 금액 계산
+    const calculateSubtotal = () => {
+        return products.reduce((total, product) => {
+            return total + product.price * product.quantity
+        }, 0)
+    }
+
+    // 배송비 계산
+    const calculateDeliveryFee = () => {
+        const subtotal = calculateSubtotal()
+        return subtotal >= 30000 ? 0 : 3000
+    }
+
+    // 총 결제 금액 계산
+    const calculateTotal = () => {
+        return calculateSubtotal() + calculateDeliveryFee()
+    }
+
     // 결제 처리
     const handlePayment = async () => {
         // 필수 정보 검증
@@ -100,7 +144,7 @@ function Checkout() {
             return
         }
 
-        if (!deliveryDate || !deliveryTime) {
+        if (!orderInfo.deliveryDate || !orderInfo.deliveryTime) {
             alert("배송 날짜와 시간을 선택해주세요.")
             return
         }
@@ -108,38 +152,77 @@ function Checkout() {
         try {
             setLoading(true)
 
-            const orderData = {
-                productId: Number.parseInt(productId),
-                quantity: quantity,
-                deliveryDate: deliveryDate,
-                deliveryTime: deliveryTime,
-                recipientName: orderInfo.recipientName,
-                recipientPhone: orderInfo.recipientPhone,
-                address: orderInfo.address,
-                detailAddress: orderInfo.detailAddress,
-                zipCode: orderInfo.zipCode,
-                deliveryRequest: orderInfo.deliveryRequest,
-                paymentMethod: orderInfo.paymentMethod,
-                totalAmount: productData.price * quantity + 3000, // 상품가격 + 배송비
+            // 여러 상품 주문 처리
+            if (products.length > 1) {
+                const orderData = {
+                    products: products.map((product) => ({
+                        productId: product.productId,
+                        quantity: product.quantity,
+                    })),
+                    deliveryDate: orderInfo.deliveryDate,
+                    deliveryTime: orderInfo.deliveryTime,
+                    recipientName: orderInfo.recipientName,
+                    recipientPhone: orderInfo.recipientPhone,
+                    address: orderInfo.address,
+                    detailAddress: orderInfo.detailAddress,
+                    zipCode: orderInfo.zipCode,
+                    deliveryRequest: orderInfo.deliveryRequest,
+                    paymentMethod: orderInfo.paymentMethod,
+                    totalAmount: calculateTotal(),
+                }
+
+                // 실제 결제 API 호출 (여러 상품)
+                const response = await fetch("http://localhost:8080/api/orders/multiple", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    credentials: "include",
+                    body: JSON.stringify(orderData),
+                })
+
+                if (!response.ok) {
+                    throw new Error("주문 처리 중 오류가 발생했습니다.")
+                }
+
+                const result = await response.json()
+                alert("주문이 완료되었습니다!")
+                navigate("/order-complete", { state: { orderId: result.orderId } })
+            } else {
+                // 단일 상품 주문 처리
+                const orderData = {
+                    productId: Number.parseInt(products[0].productId),
+                    quantity: products[0].quantity,
+                    deliveryDate: orderInfo.deliveryDate,
+                    deliveryTime: orderInfo.deliveryTime,
+                    recipientName: orderInfo.recipientName,
+                    recipientPhone: orderInfo.recipientPhone,
+                    address: orderInfo.address,
+                    detailAddress: orderInfo.detailAddress,
+                    zipCode: orderInfo.zipCode,
+                    deliveryRequest: orderInfo.deliveryRequest,
+                    paymentMethod: orderInfo.paymentMethod,
+                    totalAmount: calculateTotal(),
+                }
+
+                // 실제 결제 API 호출 (단일 상품)
+                const response = await fetch("http://localhost:8080/api/orders", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    credentials: "include",
+                    body: JSON.stringify(orderData),
+                })
+
+                if (!response.ok) {
+                    throw new Error("주문 처리 중 오류가 발생했습니다.")
+                }
+
+                const result = await response.json()
+                alert("주문이 완료되었습니다!")
+                navigate("/order-complete", { state: { orderId: result.orderId } })
             }
-
-            // 실제 결제 API 호출
-            const response = await fetch("http://localhost:8080/api/orders", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                credentials: "include",
-                body: JSON.stringify(orderData),
-            })
-
-            if (!response.ok) {
-                throw new Error("주문 처리 중 오류가 발생했습니다.")
-            }
-
-            const result = await response.json()
-            alert("주문이 완료되었습니다!")
-            navigate("/order-complete", { state: { orderId: result.orderId } })
         } catch (err) {
             alert(err.message)
         } finally {
@@ -147,7 +230,38 @@ function Checkout() {
         }
     }
 
-    if (loading && !productData) {
+    // 배송 날짜 옵션 생성 (오늘로부터 3일 후부터 10일 후까지)
+    const getDeliveryDateOptions = () => {
+        const options = []
+        const today = new Date()
+
+        for (let i = 3; i <= 10; i++) {
+            const date = new Date(today)
+            date.setDate(today.getDate() + i)
+
+            const year = date.getFullYear()
+            const month = String(date.getMonth() + 1).padStart(2, "0")
+            const day = String(date.getDate()).padStart(2, "0")
+            const dayOfWeek = ["일", "월", "화", "수", "목", "금", "토"][date.getDay()]
+
+            const formattedDate = `${month}월 ${day}일 (${dayOfWeek})`
+            const dateValue = `${year}-${month}-${day}`
+
+            options.push({ label: formattedDate, value: dateValue })
+        }
+
+        return options
+    }
+
+    // 배송 시간 옵션
+    const deliveryTimeOptions = [
+        { label: "아침 (07:00 ~ 11:00)", value: "morning" },
+        { label: "점심 (11:00 ~ 17:00)", value: "noon" },
+        { label: "저녁 (17:00 ~ 19:00)", value: "evening" },
+        { label: "밤 (19:00 ~ 21:00)", value: "night" },
+    ]
+
+    if (loading && products.length === 0) {
         return (
             <div className="App">
                 <Header />
@@ -171,7 +285,7 @@ function Checkout() {
         )
     }
 
-    if (!productData) {
+    if (products.length === 0) {
         return (
             <div className="App">
                 <Header />
@@ -185,10 +299,6 @@ function Checkout() {
         )
     }
 
-    const subtotal = productData.price * quantity
-    const deliveryFee = 3000
-    const total = subtotal + deliveryFee
-
     return (
         <div className="App">
             <Header />
@@ -199,34 +309,61 @@ function Checkout() {
                     {/* 주문 상품 정보 */}
                     <div className="checkout-section">
                         <h2 className="section-title">주문 상품</h2>
-                        <div className="order-product">
-                            <div className="product-image">
-                                <img
-                                    src={productData.imageUrl || "/placeholder.svg?height=100&width=100"}
-                                    alt={productData.productName}
-                                />
+                        {products.map((product, index) => (
+                            <div key={index} className="order-product">
+                                <div className="product-image">
+                                    <img src={product.imageUrl || "/placeholder.svg?height=100&width=100"} alt={product.productName} />
+                                </div>
+                                <div className="product-info">
+                                    <h3 className="product-name">{product.productName}</h3>
+                                    <p className="product-price">개당 {product.price.toLocaleString()}원</p>
+                                    <p className="product-quantity">수량: {product.quantity}개</p>
+                                    <p className="product-total">총 상품 가격: {(product.price * product.quantity).toLocaleString()}원</p>
+                                    <p className="product-farmer">생산자: {product.producerName} 농부</p>
+                                </div>
                             </div>
-                            <div className="product-info">
-                                <h3 className="product-name">{productData.productName}</h3>
-                                <p className="product-price">개당 {productData.price.toLocaleString()}원</p>
-                                <p className="product-quantity">수량: {quantity}개</p>
-                                <p className="product-total">총 가격: {(productData.price * quantity).toLocaleString()}원</p>
-                                <p className="product-farmer">생산자: {productData.userName} 농부</p>
-                            </div>
-                        </div>
+                        ))}
                     </div>
 
                     {/* 배송 정보 */}
                     <div className="checkout-section">
                         <h2 className="section-title">배송 정보</h2>
                         <div className="delivery-info">
-                            <div className="info-row">
-                                <span className="info-label">배송 날짜:</span>
-                                <span className="info-value">{deliveryDate}</span>
+                            <div className="form-group">
+                                <label htmlFor="deliveryDate">배송 날짜 *</label>
+                                <select
+                                    id="deliveryDate"
+                                    name="deliveryDate"
+                                    value={orderInfo.deliveryDate}
+                                    onChange={handleInputChange}
+                                    className="delivery-select"
+                                    required
+                                >
+                                    <option value="">배송 날짜를 선택해주세요</option>
+                                    {getDeliveryDateOptions().map((option, index) => (
+                                        <option key={index} value={option.value}>
+                                            {option.label}
+                                        </option>
+                                    ))}
+                                </select>
                             </div>
-                            <div className="info-row">
-                                <span className="info-label">배송 시간:</span>
-                                <span className="info-value">{getDeliveryTimeText(deliveryTime)}</span>
+                            <div className="form-group">
+                                <label htmlFor="deliveryTime">배송 시간 *</label>
+                                <select
+                                    id="deliveryTime"
+                                    name="deliveryTime"
+                                    value={orderInfo.deliveryTime}
+                                    onChange={handleInputChange}
+                                    className="delivery-select"
+                                    required
+                                >
+                                    <option value="">배송 시간을 선택해주세요</option>
+                                    {deliveryTimeOptions.map((option, index) => (
+                                        <option key={index} value={option.value}>
+                                            {option.label}
+                                        </option>
+                                    ))}
+                                </select>
                             </div>
                         </div>
                     </div>
@@ -359,15 +496,15 @@ function Checkout() {
                         <div className="payment-summary">
                             <div className="summary-row">
                                 <span>상품 금액</span>
-                                <span>{subtotal.toLocaleString()}원</span>
+                                <span>{calculateSubtotal().toLocaleString()}원</span>
                             </div>
                             <div className="summary-row">
                                 <span>배송비</span>
-                                <span>{deliveryFee.toLocaleString()}원</span>
+                                <span>{calculateDeliveryFee().toLocaleString()}원</span>
                             </div>
                             <div className="summary-row total">
                                 <span>총 결제 금액</span>
-                                <span>{total.toLocaleString()}원</span>
+                                <span>{calculateTotal().toLocaleString()}원</span>
                             </div>
                         </div>
                     </div>
@@ -375,7 +512,7 @@ function Checkout() {
                     {/* 결제 버튼 */}
                     <div className="checkout-actions">
                         <button className="payment-btn" onClick={handlePayment} disabled={loading}>
-                            {loading ? "처리 중..." : `${total.toLocaleString()}원 결제하기`}
+                            {loading ? "처리 중..." : `${calculateTotal().toLocaleString()}원 결제하기`}
                         </button>
                     </div>
                 </div>
