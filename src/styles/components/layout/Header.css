@@ -132,7 +132,7 @@
 }
 
 .welcome-message span {
-    color: #4a8f3c;
+    color: white;
     font-weight: 500;
     font-size: 14px;
 }
@@ -219,4 +219,42 @@
     display: flex;
     align-items: center;
     gap: 15px;
+}
+
+
+.cart-icon-link:hover {
+    color: #3bb77e; /* 초록 포인트 컬러와 통일 */
+}
+
+.cart-icon-link {
+    position: relative;
+    font-size: 22px;
+    margin-right: 16px;
+    color: #333;
+}
+.cart-icon-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.cart-badge {
+    position: absolute;
+    top: -5px;
+    right: -10px;
+    background-color: #ff4d4f;
+    color: white;
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    box-shadow: 0 0 0 1px white;
+}
+
+.cart-emoji {
+    font-size: 22px;
+    margin-right: 4px;
 }

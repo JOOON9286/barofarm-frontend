@@ -18,6 +18,9 @@ import FarmerProfile from "./pages/farmer/Profile";
 import SalesHistoryPage from "./pages/farmer/SalesHistoryPage"
 import FarmerRouteGuard from "./components/guard/FarmerRouteGuard";
 import UserRouteGuard from "./components/guard/UserRouteGuard";
+import CartPage from "./pages/User/CartPage"
+import BuyPage from "./pages/Buy/BuyPage"
+
 
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -35,6 +38,8 @@ function App() {
                     <Route path="/auth/signup" element={<Signup />} />
                     <Route path="/category" element={<Category />} />
                     <Route path="/category/:category" element={<CategoryProducts />} />
+                    <Route path="/cart" element={<UserRouteGuard><CartPage /></UserRouteGuard>} />
+                    <Route path="/buy" element={<BuyPage />} />
                     <Route path="/about" element={<About />} />
                     <Route path="/market" element={<UserRouteGuard><Market /></UserRouteGuard>} />
                     <Route path="/subscription" element={<UserRouteGuard><Subscription /></UserRouteGuard>} />
