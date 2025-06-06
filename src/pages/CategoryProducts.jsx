@@ -13,15 +13,21 @@ function CategoryProducts() {
     const location = useLocation()
     const [products, setProducts] = useState([])
     const [loading, setLoading] = useState(true)
-    const [sortOption, setSortOption] = useState("recommend")
-    const [filterOptions, setFilterOptions] = useState({
-        morningDelivery: false,
-        localOnly: false,
-    })
+    const [sortOption, setSortOption] = useState("new")
+    const [selectedPriceRange, setSelectedPriceRange] = useState("")
     const [priceRange, setPriceRange] = useState([0, 100000])
     const [currentPage, setCurrentPage] = useState(1)
     const [hoveredProduct, setHoveredProduct] = useState(null)
     const [userId, setUserId] = useState(null)
+    const [filterCounts, setFilterCounts] = useState({
+        priceRanges: {
+            under_2900: 0,
+            range_2900_4900: 0,
+            range_4900_9900: 0,
+            over_10000: 0,
+            all: 0,
+        },
+    })
     const productsPerPage = 20 // 상품을 몇 개씩 보여줄지 설정
 
     // API 설정
@@ -205,6 +211,9 @@ function CategoryProducts() {
                 // 카테고리별로 필터링
                 const filteredProducts = filterProductsByCategory(data, category, subCategory)
                 setProducts(filteredProducts)
+
+                // 필터 카운트 계산
+                calculateFilterCounts(filteredProducts)
             } catch (error) {
                 console.error("상품 데이터 로딩 오류:", error)
                 setProducts([])
@@ -215,6 +224,37 @@ function CategoryProducts() {
 
         fetchProducts()
     }, [category, subCategory])
+
+    // 필터 카운트 계산 함수
+    const calculateFilterCounts = (products) => {
+        // 가격대별 상품 수 계산
+        let under2900Count = 0
+        let range2900To4900Count = 0
+        let range4900To9900Count = 0
+        let over10000Count = 0
+
+        products.forEach((product) => {
+            if (product.price < 2900) {
+                under2900Count++
+            } else if (product.price >= 2900 && product.price <= 4900) {
+                range2900To4900Count++
+            } else if (product.price > 4900 && product.price <= 9900) {
+                range4900To9900Count++
+            } else if (product.price > 10000) {
+                over10000Count++
+            }
+        })
+
+        setFilterCounts({
+            priceRanges: {
+                under_2900: under2900Count,
+                range_2900_4900: range2900To4900Count,
+                range_4900_9900: range4900To9900Count,
+                over_10000: over10000Count,
+                all: products.length,
+            },
+        })
+    }
 
     // 카테고리별 상품 필터링 함수
     const filterProductsByCategory = (products, mainCategory, subCategory) => {
@@ -262,12 +302,9 @@ function CategoryProducts() {
         return grainCategories.includes(category)
     }
 
-    // 필터 변경 핸들러
-    const handleFilterChange = (filter) => {
-        setFilterOptions({
-            ...filterOptions,
-            [filter]: !filterOptions[filter],
-        })
+    // 가격 필터 변경 핸들러
+    const handlePriceFilterChange = (range) => {
+        setSelectedPriceRange(range)
         setCurrentPage(1)
     }
 
@@ -289,13 +326,24 @@ function CategoryProducts() {
     const filteredAndSortedProducts = products
         .filter((product) => {
             // 가격 필터
-            if (product.price < priceRange[0] || product.price > priceRange[1]) {
-                return false
+            if (selectedPriceRange) {
+                switch (selectedPriceRange) {
+                    case "under_2900":
+                        if (product.price >= 2900) return false
+                        break
+                    case "2900_4900":
+                        if (product.price < 2900 || product.price > 4900) return false
+                        break
+                    case "4900_9900":
+                        if (product.price < 4900 || product.price > 9900) return false
+                        break
+                    case "over_10000":
+                        if (product.price < 10000) return false
+                        break
+                    default:
+                        break
+                }
             }
-
-            // 배송 필터 (임시로 랜덤 값 사용, 실제로는 백엔드에서 제공해야 함)
-            if (filterOptions.localOnly && Math.random() > 0.5) return false
-            if (filterOptions.morningDelivery && Math.random() > 0.7) return false
 
             return true
         })
@@ -307,9 +355,6 @@ function CategoryProducts() {
                     return b.price - a.price
                 case "new":
                     return new Date(b.createdAt) - new Date(a.createdAt)
-                case "popular":
-                    return b.productId - a.productId // 임시로 ID 기준 정렬
-                case "recommend":
                 default:
                     return 0
             }
@@ -357,51 +402,57 @@ function CategoryProducts() {
                             <h3 className="kurly-filter-title">필터</h3>
 
                             <div className="kurly-filter-group">
-                                <h4 className="kurly-filter-group-title">배송</h4>
-                                <div className="kurly-filter-options">
-                                    <label className="kurly-filter-option">
-                                        <input
-                                            type="checkbox"
-                                            checked={filterOptions.morningDelivery}
-                                            onChange={() => handleFilterChange("morningDelivery")}
-                                        />
-                                        <span>새벽배송</span>
-                                        <span className="kurly-filter-count">5</span>
-                                    </label>
-                                    <label className="kurly-filter-option">
-                                        <input
-                                            type="checkbox"
-                                            checked={filterOptions.localOnly}
-                                            onChange={() => handleFilterChange("localOnly")}
-                                        />
-                                        <span>로컬팜 Only</span>
-                                        <span className="kurly-filter-count">5</span>
-                                    </label>
-                                </div>
-                            </div>
-
-                            <div className="kurly-filter-group">
                                 <h4 className="kurly-filter-group-title">가격</h4>
                                 <div className="kurly-price-ranges">
                                     <label className="kurly-price-range-option">
-                                        <input type="radio" name="price-range" />
-                                        <span>2,990원 미만</span>
-                                        <span className="kurly-filter-count">10</span>
+                                        <input
+                                            type="radio"
+                                            name="price-range"
+                                            checked={selectedPriceRange === ""}
+                                            onChange={() => handlePriceFilterChange("")}
+                                        />
+                                        <span>전체</span>
+                                        <span className="kurly-filter-count">{filterCounts.priceRanges.all}</span>
                                     </label>
                                     <label className="kurly-price-range-option">
-                                        <input type="radio" name="price-range" />
-                                        <span>2,990원 ~ 3,990원</span>
-                                        <span className="kurly-filter-count">11</span>
+                                        <input
+                                            type="radio"
+                                            name="price-range"
+                                            checked={selectedPriceRange === "under_2900"}
+                                            onChange={() => handlePriceFilterChange("under_2900")}
+                                        />
+                                        <span>2,900원 미만</span>
+                                        <span className="kurly-filter-count">{filterCounts.priceRanges.under_2900}</span>
                                     </label>
                                     <label className="kurly-price-range-option">
-                                        <input type="radio" name="price-range" />
-                                        <span>3,990원 ~ 5,490원</span>
-                                        <span className="kurly-filter-count">22</span>
+                                        <input
+                                            type="radio"
+                                            name="price-range"
+                                            checked={selectedPriceRange === "2900_4900"}
+                                            onChange={() => handlePriceFilterChange("2900_4900")}
+                                        />
+                                        <span>2,900원 ~ 4,900원</span>
+                                        <span className="kurly-filter-count">{filterCounts.priceRanges.range_2900_4900}</span>
                                     </label>
                                     <label className="kurly-price-range-option">
-                                        <input type="radio" name="price-range" />
-                                        <span>5,490원 이상</span>
-                                        <span className="kurly-filter-count">16</span>
+                                        <input
+                                            type="radio"
+                                            name="price-range"
+                                            checked={selectedPriceRange === "4900_9900"}
+                                            onChange={() => handlePriceFilterChange("4900_9900")}
+                                        />
+                                        <span>4,900원 ~ 9,900원</span>
+                                        <span className="kurly-filter-count">{filterCounts.priceRanges.range_4900_9900}</span>
+                                    </label>
+                                    <label className="kurly-price-range-option">
+                                        <input
+                                            type="radio"
+                                            name="price-range"
+                                            checked={selectedPriceRange === "over_10000"}
+                                            onChange={() => handlePriceFilterChange("over_10000")}
+                                        />
+                                        <span>10,000원 이상</span>
+                                        <span className="kurly-filter-count">{filterCounts.priceRanges.over_10000}</span>
                                     </label>
                                 </div>
                             </div>
@@ -416,22 +467,10 @@ function CategoryProducts() {
                             </div>
                             <div className="kurly-sort-options">
                                 <button
-                                    className={`kurly-sort-option ${sortOption === "recommend" ? "active" : ""}`}
-                                    onClick={() => handleSortChange("recommend")}
-                                >
-                                    추천순
-                                </button>
-                                <button
                                     className={`kurly-sort-option ${sortOption === "new" ? "active" : ""}`}
                                     onClick={() => handleSortChange("new")}
                                 >
                                     신상품순
-                                </button>
-                                <button
-                                    className={`kurly-sort-option ${sortOption === "popular" ? "active" : ""}`}
-                                    onClick={() => handleSortChange("popular")}
-                                >
-                                    판매량순
                                 </button>
                                 <button
                                     className={`kurly-sort-option ${sortOption === "price_asc" ? "active" : ""}`}
