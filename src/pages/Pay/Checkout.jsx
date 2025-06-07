@@ -9,11 +9,13 @@ import ErrorMessage from "../../components/common/ErrorMessage"
 import "../../App.css"
 import "../../styles/pages/Pay/Checkout.css"
 
+//결제창 관련
 function Checkout() {
     const location = useLocation()
     const navigate = useNavigate()
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState(null)
+    const [userId, setUserId] = useState(null)
 
     // URL 파라미터 또는 state에서 상품 정보 가져오기
     const searchParams = new URLSearchParams(location.search)
@@ -35,10 +37,91 @@ function Checkout() {
         detailAddress: "",
         zipCode: "",
         deliveryRequest: "",
-        paymentMethod: "card",
+        paymentMethod: "CARD",
         deliveryDate: deliveryDate || "",
         deliveryTime: deliveryTime || "",
     })
+
+    // 장바구니 비우기 함수
+    const clearCart = () => {
+        console.log("장바구니 비우기 실행")
+        try {
+            // 로컬 스토리지에서 장바구니 데이터 삭제
+            localStorage.removeItem("barofarm_local_cart")
+
+            console.log("barofarm_local_cart 삭제 완료")
+            console.log("장바구니 비우기 성공")
+        } catch (err) {
+            console.error("장바구니 비우기 실패:", err)
+        }
+    }
+
+    // JWT 토큰 디코딩 함수
+    const decodeToken = (token) => {
+        try {
+            const base64Url = token.split(".")[1]
+            const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/")
+            const jsonPayload = decodeURIComponent(
+                atob(base64)
+                    .split("")
+                    .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
+                    .join(""),
+            )
+            return JSON.parse(jsonPayload)
+        } catch (error) {
+            console.error("토큰 디코딩 오류:", error)
+            return null
+        }
+    }
+
+    // 인증 헤더 생성 함수
+    const getAuthHeaders = () => {
+        const token = localStorage.getItem("accessToken")
+        return {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+        }
+    }
+
+    // 토큰에서 사용자 ID 추출
+    useEffect(() => {
+        const token = localStorage.getItem("accessToken")
+
+        if (!token) {
+            alert("로그인이 필요합니다.")
+            navigate("/login")
+            return
+        }
+
+        const decodedToken = decodeToken(token)
+        if (!decodedToken) {
+            alert("유효하지 않은 토큰입니다. 다시 로그인해주세요.")
+            localStorage.removeItem("accessToken")
+            navigate("/login")
+            return
+        }
+
+        // 토큰 만료 확인 (여유시간 5분 추가)
+        const currentTime = Date.now() / 1000
+        const bufferTime = 5 * 60 // 5분
+        if (decodedToken.exp < currentTime + bufferTime) {
+            console.log("토큰이 곧 만료되거나 이미 만료되었습니다.")
+            // 토큰이 곧 만료될 예정이면 경고만 하고 계속 진행
+            if (decodedToken.exp < currentTime) {
+                alert("로그인이 만료되었습니다. 다시 로그인해주세요.")
+                localStorage.removeItem("accessToken")
+                navigate("/login")
+                return
+            }
+        }
+
+        // 사용자 ID 추출 (토큰 구조에 따라 필드명이 다를 수 있음)
+        const userIdFromToken = decodedToken.userId || decodedToken.sub || decodedToken.id
+        console.log("토큰에서 추출한 사용자 ID:", userIdFromToken)
+        console.log("토큰 정보:", decodedToken)
+
+        setUserId(userIdFromToken)
+    }, [navigate])
 
     // 상품 정보 가져오기
     useEffect(() => {
@@ -93,13 +176,67 @@ function Checkout() {
         fetchProduct()
     }, [productId, quantity, multipleProducts, cartProducts])
 
+    // 기본 배송지 정보 가져오기
+    useEffect(() => {
+        const fetchDefaultAddress = async () => {
+            try {
+                const token = localStorage.getItem("accessToken")
+
+                // 토큰이 없으면 기본 배송지 조회하지 않음
+                if (!token || !userId) {
+                    console.log("로그인되지 않은 사용자이거나 사용자 ID가 없습니다.")
+                    return
+                }
+
+                const response = await fetch("http://localhost:8080/api/users/me/addresses", {
+                    method: "GET",
+                    headers: getAuthHeaders(),
+                })
+
+                if (response.ok) {
+                    const data = await response.json()
+                    console.log("배송지 API 응답:", data)
+
+                    // API 응답 데이터 형식에 맞게 처리
+                    const addressesArray = Array.isArray(data) ? data : data.content || data.addresses || []
+                    const defaultAddress = addressesArray.find((addr) => addr.isDefault)
+
+                    if (defaultAddress) {
+                        console.log("기본 배송지 찾음:", defaultAddress)
+                        setOrderInfo((prev) => ({
+                            ...prev,
+                            recipientName: defaultAddress.recipientName || "",
+                            recipientPhone: defaultAddress.recipientPhone || "",
+                            address: `${defaultAddress.streetAddress || ""} ${defaultAddress.detailAddress || ""}`.trim(),
+                            detailAddress: defaultAddress.detailAddress || "",
+                            zipCode: defaultAddress.zipCode || "",
+                        }))
+                    } else {
+                        console.log("기본 배송지가 설정되지 않았습니다.")
+                    }
+                } else if (response.status === 403) {
+                    console.log("인증 오류: 토큰이 유효하지 않습니다.")
+                } else {
+                    console.log("배송지 정보를 불러올 수 없습니다.")
+                }
+            } catch (err) {
+                console.log("기본 배송지 정보를 불러오는 중 오류:", err)
+            }
+        }
+
+        // 사용자 ID가 있을 때만 배송지 정보 조회
+        if (userId) {
+            fetchDefaultAddress()
+        }
+    }, [userId])
+
     // 배송 시간 표시 변환
     const getDeliveryTimeText = (timeValue) => {
         const timeMap = {
-            morning: "아침 (07:00 ~ 11:00)",
-            noon: "점심 (11:00 ~ 17:00)",
-            evening: "저녁 (17:00 ~ 19:00)",
-            night: "밤 (19:00 ~ 21:00)",
+            morning: "오전 7시~11시",
+            noon: "오후 11시~17시",
+            evening: "오후 17시~19시",
+            night: "오후 19시~21시",
         }
         return timeMap[timeValue] || timeValue
     }
@@ -138,6 +275,13 @@ function Checkout() {
 
     // 결제 처리
     const handlePayment = async () => {
+        // 사용자 ID 확인
+        if (!userId) {
+            alert("사용자 정보를 확인할 수 없습니다. 다시 로그인해주세요.")
+            navigate("/login")
+            return
+        }
+
         // 필수 정보 검증
         if (!orderInfo.recipientName || !orderInfo.recipientPhone || !orderInfo.address) {
             alert("필수 정보를 모두 입력해주세요.")
@@ -152,79 +296,83 @@ function Checkout() {
         try {
             setLoading(true)
 
-            // 여러 상품 주문 처리
-            if (products.length > 1) {
-                const orderData = {
-                    products: products.map((product) => ({
-                        productId: product.productId,
-                        quantity: product.quantity,
-                    })),
-                    deliveryDate: orderInfo.deliveryDate,
-                    deliveryTime: orderInfo.deliveryTime,
-                    recipientName: orderInfo.recipientName,
-                    recipientPhone: orderInfo.recipientPhone,
-                    address: orderInfo.address,
-                    detailAddress: orderInfo.detailAddress,
-                    zipCode: orderInfo.zipCode,
-                    deliveryRequest: orderInfo.deliveryRequest,
-                    paymentMethod: orderInfo.paymentMethod,
-                    totalAmount: calculateTotal(),
-                }
-
-                // 실제 결제 API 호출 (여러 상품)
-                const response = await fetch("http://localhost:8080/api/orders/multiple", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                    credentials: "include",
-                    body: JSON.stringify(orderData),
-                })
-
-                if (!response.ok) {
-                    throw new Error("주문 처리 중 오류가 발생했습니다.")
-                }
-
-                const result = await response.json()
-                alert("주문이 완료되었습니다!")
-                navigate("/order-complete", { state: { orderId: result.orderId } })
-            } else {
-                // 단일 상품 주문 처리
-                const orderData = {
-                    productId: Number.parseInt(products[0].productId),
-                    quantity: products[0].quantity,
-                    deliveryDate: orderInfo.deliveryDate,
-                    deliveryTime: orderInfo.deliveryTime,
-                    recipientName: orderInfo.recipientName,
-                    recipientPhone: orderInfo.recipientPhone,
-                    address: orderInfo.address,
-                    detailAddress: orderInfo.detailAddress,
-                    zipCode: orderInfo.zipCode,
-                    deliveryRequest: orderInfo.deliveryRequest,
-                    paymentMethod: orderInfo.paymentMethod,
-                    totalAmount: calculateTotal(),
-                }
-
-                // 실제 결제 API 호출 (단일 상품)
-                const response = await fetch("http://localhost:8080/api/orders", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                    credentials: "include",
-                    body: JSON.stringify(orderData),
-                })
-
-                if (!response.ok) {
-                    throw new Error("주문 처리 중 오류가 발생했습니다.")
-                }
-
-                const result = await response.json()
-                alert("주문이 완료되었습니다!")
-                navigate("/order-complete", { state: { orderId: result.orderId } })
+            // 결제 전 토큰 재확인
+            const token = localStorage.getItem("accessToken")
+            if (!token) {
+                alert("로그인 세션이 만료되었습니다. 다시 로그인해주세요.")
+                navigate("/login")
+                return
             }
+
+            // 총 금액 계산
+            const totalAmount = calculateTotal()
+
+            // 백엔드 API 스펙에 맞게 데이터 구성
+            const checkoutData = {
+                deliveryDate: orderInfo.deliveryDate,
+                deliveryTime: getDeliveryTimeText(orderInfo.deliveryTime),
+                receiverName: orderInfo.recipientName,
+                receiverPhone: orderInfo.recipientPhone,
+                zipcode: orderInfo.zipCode,
+                address: orderInfo.address,
+                addressDetail: orderInfo.detailAddress,
+                deliveryRequest: orderInfo.deliveryRequest,
+                paymentMethod: orderInfo.paymentMethod,
+                totalAmount: totalAmount, // 총 결제 금액 추가
+            }
+
+            // 상품 정보 추가 (백엔드 요구사항에 따라 추가 필요)
+            if (products.length > 1) {
+                checkoutData.products = products.map((product) => ({
+                    productId: product.productId,
+                    quantity: product.quantity,
+                }))
+            } else if (products.length === 1) {
+                checkoutData.productId = products[0].productId
+                checkoutData.quantity = products[0].quantity
+            }
+
+            console.log("결제 요청 데이터:", checkoutData)
+            console.log("사용자 ID:", userId)
+            console.log("총 결제 금액:", totalAmount)
+
+            // 결제 API 호출
+            const response = await fetch("http://localhost:8080/api/order/checkout", {
+                method: "POST",
+                headers: {
+                    Authorization: `Bearer ${token}`, // 토큰을 직접 사용
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(checkoutData),
+            })
+
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({}))
+                console.error("결제 API 오류:", errorData)
+                throw new Error(errorData.message || "주문 처리 중 오류가 발생했습니다.")
+            }
+
+            // 결제 성공 시에만 실행
+            const result = await response.json()
+            console.log("결제 성공:", result)
+
+            // 결제가 성공적으로 완료된 후에만 장바구니 비우기
+            clearCart()
+
+            alert("주문이 완료되었습니다!")
+
+            // 메인 화면으로 이동
+            navigate("/", {
+                state: {
+                    orderCompleted: true,
+                    orderId: result.orderId || result.id,
+                    totalAmount: totalAmount,
+                },
+            })
         } catch (err) {
-            alert(err.message)
+            console.error("결제 오류:", err)
+            alert(err.message || "결제 처리 중 오류가 발생했습니다.")
+            // 에러 발생 시에는 장바구니를 삭제하지 않음
         } finally {
             setLoading(false)
         }
@@ -255,11 +403,24 @@ function Checkout() {
 
     // 배송 시간 옵션
     const deliveryTimeOptions = [
-        { label: "아침 (07:00 ~ 11:00)", value: "morning" },
-        { label: "점심 (11:00 ~ 17:00)", value: "noon" },
-        { label: "저녁 (17:00 ~ 19:00)", value: "evening" },
-        { label: "밤 (19:00 ~ 21:00)", value: "night" },
+        { label: "오전 7시~11시", value: "morning" },
+        { label: "오후 11시~17시", value: "noon" },
+        { label: "오후 17시~19시", value: "evening" },
+        { label: "오후 19시~21시", value: "night" },
     ]
+
+    // 사용자 ID가 로드되지 않았으면 로딩 표시
+    if (!userId && !error) {
+        return (
+            <div className="App">
+                <Header />
+                <main className="checkout-main">
+                    <LoadingSpinner />
+                </main>
+                <Footer />
+            </div>
+        )
+    }
 
     if (loading && products.length === 0) {
         return (
@@ -461,8 +622,8 @@ function Checkout() {
                                 <input
                                     type="radio"
                                     name="paymentMethod"
-                                    value="card"
-                                    checked={orderInfo.paymentMethod === "card"}
+                                    value="CARD"
+                                    checked={orderInfo.paymentMethod === "CARD"}
                                     onChange={handleInputChange}
                                 />
                                 <span>신용카드</span>
@@ -471,8 +632,8 @@ function Checkout() {
                                 <input
                                     type="radio"
                                     name="paymentMethod"
-                                    value="bank"
-                                    checked={orderInfo.paymentMethod === "bank"}
+                                    value="BANK"
+                                    checked={orderInfo.paymentMethod === "BANK"}
                                     onChange={handleInputChange}
                                 />
                                 <span>무통장입금</span>
@@ -481,11 +642,21 @@ function Checkout() {
                                 <input
                                     type="radio"
                                     name="paymentMethod"
-                                    value="kakao"
-                                    checked={orderInfo.paymentMethod === "kakao"}
+                                    value="KAKAO"
+                                    checked={orderInfo.paymentMethod === "KAKAO"}
                                     onChange={handleInputChange}
                                 />
                                 <span>카카오페이</span>
+                            </label>
+                            <label className="payment-option">
+                                <input
+                                    type="radio"
+                                    name="paymentMethod"
+                                    value="TOSS"
+                                    checked={orderInfo.paymentMethod === "TOSS"}
+                                    onChange={handleInputChange}
+                                />
+                                <span>토스페이</span>
                             </label>
                         </div>
                     </div>
