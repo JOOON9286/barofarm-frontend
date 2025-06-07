@@ -7,6 +7,7 @@ import Header from "../components/layout/Header"
 import Footer from "../components/layout/Footer"
 import "../App.css"
 import "../styles/pages/CategoryProducts.css"
+import { addToLocalCart } from "../utils/cartUtils"
 
 function CategoryProducts() {
     const { category } = useParams()
@@ -17,7 +18,6 @@ function CategoryProducts() {
     const [selectedPriceRange, setSelectedPriceRange] = useState("")
     const [priceRange, setPriceRange] = useState([0, 100000])
     const [currentPage, setCurrentPage] = useState(1)
-    const [hoveredProduct, setHoveredProduct] = useState(null)
     const [userId, setUserId] = useState(null)
     const [filterCounts, setFilterCounts] = useState({
         priceRanges: {
@@ -28,7 +28,7 @@ function CategoryProducts() {
             all: 0,
         },
     })
-    const productsPerPage = 20 // 상품을 몇 개씩 보여줄지 설정
+    const productsPerPage = 21 // 상품을 몇 개씩 보여줄지 설정
 
     // API 설정
     const API_BASE_URL = "http://localhost:8080/api"
@@ -145,52 +145,19 @@ function CategoryProducts() {
     const subCategory = searchParams.get("sub")
 
     // 장바구니 담기 기능
-    const handleAddToCart = async (e, productId) => {
+    const handleAddToCart = async (e, product) => {
         e.stopPropagation() // 이벤트 버블링 방지
 
         try {
-            const token = localStorage.getItem("accessToken")
-            if (!token) {
-                alert("로그인이 필요합니다.")
-                return
+            // 모든 사용자(비회원/회원)가 로컬 장바구니 사용
+            const success = addToLocalCart(product)
+            if (success) {
+                alert("장바구니에 추가되었습니다!")
+                // 장바구니 개수 업데이트를 위한 이벤트 발생
+                window.dispatchEvent(new Event("storage"))
+            } else {
+                alert("장바구니 추가에 실패했습니다.")
             }
-
-            // 토큰에서 userId 다시 확인
-            const currentUserId = userId || getUserIdFromToken()
-            console.log("현재 userId:", currentUserId)
-
-            if (!currentUserId) {
-                alert("사용자 정보를 가져올 수 없습니다. 다시 로그인해주세요.")
-                return
-            }
-
-            // 요청 데이터에 userId 추가
-            const requestData = {
-                productId: productId,
-                userId: currentUserId,
-            }
-            console.log("전송할 데이터:", requestData)
-
-            const response = await fetch(`${API_BASE_URL}/wishlist`, {
-                method: "POST",
-                headers: getAuthHeaders(),
-                body: JSON.stringify(requestData),
-            })
-
-            console.log("응답 상태:", response.status)
-
-            if (!response.ok) {
-                const errorText = await response.text()
-                console.log("에러 응답 내용:", errorText)
-
-                if (response.status === 403) {
-                    alert("로그인이 필요하거나 권한이 없습니다.")
-                    return
-                }
-                throw new Error(`HTTP error! Status: ${response.status}, Message: ${errorText}`)
-            }
-
-            alert("장바구니에 추가되었습니다!")
         } catch (error) {
             console.error("장바구니 담기 오류:", error)
             alert("장바구니 담기에 실패했습니다. 다시 시도해주세요.")
@@ -503,8 +470,6 @@ function CategoryProducts() {
                                         key={product.productId}
                                         className="kurly-product-card"
                                         onClick={() => (window.location.href = `/product/${product.productId}`)}
-                                        onMouseEnter={() => setHoveredProduct(product.productId)}
-                                        onMouseLeave={() => setHoveredProduct(null)}
                                     >
                                         <div className="kurly-product-image">
                                             <img
@@ -514,35 +479,29 @@ function CategoryProducts() {
                                                     e.target.src = "/placeholder.svg?height=200&width=200"
                                                 }}
                                             />
-                                            {hoveredProduct === product.productId && (
-                                                <button className="kurly-cart-button" onClick={(e) => handleAddToCart(e, product.productId)}>
-                                                    <svg
-                                                        width="18"
-                                                        height="18"
-                                                        viewBox="0 0 18 18"
-                                                        fill="none"
-                                                        xmlns="http://www.w3.org/2000/svg"
-                                                    >
-                                                        <path
-                                                            d="M1.5 1.5H3.5L5.5 11.5H14.5L16.5 4.5H4.5"
-                                                            stroke="currentColor"
-                                                            strokeWidth="1.5"
-                                                            strokeLinecap="round"
-                                                            strokeLinejoin="round"
-                                                        />
-                                                        <circle cx="7" cy="15" r="1.5" fill="currentColor" />
-                                                        <circle cx="13" cy="15" r="1.5" fill="currentColor" />
-                                                    </svg>
-                                                    담기
-                                                </button>
-                                            )}
                                         </div>
 
+                                        {/* 담기 버튼을 사진 바로 아래에 배치 */}
+                                        <button className="kurly-add-to-cart-button" onClick={(e) => handleAddToCart(e, product)}>
+                                            <svg width="16" height="16" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path
+                                                    d="M1.5 1.5H3.5L5.5 11.5H14.5L16.5 4.5H4.5"
+                                                    stroke="currentColor"
+                                                    strokeWidth="1.5"
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                />
+                                                <circle cx="7" cy="15" r="1.5" fill="currentColor" />
+                                                <circle cx="13" cy="15" r="1.5" fill="currentColor" />
+                                            </svg>
+                                            담기
+                                        </button>
+
                                         <div className="kurly-product-info">
-                                            <div className="kurly-product-brand">생산자 {product.producerName || "농부"}</div>
                                             <h3 className="kurly-product-name">{product.productName}</h3>
                                             <p className="kurly-product-description">
-                                                생산지 {product.origin} • {product.weight} • {product.salesUnit}
+                                                생산자 {product.userName || "농부"} • {product.origin} • {product.weight || "200g"} •{" "}
+                                                {product.salesUnit || "1팩"}
                                             </p>
 
                                             <div className="kurly-product-price">
