@@ -1,159 +1,195 @@
-/* 주문 내역 섹션 스타일 */
+.orders-section {
+    padding: 20px;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
 .orders-section h2 {
-    font-size: 24px;
-    font-weight: 600;
-    margin-bottom: 25px;
+    margin-bottom: 20px;
+    font-size: 1.5rem;
     color: #333;
-    padding-bottom: 15px;
-    border-bottom: 1px solid #eee;
+}
+
+.orders-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
 }
 
 .order-card {
-    border: 1px solid #eee;
-    border-radius: 10px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
     overflow: hidden;
-    margin-bottom: 20px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
 }
 
 .order-header {
     display: flex;
     justify-content: space-between;
-    padding: 18px 20px;
+    align-items: center;
+    padding: 12px 16px;
     background-color: #f9f9f9;
-    font-size: 15px;
+    border-bottom: 1px solid #e0e0e0;
 }
 
 .order-date {
     font-weight: 500;
-}
-
-.order-id {
-    color: #666;
+    color: #555;
 }
 
 .order-status {
-    color: #ff9800;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 0.85rem;
     font-weight: 500;
+    background-color: #e0e0e0;
+    color: #555;
 }
 
-.order-status.completed {
-    color: #4a8f3c;
+.status-ordered {
+    background-color: #e3f2fd;
+    color: #1976d2;
+}
+
+.status-preparing {
+    background-color: #fff3e0;
+    color: #e65100;
+}
+
+.status-shipping {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+}
+
+.status-delivered {
+    background-color: #e0f7fa;
+    color: #00838f;
+}
+
+.status-completed {
+    background-color: #ede7f6;
+    color: #4527a0;
 }
 
 .order-summary {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 18px 20px;
+    padding: 16px;
     cursor: pointer;
     transition: background-color 0.2s;
-    font-size: 16px;
 }
 
 .order-summary:hover {
-    background-color: #f9f9f9;
+    background-color: #f5f5f5;
+}
+
+.order-summary-text {
+    display: flex;
+    align-items: center;
+    gap: 12px;
 }
 
 .order-items-preview {
     font-weight: 500;
+    color: #333;
 }
 
 .order-price {
     font-weight: 600;
-    color: #4a8f3c;
+    color: #333;
 }
 
 .order-toggle {
-    color: #999;
-    font-size: 12px;
+    color: #777;
+    font-size: 0.8rem;
 }
 
 .order-details {
-    padding: 15px;
-    border-top: 1px solid #eee;
+    padding: 16px;
     background-color: #f9f9f9;
+    border-top: 1px solid #e0e0e0;
+}
+
+.delivery-info {
+    margin-bottom: 16px;
+    padding: 12px;
+    background-color: #e8f5e9;
+    border-radius: 6px;
+}
+
+.delivery-info p {
+    margin: 6px 0;
+    color: #2e7d32;
 }
 
 .order-items {
-    margin-bottom: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 }
 
 .order-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 12px 15px;
-    border-bottom: 1px dashed #eee;
+    padding: 12px;
     background-color: #fff;
+    border-radius: 6px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
-.order-item:last-child {
-    border-bottom: none;
-}
-
-.item-name {
+.item-info-text {
     font-weight: 500;
-    flex: 1;
+    color: #333;
+    font-size: 1rem;
 }
 
-.item-info {
+.review-link {
+    padding: 8px 16px;
+    background-color: #4caf50;
+    color: white;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    text-decoration: none;
+    transition: background-color 0.2s;
+    white-space: nowrap;
+}
+
+.review-link:hover {
+    background-color: #388e3c;
+}
+
+.empty-state {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 20px;
-}
-
-.item-quantity {
-    color: #666;
-    font-size: 14px;
-    width: 60px;
+    justify-content: center;
+    padding: 40px 20px;
     text-align: center;
 }
 
-.item-price {
-    font-weight: 600;
-    color: #4a8f3c;
-    width: 100px;
-    text-align: right;
+.empty-icon {
+    font-size: 3rem;
+    margin-bottom: 16px;
+    color: #bdbdbd;
 }
 
-/* 주문 내역 액션 버튼 */
-.order-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 12px;
-    margin-top: 15px;
-    padding: 10px 15px;
-    background-color: #f5f5f5;
-    border-radius: 0 0 8px 8px;
+.empty-state p {
+    margin-bottom: 20px;
+    color: #757575;
 }
 
-.review-button,
-.reorder-button {
-    padding: 10px 16px;
-    border-radius: 4px;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.2s;
-}
-
-.review-button {
-    background-color: #f0f7ed;
-    color: #4a8f3c;
-    border: 1px solid #d0e9c6;
-}
-
-.review-button:hover {
-    background-color: #e8f5e9;
-}
-
-.reorder-button {
-    background-color: #4a8f3c;
+.shop-now-button {
+    padding: 10px 20px;
+    background-color: #4caf50;
     color: white;
-    border: none;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: background-color 0.2s;
 }
 
-.reorder-button:hover {
-    background-color: #3a7a2c;
+.shop-now-button:hover {
+    background-color: #388e3c;
 }
