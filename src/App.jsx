@@ -25,6 +25,7 @@ import "./App.css";
 import MyPage from "./pages/User/MyPage";
 import SettlementHistoryPage from "./pages/farmer/SettlementHistoryPage";
 import Checkout from "./pages/Pay/Checkout";
+import Cart from "./pages/Cart";
 
 function App() {
     return (
@@ -34,6 +35,7 @@ function App() {
                     <Route path="/" element={<Home />} />
                     <Route path="/auth/login" element={<Login />} />
                     <Route path="/auth/signup" element={<Signup />} />
+                    <Route path="/cart" element={<Cart />} />
                     <Route path="/category" element={<Category />} />
                     <Route path="/category/:category" element={<CategoryProducts />} />
                     <Route path="/about" element={<About />} />
