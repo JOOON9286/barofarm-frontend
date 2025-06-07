@@ -8,6 +8,7 @@ import LoadingSpinner from "../components/common/LoadingSpinner"
 import ErrorMessage from "../components/common/ErrorMessage"
 import "../App.css"
 import "../styles/pages/ProductDetail.css"
+import { addToLocalCart } from "../utils/cartUtils"
 
 function ProductDetail() {
     const { id } = useParams()
@@ -17,8 +18,6 @@ function ProductDetail() {
     const [error, setError] = useState(null)
     const [quantity, setQuantity] = useState(1)
     const [activeTab, setActiveTab] = useState("description")
-    const [selectedDeliveryDate, setSelectedDeliveryDate] = useState("")
-    const [selectedDeliveryTime, setSelectedDeliveryTime] = useState("")
     const [userId, setUserId] = useState(null)
 
     // API 설정
@@ -219,37 +218,6 @@ function ProductDetail() {
         return categoryMap[category] || category
     }
 
-    // 배송 날짜 옵션 생성 (오늘로부터 3일 후부터 10일 후까지)
-    const getDeliveryDateOptions = () => {
-        const options = []
-        const today = new Date()
-
-        for (let i = 3; i <= 10; i++) {
-            const date = new Date(today)
-            date.setDate(today.getDate() + i)
-
-            const year = date.getFullYear()
-            const month = String(date.getMonth() + 1).padStart(2, "0")
-            const day = String(date.getDate()).padStart(2, "0")
-            const dayOfWeek = ["일", "월", "화", "수", "목", "금", "토"][date.getDay()]
-
-            const formattedDate = `${month}월 ${day}일 (${dayOfWeek})`
-            const dateValue = `${year}-${month}-${day}`
-
-            options.push({ label: formattedDate, value: dateValue })
-        }
-
-        return options
-    }
-
-    // 배송 시간 옵션
-    const deliveryTimeOptions = [
-        { label: "아침 (07:00 ~ 11:00)", value: "morning" },
-        { label: "점심 (11:00 ~ 17:00)", value: "noon" },
-        { label: "저녁 (17:00 ~ 19:00)", value: "evening" },
-        { label: "밤 (19:00 ~ 21:00)", value: "night" },
-    ]
-
     const handleQuantityChange = (amount) => {
         const newQuantity = quantity + amount
         if (newQuantity >= 1 && newQuantity <= product.stock) {
@@ -257,29 +225,53 @@ function ProductDetail() {
         }
     }
 
-    const handleAddToCart = async () => {
+    // 장바구니 담기 - 모든 사용자가 로컬 스토리지 사용
+    const handleAddToCart = () => {
+        try {
+            const productForCart = {
+                productId: product.id,
+                productName: product.name,
+                price: product.price,
+                imageUrl: product.image,
+                producerName: product.farmer.name,
+                origin: product.origin,
+                quantity: quantity, // 선택한 수량 추가
+            }
+
+            const success = addToLocalCart(productForCart)
+            if (success) {
+                alert("장바구니에 추가되었습니다!")
+                // 장바구니 개수 업데이트를 위한 이벤트 발생
+                window.dispatchEvent(new Event("storage"))
+            } else {
+                alert("장바구니 추가에 실패했습니다.")
+            }
+        } catch (error) {
+            console.error("장바구니 담기 오류:", error)
+            alert("장바구니 담기에 실패했습니다. 다시 시도해주세요.")
+        }
+    }
+
+    // 찜하기 - 로그인한 사용자만 가능
+    const handleAddToWishlist = async () => {
         try {
             const token = localStorage.getItem("accessToken")
+
             if (!token) {
-                alert("로그인이 필요합니다.")
+                alert("찜하기는 로그인이 필요합니다.")
                 return
             }
 
-            // 토큰에서 userId 다시 확인
             const currentUserId = userId || getUserIdFromToken()
-            console.log("현재 userId:", currentUserId)
-
             if (!currentUserId) {
                 alert("사용자 정보를 가져올 수 없습니다. 다시 로그인해주세요.")
                 return
             }
 
-            // 요청 데이터에 userId 추가
             const requestData = {
                 productId: product.id,
                 userId: currentUserId,
             }
-            console.log("전송할 데이터:", requestData)
 
             const response = await fetch(`${API_BASE_URL}/wishlist`, {
                 method: "POST",
@@ -287,12 +279,8 @@ function ProductDetail() {
                 body: JSON.stringify(requestData),
             })
 
-            console.log("응답 상태:", response.status)
-
             if (!response.ok) {
                 const errorText = await response.text()
-                console.log("에러 응답 내용:", errorText)
-
                 if (response.status === 403) {
                     alert("로그인이 필요하거나 권한이 없습니다.")
                     return
@@ -300,28 +288,11 @@ function ProductDetail() {
                 throw new Error(`HTTP error! Status: ${response.status}, Message: ${errorText}`)
             }
 
-            alert("장바구니에 추가되었습니다!")
+            alert("찜 목록에 추가되었습니다!")
         } catch (error) {
-            console.error("장바구니 담기 오류:", error)
-            alert("장바구니 담기에 실패했습니다. 다시 시도해주세요.")
+            console.error("찜하기 오류:", error)
+            alert("찜하기에 실패했습니다. 다시 시도해주세요.")
         }
-    }
-
-    const handleBuyNow = () => {
-        if (!selectedDeliveryDate || !selectedDeliveryTime) {
-            alert("배송 날짜와 시간을 선택해주세요.")
-            return
-        }
-
-        // 결제 페이지로 이동
-        const params = new URLSearchParams({
-            productId: product.id,
-            quantity: quantity,
-            deliveryDate: selectedDeliveryDate,
-            deliveryTime: selectedDeliveryTime,
-        })
-
-        navigate(`/checkout?${params.toString()}`)
     }
 
     return (
@@ -391,52 +362,11 @@ function ProductDetail() {
                                 </div>
                                 <div className="detail-row">
                                     <div className="detail-label">판매단위</div>
-                                    <div className="detail-value">{productData.salesUnit}</div>
+                                    <div className="detail-value">{productData?.salesUnit || "1개"}</div>
                                 </div>
                                 <div className="detail-row">
                                     <div className="detail-label">중량/용량</div>
                                     <div className="detail-value">{product.details.weight}</div>
-                                </div>
-                            </div>
-
-                            {/* 배송 날짜 및 시간 선택 */}
-                            <div className="delivery-selection">
-                                <h3 className="delivery-title">배송 날짜/시간 선택</h3>
-
-                                <div className="detail-row">
-                                    <div className="detail-label">배송 날짜</div>
-                                    <div className="detail-value">
-                                        <select
-                                            className="delivery-select"
-                                            value={selectedDeliveryDate}
-                                            onChange={(e) => setSelectedDeliveryDate(e.target.value)}
-                                        >
-                                            <option value="">배송 날짜를 선택해주세요</option>
-                                            {getDeliveryDateOptions().map((option, index) => (
-                                                <option key={index} value={option.value}>
-                                                    {option.label}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div className="detail-row">
-                                    <div className="detail-label">배송 시간</div>
-                                    <div className="detail-value">
-                                        <select
-                                            className="delivery-select"
-                                            value={selectedDeliveryTime}
-                                            onChange={(e) => setSelectedDeliveryTime(e.target.value)}
-                                        >
-                                            <option value="">배송 시간을 선택해주세요</option>
-                                            {deliveryTimeOptions.map((option, index) => (
-                                                <option key={index} value={option.value}>
-                                                    {option.label}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
                                 </div>
                             </div>
 
@@ -459,11 +389,13 @@ function ProductDetail() {
                             </div>
 
                             <div className="product-actions">
+                                {userId && (
+                                    <button className="wishlist-button" onClick={handleAddToWishlist}>
+                                        ❤️ 찜하기
+                                    </button>
+                                )}
                                 <button className="cart-button" onClick={handleAddToCart}>
                                     장바구니 담기
-                                </button>
-                                <button className="buy-button" onClick={handleBuyNow}>
-                                    바로 구매하기
                                 </button>
                             </div>
                         </div>
@@ -542,10 +474,7 @@ function ProductDetail() {
                                             <div className="info-label">중량/용량</div>
                                             <div className="info-value">{product.details.weight}</div>
                                         </div>
-                                        <div className="info-row">
-                                            <div className="info-label">보관방법</div>
-                                            <div className="info-value">{product.details.storage}</div>
-                                        </div>
+
                                         <div className="info-row">
                                             <div className="info-label">유통기한</div>
                                             <div className="info-value">{product.details.expiry}</div>
