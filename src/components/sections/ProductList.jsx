@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react"
 import "../../styles/components/sections/ProductList.css"
+import { addToLocalCart } from "../../utils/cartUtils"
 
 const ProductList = () => {
     const [products, setProducts] = useState([])
@@ -114,17 +115,26 @@ const ProductList = () => {
         setVisibleProducts((prev) => Math.min(prev + 3, products.length))
     }
 
-    const handleAddToWishlist = async (e, productId) => {
+    const handleAddToWishlist = async (e, product) => {
         e.stopPropagation()
 
         try {
             const token = localStorage.getItem("accessToken")
+
+            // 로그인하지 않은 경우 로컬 장바구니에 추가
             if (!token) {
-                alert("로그인이 필요합니다.")
+                const success = addToLocalCart(product)
+                if (success) {
+                    alert("장바구니에 추가되었습니다!")
+                    // 장바구니 개수 업데이트를 위한 이벤트 발생
+                    window.dispatchEvent(new Event("storage"))
+                } else {
+                    alert("장바구니 추가에 실패했습니다.")
+                }
                 return
             }
 
-            // 토큰에서 userId 다시 확인
+            // 로그인한 경우 서버에 추가 (기존 로직)
             const currentUserId = userId || getUserIdFromToken()
             console.log("현재 userId:", currentUserId)
 
@@ -133,9 +143,8 @@ const ProductList = () => {
                 return
             }
 
-            // 요청 데이터에 userId 추가
             const requestData = {
-                productId: productId,
+                productId: product.productId,
                 userId: currentUserId,
             }
             console.log("전송할 데이터:", requestData)
@@ -163,6 +172,20 @@ const ProductList = () => {
         } catch (error) {
             console.error("찜하기 오류:", error)
             alert("찜하기에 실패했습니다. 다시 시도해주세요.")
+        }
+    }
+
+    // handleAddToWishlist 함수 다음에 handleAddToCart 함수 추가
+    const handleAddToCart = (e, product) => {
+        e.stopPropagation()
+
+        const success = addToLocalCart(product)
+        if (success) {
+            alert(`${product.productName}이(가) 장바구니에 추가되었습니다!`)
+            // 장바구니 개수 업데이트를 위한 이벤트 발생
+            window.dispatchEvent(new Event("storage"))
+        } else {
+            alert("장바구니 추가에 실패했습니다.")
         }
     }
 
@@ -209,16 +232,29 @@ const ProductList = () => {
                                             e.target.src = "/placeholder.svg?height=200&width=200"
                                         }}
                                     />
-                                    {hoveredProduct === product.productId && (
-                                        <button className="simple-cart-button" onClick={(e) => handleAddToWishlist(e, product.productId)}>
-                                            <span className="cart-icon">❤️</span> 찜하기
-                                        </button>
-                                    )}
+                                    {/* 찜하기 버튼 완전 제거 */}
                                 </div>
+
+                                {/* 담기 버튼을 이미지 아래에 추가 */}
+                                <button className="add-to-cart-button" onClick={(e) => handleAddToCart(e, product)}>
+                                    <svg className="cart-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                        <path
+                                            d="M1 1H3L5 9H12L14 3H4"
+                                            stroke="currentColor"
+                                            strokeWidth="1.5"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                        />
+                                        <circle cx="6" cy="13" r="1" fill="currentColor" />
+                                        <circle cx="11" cy="13" r="1" fill="currentColor" />
+                                    </svg>
+                                    담기
+                                </button>
                                 <div className="simple-product-info">
-                                    <div className="simple-product-producer">생산자 {product.userName || "농부"} 농부</div>
                                     <div className="simple-product-name">{product.productName}</div>
-                                    <div className="simple-product-farm">생산지 {product.origin}</div>
+                                    <div className="simple-product-details">
+                                        생산자 {product.userName || "농부"} • {product.origin} • 1개
+                                    </div>
                                     <div className="simple-product-price">{product.price.toLocaleString()}원</div>
                                 </div>
                             </div>
