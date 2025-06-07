@@ -1,0 +1,439 @@
+.cart-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.cart-main {
+    flex: 1;
+    padding: 40px 0;
+    background-color: #f8f9fa;
+}
+
+.cart-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.cart-title {
+    font-size: 28px;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 40px;
+    color: #333;
+}
+
+/* 빈 장바구니 */
+.empty-cart {
+    text-align: center;
+    padding: 80px 20px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.empty-cart-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background-color: #e9ecef;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    color: #6c757d;
+    margin: 0 auto 20px;
+}
+
+.empty-cart-message {
+    font-size: 18px;
+    color: #6c757d;
+    margin-bottom: 30px;
+}
+
+.continue-shopping-btn {
+    background-color: #28a745;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 6px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.continue-shopping-btn:hover {
+    background-color: #218838;
+}
+
+/* 장바구니 내용 */
+.cart-content {
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 24px;
+}
+
+.cart-left {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.cart-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #e9ecef;
+    margin-bottom: 20px;
+}
+
+.select-all-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    color: #333;
+}
+
+.select-all-checkbox input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    accent-color: #28a745;
+}
+
+.delete-selected-btn {
+    background: none;
+    border: 1px solid #dee2e6;
+    color: #6c757d;
+    padding: 8px 16px;
+    border-radius: 4px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.delete-selected-btn:hover {
+    background-color: #f8f9fa;
+    border-color: #adb5bd;
+}
+
+/* 장바구니 아이템 */
+.cart-items {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.cart-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 24px;
+    border: 1px solid #e9ecef;
+    border-radius: 12px;
+    background: #fafafa;
+    position: relative;
+    padding-right: 50px; /* X 버튼 공간 확보 */
+}
+
+.item-checkbox {
+    display: flex;
+    align-items: flex-start;
+    padding-top: 10px;
+    margin-right: 4px; /* 체크박스와 이미지 사이 여백 */
+}
+
+.item-checkbox input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    accent-color: #28a745;
+    border-radius: 4px;
+    border: 2px solid #dee2e6;
+    transition: all 0.2s;
+}
+
+.item-checkbox input[type="checkbox"]:checked {
+    background-color: #28a745;
+    border-color: #28a745;
+}
+
+.item-checkbox input[type="checkbox"]:hover {
+    border-color: #28a745;
+}
+
+.item-image {
+    width: 100px;
+    height: 100px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-top: 24px; /* 이미지를 아래로 내림 */
+}
+
+.item-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.item-details {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 100px;
+    text-align: right !important;
+    padding-right: 10px; /* 우측 여백 추가 */
+}
+
+.item-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-align: right !important;
+    align-items: flex-end;
+}
+
+.item-producer {
+    font-size: 12px;
+    color: #6c757d;
+    font-weight: 500;
+    text-align: right !important;
+}
+
+.item-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+    line-height: 1.3;
+    text-align: right !important;
+}
+
+.item-origin {
+    font-size: 12px;
+    color: #6c757d;
+    text-align: right !important;
+}
+
+.item-price {
+    font-size: 16px;
+    font-weight: bold;
+    color: #28a745;
+    text-align: right !important;
+}
+
+.item-controls {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    margin-top: auto;
+}
+
+.quantity-controls {
+    display: flex;
+    align-items: center;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.quantity-btn {
+    background: white;
+    border: none;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+    color: #6c757d;
+    transition: background-color 0.2s;
+}
+
+.quantity-btn:hover {
+    background-color: #f8f9fa;
+}
+
+.quantity-btn:first-child {
+    border-right: 1px solid #dee2e6;
+}
+
+.quantity-btn:last-child {
+    border-left: 1px solid #dee2e6;
+}
+
+.quantity {
+    min-width: 40px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 500;
+    font-size: 14px;
+    background: white;
+}
+
+.remove-btn {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: #f8f9fa;
+    color: #6c757d;
+    border: 1px solid #dee2e6;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    transition: all 0.2s;
+}
+
+.remove-btn:hover {
+    background-color: #e9ecef;
+    border-color: #adb5bd;
+    color: #495057;
+}
+
+/* 결제 요약 */
+.cart-right {
+    position: sticky;
+    top: 20px;
+    height: fit-content;
+}
+
+.payment-summary {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.payment-summary h3 {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    color: #333;
+}
+
+.price-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    font-size: 14px;
+    color: #333;
+}
+
+.shipping-notice {
+    padding: 8px 0;
+    font-size: 12px;
+    color: #28a745;
+    text-align: center;
+    background-color: rgba(40, 167, 69, 0.1);
+    border-radius: 4px;
+    margin: 8px 0;
+}
+
+.price-row.total {
+    border-top: 1px solid #e9ecef;
+    margin-top: 10px;
+    padding-top: 16px;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.total-amount {
+    color: #28a745;
+    font-size: 18px;
+}
+
+.login-btn,
+.checkout-btn {
+    width: 100%;
+    padding: 12px 16px; /* 16px에서 12px로 변경 */
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: background-color 0.2s;
+}
+
+.login-btn {
+    background-color: #28a745; /* 프로젝트 녹색으로 변경 */
+    color: white;
+}
+
+.login-btn:hover {
+    background-color: #218838;
+}
+
+.checkout-btn {
+    background-color: #28a745;
+    color: white;
+}
+
+.checkout-btn:hover:not(:disabled) {
+    background-color: #218838;
+}
+
+.checkout-btn:disabled {
+    background-color: #6c757d;
+    cursor: not-allowed;
+}
+
+/* 반응형 */
+@media (max-width: 768px) {
+    .cart-content {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .cart-item {
+        flex-direction: column;
+        gap: 16px;
+        padding: 20px;
+        padding-right: 20px;
+    }
+
+    .item-image {
+        width: 80px;
+        height: 80px;
+        align-self: center;
+        margin-top: 0; /* 모바일에서는 마진 제거 */
+    }
+
+    .item-details {
+        width: 100%;
+        min-height: auto;
+        text-align: center !important;
+        padding-right: 0;
+    }
+
+    .item-info {
+        text-align: center !important;
+        align-items: center;
+    }
+
+    .item-controls {
+        justify-content: center;
+    }
+
+    .remove-btn {
+        position: static;
+        align-self: flex-end;
+        margin-top: 10px;
+    }
+}
