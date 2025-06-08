@@ -84,7 +84,6 @@ function Subscription() {
                             {subscriptionPlans.map((plan, idx) => (
                                 <div key={plan.id}
                                      className="plan-card card-highlight">
-                                    {plan.popular && <div className="popular-badge">인기 상품</div>}
                                     <img src={plan.image || "/placeholder.svg"} alt={plan.name} className="plan-image"/>
                                     <div className="plan-info">
                                         <h3 className="plan-name">{plan.name}</h3>
