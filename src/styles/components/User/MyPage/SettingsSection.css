@@ -121,3 +121,30 @@ input:checked + .toggle-slider:before {
 .settings-button.danger:hover {
     background-color: #ffcdd2;
 }
+
+.account-buttons {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.settings-button.primary {
+    background-color: #4CAF50;
+    color: white;
+    border: 1px solid #4CAF50;
+}
+
+.settings-button.primary:hover {
+    background-color: #45a049;
+    border-color: #45a049;
+}
+
+@media (max-width: 768px) {
+    .account-buttons {
+        flex-direction: column;
+    }
+
+    .settings-button {
+        width: 100%;
+    }
+}
