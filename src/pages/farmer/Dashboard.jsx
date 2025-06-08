@@ -86,7 +86,7 @@ function Dashboard() {
                             </ul>
                         </div>
 
-                        <div className="dashboard-card">
+                        <Link to="/farmer/b2b/requests" className="dashboard-card card-link-hover">
                             <div className="card-header">
                                 <Users className="card-icon" />
                                 <span className="card-label">B2B 거래처</span>
@@ -95,7 +95,7 @@ function Dashboard() {
                                 <li>초등학교 급식센터</li>
                                 <li>○○ 식자재 업체</li>
                             </ul>
-                        </div>
+                        </Link>
 
                         <div className="dashboard-card">
                             <div className="card-header">

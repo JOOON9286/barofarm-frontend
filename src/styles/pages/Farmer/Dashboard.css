@@ -158,3 +158,14 @@
         font-size: 22px;
     }
 }
+
+/* 카드 전체 링크용 스타일 */
+.card-link-hover {
+    text-decoration: none;
+    color: inherit;
+    transition: box-shadow 0.3s;
+}
+
+.card-link-hover:hover {
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+}
