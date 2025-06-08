@@ -9,6 +9,7 @@ import OrdersSection from "../../components/User/MyPage/OrdersSection"
 import AddressesSection from "../../components/User/MyPage/AddressesSection"
 import WishlistSection from "../../components/User/MyPage/WishlistSection"
 import SettingsSection from "../../components/User/MyPage/SettingsSection"
+import B2BStatusSection from "../../components/User/MyPage/B2BStatusSection"
 import "../../styles/pages/User/MyPage.css"
 
 function MyPage() {
@@ -31,6 +32,7 @@ function MyPage() {
                         {activeTab === "orders" && <OrdersSection />}
                         {activeTab === "addresses" && <AddressesSection />}
                         {activeTab === "wishlist" && <WishlistSection />}
+                        {activeTab === "b2b" && <B2BStatusSection />}
                         {activeTab === "settings" && <SettingsSection />}
                     </div>
                 </div>
