@@ -1,0 +1,52 @@
+.b2b-status-section {
+    background-color: #fff;
+    border-radius: 10px;
+    padding: 30px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    margin-bottom: 30px;
+}
+
+.b2b-status-section h2 {
+    font-size: 20px;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 20px;
+}
+
+.b2b-status-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+}
+
+.b2b-status-table th,
+.b2b-status-table td {
+    padding: 12px;
+    border: 1px solid #e0e0e0;
+    text-align: center;
+}
+
+.b2b-status-table th {
+    background-color: #f4f6f8;
+    color: #444;
+    font-weight: 600;
+}
+
+.b2b-status-table td {
+    color: #555;
+}
+
+.status-pending {
+    color: #ff9800;
+    font-weight: bold;
+}
+
+.status-approved {
+    color: #4caf50;
+    font-weight: bold;
+}
+
+.status-rejected {
+    color: #f44336;
+    font-weight: bold;
+}
