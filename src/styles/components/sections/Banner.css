@@ -29,6 +29,7 @@
     font-size: 32px;
     margin-bottom: 15px;
     color: #333;
+    font-weight: 700; /* 제목을 더 굵게 표시 */
 }
 
 .banner-content p {
