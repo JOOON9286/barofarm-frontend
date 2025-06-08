@@ -1,121 +1,135 @@
-.hero-section {
-    background-color: #e8f5e9;
-    padding: 60px 0;
-}
-
-.container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 20px;
-}
-
-.hero-title {
-    font-size: 2.5rem;
-    font-weight: bold;
-    margin-bottom: 20px;
-}
-
-.hero-description {
-    font-size: 1.2rem;
-    max-width: 800px;
-    line-height: 1.6;
-}
-
-.subscription-plans {
-    padding: 60px 0;
-}
-
-.section-title {
-    font-size: 2rem;
-    font-weight: bold;
-    margin-bottom: 40px;
-    text-align: center;
-}
-
-.plans-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 30px;
-}
-
 .plan-card {
-    background-color: #fff;
-    border-radius: 8px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
     overflow: hidden;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
     position: relative;
-    border: 1px solid #eee;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
 }
 
-
-.popular-badge {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    background-color: #4a8f3c;
-    color: white;
-    padding: 5px 10px;
-    border-radius: 4px;
-    font-size: 0.8rem;
-    font-weight: bold;
+.plan-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
 }
 
 .plan-image {
     width: 100%;
     height: 200px;
     object-fit: cover;
+    border-bottom: 1px solid #f0f0f0;
 }
 
 .plan-info {
-    padding: 20px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    text-align: left;
 }
 
 .plan-name {
     font-size: 1.5rem;
-    font-weight: bold;
-    margin-bottom: 10px;
+    font-weight: 700;
+    color: #2d3748;
+    margin-bottom: 8px;
+    text-align: left;
 }
 
 .plan-price {
-    font-size: 1.2rem;
-    font-weight: bold;
-    color: #4a8f3c;
-    margin-bottom: 10px;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #4a9b3e;
+    margin-bottom: 12px;
+    text-align: left;
 }
 
 .plan-description {
-    margin-bottom: 15px;
     color: #666;
+    line-height: 1.6;
+    margin-bottom: 20px;
+    text-align: left;
 }
 
 .plan-items {
-    margin-bottom: 20px;
+    margin-bottom: 24px;
+    flex-grow: 1;
 }
 
 .plan-items h4 {
     font-size: 1rem;
-    font-weight: bold;
-    margin-bottom: 10px;
+    font-weight: 600;
+    color: #2d3748;
+    margin-bottom: 12px;
+    text-align: left;
 }
 
 .plan-items ul {
-    padding-left: 20px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
 }
 
 .plan-items li {
-    margin-bottom: 5px;
+    padding: 4px 0;
+    color: #555;
+    position: relative;
+    padding-left: 16px;
+    text-align: left;
+}
+
+.plan-items li:before {
+    content: "•";
+    color: #4a9b3e;
+    font-weight: bold;
+    position: absolute;
+    left: 0;
 }
 
 .subscribe-button {
-    width: 100%;
-    padding: 12px;
-    background-color: #4a8f3c;
+    background: #4a9b3e;
     color: white;
     border: none;
-    border-radius: 4px;
+    padding: 12px 24px;
+    border-radius: 8px;
     font-size: 1rem;
-    font-weight: bold;
+    font-weight: 600;
     cursor: pointer;
+    transition: background-color 0.3s ease;
+    width: 100%;
+    margin-top: auto;
+}
+
+.subscribe-button:hover {
+    background: #3d8234;
+}
+
+.plans-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 24px;
+    margin-top: 32px;
+}
+
+@media (max-width: 768px) {
+    .plans-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .plan-info {
+        padding: 20px;
+    }
+
+    .plan-name {
+        font-size: 1.25rem;
+    }
+
+    .plan-price {
+        font-size: 1.125rem;
+    }
 }
 
 .how-it-works {
@@ -194,40 +208,34 @@
     font-size: 0.9rem;
 }
 
-@media (max-width: 768px) {
-    .hero-title {
-        font-size: 2rem;
-    }
-
-    .section-title {
-        font-size: 1.5rem;
-    }
-
-    .plan-name {
-        font-size: 1.3rem;
-    }
+.subscription-plans {
+    padding: 80px 0 60px 0;
 }
 
-
-.plans-grid {
-    align-items: stretch;
+.section-title {
+    font-size: 2rem;
+    font-weight: bold;
+    margin-bottom: 40px;
+    text-align: center;
 }
 
-.plan-card {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+.hero-section {
+    background-color: #e8f5e9;
+    padding: 60px 0;
+    text-align: center;
 }
 
-/* hover 시 초록 강조 */
-.card-highlight:hover {
-    border: 2px solid #4a8f3c;
-    background-color: #f0f9f1; /*배경 색 */
-    box-shadow: 0 4px 12px rgba(74, 143, 60, 0.2);
-    transition: all 0.3s ease;
+.hero-title {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin-bottom: 20px;
+    text-align: center;
 }
 
-/* 버튼 정렬 깔끔하게 */
-.subscribe-button {
-    margin-top: auto;
+.hero-description {
+    font-size: 1.2rem;
+    max-width: 800px;
+    line-height: 1.6;
+    margin: 0 auto;
+    text-align: center;
 }
