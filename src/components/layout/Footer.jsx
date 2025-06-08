@@ -48,7 +48,7 @@ const Footer = () => {
                             <h3>회사 소개</h3>
                             <ul>
                                 <li>
-                                    <a href="/src/pages/About">로컬팜 소개</a>
+                                    <a href="/about">바로팜 소개</a>
                                 </li>
                                 <li>
                                     <a href="/farmers">농부 소개</a>
@@ -124,7 +124,7 @@ const Footer = () => {
                 </div>
 
                 <div className="copyright">
-                    <p>&copy; 2025 로컬팜. All rights reserved.</p>
+                    <p>&copy; 2025 바로팜. All rights reserved.</p>
                 </div>
             </div>
         </footer>
