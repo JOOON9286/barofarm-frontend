@@ -1,0 +1,83 @@
+.b2b-modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+}
+
+.b2b-modal-content {
+    background-color: white;
+    border-radius: 12px;
+    padding: 32px;
+    width: 90%;
+    max-width: 420px;
+    text-align: center;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+    animation: fadeIn 0.3s ease;
+}
+
+.b2b-modal-content h3 {
+    margin-top: 0;
+    margin-bottom: 20px;
+    font-size: 1.6rem;
+    color: #333;
+    position: relative;
+}
+
+.b2b-modal-content p {
+    color: #555;
+    font-size: 1rem;
+    margin-bottom: 30px;
+}
+
+.b2b-modal-actions {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+}
+
+.cancel-btn,
+.confirm-btn {
+    padding: 10px 24px;
+    font-size: 1rem;
+    font-weight: 500;
+    border-radius: 8px;
+    cursor: pointer;
+    border: none;
+    transition: background-color 0.2s ease;
+}
+
+.cancel-btn {
+    background-color: #f2f2f2;
+    color: #555;
+}
+
+.cancel-btn:hover {
+    background-color: #e0e0e0;
+}
+
+.confirm-btn.approve {
+    background-color: #4caf50;
+    color: white;
+}
+
+.confirm-btn.approve:hover {
+    background-color: #45a049;
+}
+
+.confirm-btn.reject {
+    background-color: #f44336;
+    color: white;
+}
+
+.confirm-btn.reject:hover {
+    background-color: #d32f2f;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}

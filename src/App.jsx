@@ -18,6 +18,7 @@ import FarmerProfile from "./pages/farmer/Profile";
 import SalesHistoryPage from "./pages/farmer/SalesHistoryPage"
 import FarmerRouteGuard from "./components/guard/FarmerRouteGuard";
 import UserRouteGuard from "./components/guard/UserRouteGuard";
+import FarmerB2BRequests from "./pages/farmer/FarmerB2BRequests";
 
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -56,6 +57,7 @@ function App() {
                     <Route path="/mypage" element={<UserRouteGuard><MyPage /></UserRouteGuard>}/>
 
                     <Route path="*" element={<Navigate to="/auth/login" replace />} />
+                    <Route path="/farmer/b2b/requests" element={<FarmerRouteGuard><FarmerB2BRequests /></FarmerRouteGuard>} />
                 </Routes>
             </Router>
             <ToastContainer position="top-center" autoClose={2000} />
