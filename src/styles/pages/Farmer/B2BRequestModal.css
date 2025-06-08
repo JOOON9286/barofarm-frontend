@@ -1,0 +1,115 @@
+.b2b-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+}
+
+.b2b-modal-content {
+    background-color: #fff;
+    padding: 32px;
+    border-radius: 12px;
+    max-width: 500px;
+    width: 90%;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    animation: fadeIn 0.3s ease;
+}
+
+.b2b-modal-content h3 {
+    font-size: 20px;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 28px;
+    position: relative;
+}
+
+.b2b-modal-content h3::after {
+    content: "";
+    display: block;
+    width: 50px;
+    height: 3px;
+    background-color: #4caf50;
+    margin: 8px auto 0;
+    border-radius: 2px;
+}
+
+.modal-details-grid {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.95rem;
+    margin-bottom: 28px;
+}
+
+.modal-details-grid .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 12px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.modal-details-grid .row:last-child {
+    border-bottom: none;
+}
+
+.modal-details-grid .label {
+    font-weight: 600;
+    color: #444;
+    width: 80px;
+    flex-shrink: 0;
+}
+
+.modal-details-grid .value {
+    color: #222;
+    word-break: break-word;
+    flex: 1;
+}
+
+/* 닫기 버튼 */
+.b2b-modal-close-btn {
+    width: 100%;
+    padding: 12px;
+    background-color: #4caf50;
+    border: none;
+    color: white;
+    font-size: 16px;
+    font-weight: 500;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.b2b-modal-close-btn:hover {
+    background-color: #3a7a2c;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 480px) {
+    .b2b-modal-content {
+        padding: 24px;
+    }
+
+    .modal-details-grid .label {
+        width: 70px;
+    }
+
+    .b2b-modal-close-btn {
+        font-size: 15px;
+    }
+}
