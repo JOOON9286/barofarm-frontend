@@ -1,0 +1,378 @@
+/* CategoryProducts.css와 동일한 스타일 사용 */
+/* 마켓컬리 스타일 검색 페이지 - 연두색 테마 */
+.kurly-main {
+    background-color: #fff;
+    padding: 0 0 60px;
+}
+
+/* 카테고리 제목 */
+.kurly-category-title {
+    text-align: center;
+    padding: 40px 0;
+}
+
+.kurly-category-title h1 {
+    font-size: 28px;
+    font-weight: 500;
+    color: #333;
+}
+
+.kurly-category-title p {
+    font-size: 16px;
+    color: #666;
+    margin-top: 10px;
+}
+
+/* 메인 컨테이너 */
+.kurly-container {
+    display: flex;
+    max-width: 1050px;
+    margin: 0 auto;
+    gap: 30px;
+}
+
+/* 필터 사이드바 - 스크롤 시 따라오도록 수정 */
+.kurly-filters {
+    flex: 0 0 220px;
+    position: sticky;
+    top: 20px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    align-self: flex-start;
+}
+
+.kurly-filter-title {
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 20px;
+}
+
+.kurly-filter-group {
+    margin-bottom: 25px;
+}
+
+.kurly-filter-group-title {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+}
+
+.kurly-filter-group-title::after {
+    content: "∨";
+    font-size: 12px;
+    color: #999;
+}
+
+.kurly-filter-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.kurly-filter-option {
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+    color: #333;
+    cursor: pointer;
+}
+
+.kurly-filter-option input[type="checkbox"] {
+    margin-right: 8px;
+    cursor: pointer;
+}
+
+.kurly-filter-count {
+    margin-left: auto;
+    color: #999;
+    font-size: 12px;
+}
+
+.kurly-price-ranges {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.kurly-price-range-option {
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+    color: #333;
+    cursor: pointer;
+}
+
+.kurly-price-range-option input[type="radio"] {
+    margin-right: 8px;
+    cursor: pointer;
+}
+
+/* 상품 목록 영역 */
+.kurly-content {
+    flex: 1;
+}
+
+.kurly-products-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.kurly-products-count {
+    font-size: 14px;
+    color: #333;
+}
+
+.kurly-products-count span {
+    font-weight: 600;
+}
+
+.kurly-sort-options {
+    display: flex;
+    gap: 10px;
+}
+
+.kurly-sort-option {
+    background: none;
+    border: none;
+    font-size: 14px;
+    color: #999;
+    cursor: pointer;
+    padding: 0;
+}
+
+.kurly-sort-option.active {
+    color: #4a8f3c;
+    font-weight: 500;
+}
+
+.kurly-sort-option:hover {
+    color: #4a8f3c;
+}
+
+/* 상품 그리드 */
+.kurly-products-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+
+/* 상품 카드 */
+.kurly-product-card {
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+}
+
+.kurly-product-image {
+    position: relative;
+    width: 100%;
+    height: 280px;
+    overflow: hidden;
+    margin-bottom: 12px;
+}
+
+.kurly-product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s;
+}
+
+.kurly-product-card:hover .kurly-product-image img {
+    transform: scale(1.02);
+}
+
+/* 담기 버튼 - 사진 바로 아래에 위치 */
+.kurly-add-to-cart-button {
+    width: 100%;
+    height: 40px;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #333;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-bottom: 12px;
+}
+
+.kurly-add-to-cart-button:hover {
+    background-color: #4a8f3c;
+    border-color: #4a8f3c;
+    color: white;
+}
+
+.kurly-add-to-cart-button svg {
+    width: 16px;
+    height: 16px;
+}
+
+.kurly-product-info {
+    padding: 0 10px;
+}
+
+.kurly-product-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 6px;
+    line-height: 1.3;
+}
+
+.kurly-product-description {
+    font-size: 12px;
+    color: #999;
+    margin-bottom: 8px;
+}
+
+.kurly-product-price {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.kurly-current-price {
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+}
+
+/* 로딩 상태 */
+.kurly-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 0;
+}
+
+.kurly-spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid rgba(74, 143, 60, 0.1);
+    border-radius: 50%;
+    border-top-color: #4a8f3c;
+    animation: kurly-spin 1s linear infinite;
+    margin-bottom: 20px;
+}
+
+@keyframes kurly-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.kurly-loading p {
+    color: #666;
+}
+
+/* 상품 없음 메시지 */
+.kurly-no-products {
+    text-align: center;
+    padding: 60px 0;
+    color: #666;
+}
+
+/* 페이지네이션 */
+.kurly-pagination {
+    display: flex;
+    justify-content: center;
+    margin-top: 40px;
+    gap: 5px;
+}
+
+.kurly-page-button {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #ddd;
+    background-color: #fff;
+    color: #333;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.kurly-page-button:hover:not(:disabled) {
+    border-color: #4a8f3c;
+    color: #4a8f3c;
+}
+
+.kurly-page-button.active {
+    background-color: #4a8f3c;
+    border-color: #4a8f3c;
+    color: white;
+}
+
+.kurly-page-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.kurly-page-ellipsis {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    color: #666;
+}
+
+/* 반응형 스타일 */
+@media (max-width: 1080px) {
+    .kurly-container {
+        padding: 0 20px;
+    }
+}
+
+@media (max-width: 960px) {
+    .kurly-products-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .kurly-container {
+        flex-direction: column;
+    }
+
+    .kurly-filters {
+        width: 100%;
+        margin-bottom: 30px;
+        position: static;
+        max-height: none;
+        overflow-y: visible;
+    }
+}
+
+@media (max-width: 480px) {
+    .kurly-products-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .kurly-products-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .kurly-sort-options {
+        width: 100%;
+        overflow-x: auto;
+        padding-bottom: 10px;
+    }
+}
