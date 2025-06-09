@@ -4,6 +4,7 @@ import Signup from "./pages/Auth/Signup";
 import Home from "./pages/Main";
 import Category from "./pages/Category";
 import About from "./pages/About";
+import Search from "./pages/Search"
 import Market from "./pages/Market";
 import Subscription from "./pages/Subscription";
 import B2B from "./pages/B2BForm";
@@ -40,6 +41,7 @@ function App() {
                     <Route path="/category" element={<Category />} />
                     <Route path="/category/:category" element={<CategoryProducts />} />
                     <Route path="/about" element={<About />} />
+                    <Route path="/search" element={<Search />} />
                     <Route path="/market" element={<UserRouteGuard><Market /></UserRouteGuard>} />
                     <Route path="/subscription" element={<UserRouteGuard><Subscription /></UserRouteGuard>} />
                     <Route path="/b2b" element={<UserRouteGuard><B2B /></UserRouteGuard>} />
