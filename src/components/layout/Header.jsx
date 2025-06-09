@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect, useRef } from "react"
-import { useLocation, Link } from "react-router-dom"
+import { useLocation, Link, useNavigate } from "react-router-dom"
 import "../../styles/components/layout/Header.css"
 import { getLocalCartCount } from "../../utils/cartUtils"
 import { useCustomAlert } from "../../hooks/useCustomAlert"
@@ -14,6 +14,7 @@ const Header = () => {
     const [showDropdown, setShowDropdown] = useState(false)
     const dropdownRef = useRef(null)
     const location = useLocation()
+    const navigate = useNavigate()
     const [cartCount, setCartCount] = useState(0)
 
     // 커스텀 알럿 훅 사용
@@ -89,7 +90,14 @@ const Header = () => {
 
     const handleSearch = (e) => {
         e.preventDefault()
-        console.log("검색어:", searchTerm)
+        if (searchTerm.trim()) {
+            // 검색어가 있을 경우에만 검색 결과 페이지로 이동
+            navigate(`/search?q=${encodeURIComponent(searchTerm.trim())}`)
+            setSearchTerm("") // 검색 후 검색창 비우기
+        } else {
+            // 검색어가 없을 경우 알림
+            alert("검색어를 입력해주세요.")
+        }
     }
 
     // 백엔드 API 호출 없이 클라이언트 측에서만 로그아웃 처리
