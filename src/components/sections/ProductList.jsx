@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react"
 import "../../styles/components/sections/ProductList.css"
+import { addToLocalCart } from "../../utils/cartUtils"
 
 const ProductList = () => {
     const [products, setProducts] = useState([])
@@ -9,6 +10,67 @@ const ProductList = () => {
     const [error, setError] = useState(null)
     const [visibleProducts, setVisibleProducts] = useState(6)
     const [hoveredProduct, setHoveredProduct] = useState(null)
+    const [userId, setUserId] = useState(null)
+
+    // API 설정
+    const API_BASE_URL = "http://localhost:8080/api"
+
+    const getAuthHeaders = () => {
+        const token = localStorage.getItem("accessToken")
+        return {
+            "Content-Type": "application/json",
+            ...(token && { Authorization: `Bearer ${token}` }),
+        }
+    }
+
+    // JWT 토큰에서 userId 추출
+    const getUserIdFromToken = () => {
+        try {
+            const token = localStorage.getItem("accessToken")
+            if (!token) {
+                console.log("토큰이 없습니다.")
+                return null
+            }
+
+            // JWT 토큰은 header.payload.signature 형태
+            const payload = token.split(".")[1]
+            if (!payload) {
+                console.log("토큰 형식이 올바르지 않습니다.")
+                return null
+            }
+
+            // Base64 디코딩
+            const decodedPayload = JSON.parse(atob(payload))
+            console.log("디코딩된 토큰 페이로드:", decodedPayload)
+
+            // 가능한 userId 필드들 확인
+            const possibleUserIdFields = ["userId", "id", "sub", "user_id", "memberId", "userSeq"]
+            for (const field of possibleUserIdFields) {
+                if (decodedPayload[field]) {
+                    console.log(`토큰에서 ${field} 발견:`, decodedPayload[field])
+                    return decodedPayload[field]
+                }
+            }
+
+            console.log("토큰에서 userId를 찾을 수 없습니다.")
+            return null
+        } catch (error) {
+            console.error("토큰 디코딩 오류:", error)
+            return null
+        }
+    }
+
+    // 사용자 정보 가져오기
+    useEffect(() => {
+        const token = localStorage.getItem("accessToken")
+        if (token) {
+            const extractedUserId = getUserIdFromToken()
+            if (extractedUserId) {
+                setUserId(extractedUserId)
+                console.log("추출된 userId:", extractedUserId)
+            }
+        }
+    }, [])
 
     // 상품 데이터 가져오기 (백엔드 API 호출)
     useEffect(() => {
@@ -53,10 +115,78 @@ const ProductList = () => {
         setVisibleProducts((prev) => Math.min(prev + 3, products.length))
     }
 
-    const handleAddToCart = (e, productId) => {
+    const handleAddToWishlist = async (e, product) => {
         e.stopPropagation()
-        console.log(`상품 ID ${productId}를 장바구니에 추가했습니다.`)
-        // 실제로는 장바구니에 추가하는 로직 구현
+
+        try {
+            const token = localStorage.getItem("accessToken")
+
+            // 로그인하지 않은 경우 로컬 장바구니에 추가
+            if (!token) {
+                const success = addToLocalCart(product)
+                if (success) {
+                    alert("장바구니에 추가되었습니다!")
+                    // 장바구니 개수 업데이트를 위한 이벤트 발생
+                    window.dispatchEvent(new Event("storage"))
+                } else {
+                    alert("장바구니 추가에 실패했습니다.")
+                }
+                return
+            }
+
+            // 로그인한 경우 서버에 추가 (기존 로직)
+            const currentUserId = userId || getUserIdFromToken()
+            console.log("현재 userId:", currentUserId)
+
+            if (!currentUserId) {
+                alert("사용자 정보를 가져올 수 없습니다. 다시 로그인해주세요.")
+                return
+            }
+
+            const requestData = {
+                productId: product.productId,
+                userId: currentUserId,
+            }
+            console.log("전송할 데이터:", requestData)
+
+            const response = await fetch(`${API_BASE_URL}/wishlist`, {
+                method: "POST",
+                headers: getAuthHeaders(),
+                body: JSON.stringify(requestData),
+            })
+
+            console.log("응답 상태:", response.status)
+
+            if (!response.ok) {
+                const errorText = await response.text()
+                console.log("에러 응답 내용:", errorText)
+
+                if (response.status === 403) {
+                    alert("로그인이 필요하거나 권한이 없습니다.")
+                    return
+                }
+                throw new Error(`HTTP error! Status: ${response.status}, Message: ${errorText}`)
+            }
+
+            alert("찜 목록에 추가되었습니다!")
+        } catch (error) {
+            console.error("찜하기 오류:", error)
+            alert("찜하기에 실패했습니다. 다시 시도해주세요.")
+        }
+    }
+
+    // handleAddToWishlist 함수 다음에 handleAddToCart 함수 추가
+    const handleAddToCart = (e, product) => {
+        e.stopPropagation()
+
+        const success = addToLocalCart(product)
+        if (success) {
+            alert(`${product.productName}이(가) 장바구니에 추가되었습니다!`)
+            // 장바구니 개수 업데이트를 위한 이벤트 발생
+            window.dispatchEvent(new Event("storage"))
+        } else {
+            alert("장바구니 추가에 실패했습니다.")
+        }
     }
 
     return (
@@ -102,16 +232,29 @@ const ProductList = () => {
                                             e.target.src = "/placeholder.svg?height=200&width=200"
                                         }}
                                     />
-                                    {hoveredProduct === product.productId && (
-                                        <button className="simple-cart-button" onClick={(e) => handleAddToCart(e, product.productId)}>
-                                            <span className="cart-icon">🛒</span> 담기
-                                        </button>
-                                    )}
+                                    {/* 찜하기 버튼 완전 제거 */}
                                 </div>
+
+                                {/* 담기 버튼을 이미지 아래에 추가 */}
+                                <button className="add-to-cart-button" onClick={(e) => handleAddToCart(e, product)}>
+                                    <svg className="cart-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                        <path
+                                            d="M1 1H3L5 9H12L14 3H4"
+                                            stroke="currentColor"
+                                            strokeWidth="1.5"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                        />
+                                        <circle cx="6" cy="13" r="1" fill="currentColor" />
+                                        <circle cx="11" cy="13" r="1" fill="currentColor" />
+                                    </svg>
+                                    담기
+                                </button>
                                 <div className="simple-product-info">
-                                    <div className="simple-product-producer">생산자</div>
                                     <div className="simple-product-name">{product.productName}</div>
-                                    <div className="simple-product-farm">{product.origin}</div>
+                                    <div className="simple-product-details">
+                                        생산자 {product.userName || "농부"} • {product.origin} • 1개
+                                    </div>
                                     <div className="simple-product-price">{product.price.toLocaleString()}원</div>
                                 </div>
                             </div>

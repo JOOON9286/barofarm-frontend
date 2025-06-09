@@ -23,13 +23,13 @@
 /* 상품 이미지 영역 */
 .product-image-section {
     flex: 1;
-    max-width: 500px;
+    max-width: 600px;
     margin-right: 40px;
 }
 
 .main-image-container {
     width: 100%;
-    height: 400px;
+    height: 500px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -301,42 +301,56 @@
 /* 상품 액션 버튼 */
 .product-actions {
     display: flex;
-    gap: 10px;
-    margin-top: auto;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.wishlist-button {
+    flex: 1;
+    background-color: #fff;
+    border: 2px solid #ff6b6b;
+    color: #ff6b6b;
+    padding: 14px 20px;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.wishlist-button:hover {
+    background-color: #ff6b6b;
+    color: white;
 }
 
 .cart-button {
     flex: 1;
-    padding: 15px 0;
-    background-color: #fff;
-    color: #4a8f3c;
-    border: 1px solid #4a8f3c;
-    border-radius: 4px;
+    background-color: #4a8f3c;
+    border: 2px solid #4a8f3c;
+    color: white;
+    padding: 14px 20px;
     font-size: 16px;
     font-weight: bold;
+    border-radius: 4px;
     cursor: pointer;
-    transition: background-color 0.2s;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .cart-button:hover {
-    background-color: #f0f9f0;
+    background-color: #3a7230;
+    border-color: #3a7230;
 }
 
+/* 기존 buy-button 스타일 제거 */
 .buy-button {
-    flex: 1;
-    padding: 15px 0;
-    background-color: #4a8f3c;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: background-color 0.2s;
-}
-
-.buy-button:hover {
-    background-color: #3a7a2c;
+    display: none;
 }
 
 /* 함께 구매하면 좋은 상품 섹션 */
@@ -664,6 +678,394 @@
     color: #999;
 }
 
+/* 문의 게시판 스타일 */
+.inquiry-board {
+    width: 100%;
+    margin-bottom: 30px;
+}
+
+.inquiry-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-top: 2px solid #333;
+}
+
+.inquiry-table th {
+    background-color: #f8f9fa;
+    padding: 12px 15px;
+    text-align: center;
+    font-weight: bold;
+    color: #333;
+    border-bottom: 1px solid #ddd;
+}
+
+.inquiry-table td {
+    padding: 12px 15px;
+    text-align: center;
+    border-bottom: 1px solid #eee;
+    color: #333;
+    font-size: 14px;
+}
+
+.inquiry-table .title-col {
+    text-align: left;
+    width: 50%;
+}
+
+.inquiry-table .author-col {
+    width: 15%;
+}
+
+.inquiry-table .date-col {
+    width: 15%;
+}
+
+.inquiry-table .status-col {
+    width: 20%;
+}
+
+.inquiry-table .status-col.answered {
+    color: #4a8f3c;
+    font-weight: bold;
+}
+
+.inquiry-row {
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.inquiry-row:hover {
+    background-color: #f5f5f5;
+}
+
+.inquiry-row.active {
+    background-color: #f0f7ed;
+}
+
+.lock-icon {
+    margin-right: 5px;
+    font-size: 12px;
+    color: #666;
+}
+
+/* 문의 상세 보기 스타일 */
+.inquiry-detail-row {
+    background-color: #f9f9f9;
+}
+
+.inquiry-detail {
+    padding: 0 !important;
+    text-align: left !important;
+}
+
+.inquiry-content-box {
+    padding: 20px;
+    background-color: #fff;
+    border-radius: 0;
+    box-shadow: none;
+    border-top: 1px solid #eee;
+}
+
+.inquiry-question {
+    position: relative;
+    margin-bottom: 20px;
+    padding: 0;
+    border-bottom: none;
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+}
+
+.question-icon {
+    width: 24px;
+    height: 24px;
+    background-color: #4a8f3c;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: bold;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.question-content {
+    flex: 1;
+    line-height: 1.6;
+    color: #333;
+    margin: 0;
+}
+
+.delete-inquiry-btn {
+    position: absolute;
+    top: 0;
+    right: 0;
+    background: none;
+    border: none;
+    color: #e53935;
+    font-size: 12px;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: background-color 0.2s;
+}
+
+.delete-inquiry-btn:hover {
+    background-color: #ffebee;
+}
+
+.inquiry-answer {
+    background-color: transparent;
+    padding: 0;
+    border-radius: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.answer-icon {
+    width: 24px;
+    height: 24px;
+    background-color: #4a8f3c;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: bold;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.answer-content {
+    flex: 1;
+}
+
+.answer-header {
+    display: none;
+}
+
+.answer-text {
+    margin: 0 0 10px 0;
+    line-height: 1.6;
+    color: #333;
+}
+
+.answer-signature {
+    margin-top: 15px;
+    padding-top: 10px;
+    border-top: 1px solid #eee;
+    font-size: 13px;
+    color: #666;
+}
+
+.answer-date-bottom {
+    color: #999;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+/* 문의 모달 스타일 */
+.inquiry-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.inquiry-modal {
+    background-color: white;
+    border-radius: 8px;
+    width: 90%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+.inquiry-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    border-bottom: 1px solid #eee;
+}
+
+.inquiry-modal-header h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: bold;
+    color: #333;
+}
+
+.inquiry-modal-close {
+    background: none;
+    border: none;
+    font-size: 24px;
+    color: #999;
+    cursor: pointer;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.inquiry-modal-close:hover {
+    color: #333;
+}
+
+.inquiry-modal-body {
+    padding: 24px;
+}
+
+.inquiry-product-info {
+    display: flex;
+    align-items: center;
+    padding: 16px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    margin-bottom: 24px;
+}
+
+.inquiry-product-image {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 4px;
+    margin-right: 16px;
+}
+
+.inquiry-product-details h4 {
+    margin: 0 0 4px 0;
+    font-size: 16px;
+    font-weight: bold;
+    color: #333;
+}
+
+.inquiry-product-details p {
+    margin: 0;
+    font-size: 14px;
+    color: #666;
+}
+
+.inquiry-form .form-group {
+    margin-bottom: 20px;
+}
+
+.inquiry-form label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+    color: #333;
+    font-size: 14px;
+}
+
+.inquiry-form input,
+.inquiry-form textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+    font-family: inherit;
+    box-sizing: border-box;
+}
+
+.inquiry-form input:focus,
+.inquiry-form textarea:focus {
+    outline: none;
+    border-color: #4a8f3c;
+    box-shadow: 0 0 0 2px rgba(74, 143, 60, 0.1);
+}
+
+.inquiry-form textarea {
+    resize: vertical;
+    min-height: 120px;
+}
+
+.char-count {
+    text-align: right;
+    font-size: 12px;
+    color: #999;
+    margin-top: 4px;
+}
+
+.checkbox-label {
+    display: flex !important;
+    align-items: center;
+    font-weight: normal !important;
+    margin-bottom: 8px !important;
+    cursor: pointer;
+}
+
+.checkbox-label input[type="checkbox"] {
+    width: auto !important;
+    margin-right: 8px;
+    margin-bottom: 0;
+}
+
+.privacy-note {
+    font-size: 12px;
+    color: #666;
+    margin: 0;
+    line-height: 1.4;
+}
+
+.inquiry-modal-footer {
+    display: flex;
+    gap: 12px;
+    padding: 20px 24px;
+    border-top: 1px solid #eee;
+    justify-content: flex-end;
+}
+
+.inquiry-cancel-btn,
+.inquiry-submit-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.inquiry-cancel-btn {
+    background-color: #f5f5f5;
+    color: #666;
+}
+
+.inquiry-cancel-btn:hover {
+    background-color: #e0e0e0;
+}
+
+.inquiry-submit-btn {
+    background-color: #4a8f3c;
+    color: white;
+}
+
+.inquiry-submit-btn:hover {
+    background-color: #3a7230;
+}
+
+.inquiry-submit-btn:disabled,
+.inquiry-cancel-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
 /* 반응형 스타일 */
 @media (max-width: 1024px) {
     .product-main-section {
@@ -679,11 +1081,49 @@
     .recommended-products-container {
         grid-template-columns: repeat(2, 1fr);
     }
+
+    .inquiry-table .author-col,
+    .inquiry-table .date-col {
+        display: none;
+    }
+
+    .inquiry-table .title-col {
+        width: 70%;
+    }
+
+    .inquiry-table .status-col {
+        width: 30%;
+    }
 }
 
 @media (max-width: 768px) {
-    .product-main-section {
+    .product-tabs {
+        flex-wrap: wrap;
+    }
+
+    .tab-button {
+        flex: 0 0 50%;
+    }
+
+    .tab-content {
         padding: 20px;
+    }
+
+    .info-label {
+        flex: 0 0 120px;
+    }
+
+    .inquiry-table th,
+    .inquiry-table td {
+        padding: 10px;
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 480px) {
+    .product-main-section,
+    .product-tabs-section {
+        padding: 15px;
     }
 
     .main-image-container {
@@ -698,19 +1138,19 @@
         font-size: 24px;
     }
 
-    .product-tabs {
-        flex-wrap: wrap;
-    }
-
-    .tab-button {
-        flex: 0 0 50%;
-    }
-
-    .tab-content {
-        padding: 20px;
+    .product-actions {
+        flex-direction: column;
     }
 
     .recommended-products-container {
         grid-template-columns: 1fr;
+    }
+
+    .inquiry-table .status-col {
+        display: none;
+    }
+
+    .inquiry-table .title-col {
+        width: 100%;
     }
 }

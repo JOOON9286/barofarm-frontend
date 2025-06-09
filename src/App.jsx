@@ -18,12 +18,15 @@ import FarmerProfile from "./pages/farmer/Profile";
 import SalesHistoryPage from "./pages/farmer/SalesHistoryPage"
 import FarmerRouteGuard from "./components/guard/FarmerRouteGuard";
 import UserRouteGuard from "./components/guard/UserRouteGuard";
+import FarmerB2BRequests from "./pages/farmer/FarmerB2BRequests";
 
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import "./App.css";
 import MyPage from "./pages/User/MyPage";
 import SettlementHistoryPage from "./pages/farmer/SettlementHistoryPage";
+import Checkout from "./pages/Pay/Checkout";
+import Cart from "./pages/Cart";
 
 function App() {
     return (
@@ -33,6 +36,7 @@ function App() {
                     <Route path="/" element={<Home />} />
                     <Route path="/auth/login" element={<Login />} />
                     <Route path="/auth/signup" element={<Signup />} />
+                    <Route path="/cart" element={<Cart />} />
                     <Route path="/category" element={<Category />} />
                     <Route path="/category/:category" element={<CategoryProducts />} />
                     <Route path="/about" element={<About />} />
@@ -41,7 +45,7 @@ function App() {
                     <Route path="/b2b" element={<UserRouteGuard><B2B /></UserRouteGuard>} />
                     <Route path="/b2b/form" element={<UserRouteGuard><B2BForm /></UserRouteGuard>} />
                     <Route path="/product/:id" element={<UserRouteGuard><ProductDetail /></UserRouteGuard>} />
-
+                    <Route path="/checkout" element={<UserRouteGuard><Checkout /></UserRouteGuard> }/>
                     <Route path="/farmer" element={<FarmerRouteGuard><FarmerDashboard /></FarmerRouteGuard>} />
                     <Route path="/farmer/product" element={<FarmerRouteGuard><FarmerProduct /></FarmerRouteGuard>} />
                     <Route path="/farmer/product/registerproductlist" element={<FarmerRouteGuard><RegisteredProductsPage /></FarmerRouteGuard>} />
@@ -53,6 +57,7 @@ function App() {
                     <Route path="/mypage" element={<UserRouteGuard><MyPage /></UserRouteGuard>}/>
 
                     <Route path="*" element={<Navigate to="/auth/login" replace />} />
+                    <Route path="/farmer/b2b/requests" element={<FarmerRouteGuard><FarmerB2BRequests /></FarmerRouteGuard>} />
                 </Routes>
             </Router>
             <ToastContainer position="top-center" autoClose={2000} />

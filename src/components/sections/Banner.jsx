@@ -6,27 +6,27 @@ import "../../styles/components/sections/Banner.css"
 const bannerData = [
     {
         id: 1,
-        title: "로컬푸드를 기억해주세요!",
+        title: "로컬푸드, 자연을 담다",
         description: "유기농, 제철, 친환경 과일, 농부의 정성까지 오늘도 건강하게 시작하세요.",
         tags: ["#지구를위한한끼", "#로컬푸드사랑"],
-        image: "/",
-        color: "#e8f5e9",
+        image: "/1212.png",
+        color: "rgba(211,216,168,0.66)",
     },
     {
         id: 2,
-        title: "당신이 먹는 음식, 어디서 왔는지 아시나요?",
+        title: "신선함이 가득한 농산물",
         description: "지역 농부들이 정성껏 키운 신선한 농산물을 만나보세요.",
         tags: ["#신선한로컬푸드", "#농부의정성"],
-        image: "/placeholder.svg?height=400&width=800",
-        color: "#e3f2fd",
+        image: "/1010.png",
+        color: "#e5f1fa",
     },
     {
         id: 3,
-        title: "로컬푸드로 건강한 식탁을 차려보세요",
+        title: "건강한 식탁의 시작",
         description: "신선함과 건강함을 한 번에, 지역 농산물로 차리는 건강한 한 끼",
         tags: ["#건강한식탁", "#로컬푸드"],
-        image: "/placeholder.svg?height=400&width=800",
-        color: "#fff8e1",
+        image: "/111.png",
+        color: "#F8F2DA",
     },
 ]
 

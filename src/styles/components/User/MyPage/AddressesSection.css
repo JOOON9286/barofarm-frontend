@@ -48,8 +48,27 @@
 }
 
 .address-card.default {
-    border-color: #4a8f3c;
+    border: 1px solid #4a8f3c;
+}
+
+.current-address-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    color: #4a8f3c;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.default-badge {
+    display: inline-block;
     background-color: #f0f7ed;
+    color: #4a8f3c;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    margin-left: 8px;
 }
 
 .address-header {
@@ -62,15 +81,8 @@
 .address-name {
     font-weight: 600;
     font-size: 16px;
-}
-
-.default-badge {
-    background-color: #4a8f3c;
-    color: white;
-    padding: 4px 8px;
-    border-radius: 4px;
-    font-size: 12px;
-    font-weight: 500;
+    display: flex;
+    align-items: center;
 }
 
 .address-content {
@@ -89,6 +101,19 @@
 
 .address-phone {
     color: #666;
+}
+
+/* 배송 요청사항 스타일 추가 */
+.address-request {
+    margin-top: 5px;
+    color: #666;
+    font-size: 13px;
+    font-style: italic;
+}
+
+.request-label {
+    font-weight: 500;
+    color: #555;
 }
 
 .address-actions {
@@ -121,4 +146,19 @@
     background-color: #ffebee;
     color: #e53935;
     border: 1px solid #ffcdd2;
+}
+
+.empty-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 80px 20px;
+    min-height: 300px;
+}
+
+.empty-state p {
+    font-size: 18px;
+    color: #666;
+    font-weight: 500;
 }
