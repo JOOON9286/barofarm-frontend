@@ -1,0 +1,177 @@
+.custom-alert-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    opacity: 0;
+    transition: opacity 0.2s ease-in-out;
+}
+
+.custom-alert-overlay.visible {
+    opacity: 1;
+}
+
+.custom-alert {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    max-width: 400px;
+    width: 90%;
+    max-height: 90vh;
+    overflow: hidden;
+    transform: scale(0.9) translateY(20px);
+    transition: all 0.2s ease-in-out;
+    border: 2px solid #e8f5e8;
+}
+
+.custom-alert.visible {
+    transform: scale(1) translateY(0);
+}
+
+.custom-alert.success {
+    border-color: #c8e6c9;
+}
+
+.custom-alert.warning {
+    border-color: #ffe0b2;
+}
+
+.custom-alert.error {
+    border-color: #ffcdd2;
+}
+
+.alert-header {
+    padding: 24px 24px 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: linear-gradient(135deg, #f8fdf8 0%, #e8f5e8 100%);
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.custom-alert.success .alert-header {
+    background: linear-gradient(135deg, #f1f8e9 0%, #c8e6c9 100%);
+}
+
+.custom-alert.warning .alert-header {
+    background: linear-gradient(135deg, #fff8e1 0%, #ffe0b2 100%);
+}
+
+.custom-alert.error .alert-header {
+    background: linear-gradient(135deg, #fce4ec 0%, #ffcdd2 100%);
+}
+
+.alert-icon {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.alert-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: #2d5016;
+    font-family: "Noto Sans KR", sans-serif;
+}
+
+.alert-content {
+    padding: 20px 24px;
+}
+
+.alert-message {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #555;
+    font-family: "Noto Sans KR", sans-serif;
+}
+
+.alert-actions {
+    padding: 16px 24px 24px 24px;
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+}
+
+.alert-button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: "Noto Sans KR", sans-serif;
+    min-width: 80px;
+}
+
+.alert-button.cancel {
+    background-color: #f5f5f5;
+    color: #666;
+    border: 1px solid #ddd;
+    order: 2; /* 취소 버튼을 오른쪽으로 */
+}
+
+.alert-button.cancel:hover {
+    background-color: #e0e0e0;
+    transform: translateY(-1px);
+}
+
+.alert-button.confirm {
+    background: linear-gradient(135deg, #4caf50 0%, #66bb6a 100%);
+    color: white;
+    box-shadow: 0 2px 4px rgba(76, 175, 80, 0.3);
+    order: 1; /* 확인 버튼을 왼쪽으로 */
+}
+
+.alert-button.confirm:hover {
+    background: linear-gradient(135deg, #43a047 0%, #5cb85c 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(76, 175, 80, 0.4);
+}
+
+.alert-button:active {
+    transform: translateY(0);
+}
+
+/* 모바일 반응형 */
+@media (max-width: 480px) {
+    .custom-alert {
+        margin: 20px;
+        width: calc(100% - 40px);
+    }
+
+    .alert-header {
+        padding: 20px 20px 12px 20px;
+    }
+
+    .alert-content {
+        padding: 16px 20px;
+    }
+
+    .alert-actions {
+        padding: 12px 20px 20px 20px;
+        flex-direction: column;
+    }
+
+    .alert-button {
+        width: 100%;
+        order: unset; /* 모바일에서는 순서 초기화 */
+    }
+
+    .alert-button.confirm {
+        order: 1; /* 모바일에서 확인 버튼이 위로 */
+    }
+
+    .alert-button.cancel {
+        order: 2; /* 모바일에서 취소 버튼이 아래로 */
+    }
+}
