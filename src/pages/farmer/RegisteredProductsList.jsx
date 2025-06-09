@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react"
 import { Link } from "react-router-dom"
 import ReactDOM from "react-dom"
+import LoadingSpinner from "../../components/common/LoadingSpinner"
 import "../../styles/components/sections/RegisteredProductsList.css"
 
 const RegisteredProductsList = () => {
@@ -473,10 +474,7 @@ const RegisteredProductsList = () => {
         return (
             <div className="registered-products-container">
                 <h2 className="page-title">등록 상품 확인</h2>
-                <div className="loading-container">
-                    <div className="loading-spinner"></div>
-                    <p className="loading-text">상품 목록을 불러오는 중...</p>
-                </div>
+                <LoadingSpinner />
             </div>
         )
     }
