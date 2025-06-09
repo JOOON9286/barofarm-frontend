@@ -20,6 +20,21 @@ function ProductDetail() {
     const [activeTab, setActiveTab] = useState("description")
     const [userId, setUserId] = useState(null)
 
+    // 문의 모달 관련 상태
+    const [isInquiryModalOpen, setIsInquiryModalOpen] = useState(false)
+    const [inquiryTitle, setInquiryTitle] = useState("")
+    const [inquiryContent, setInquiryContent] = useState("")
+    const [isPrivate, setIsPrivate] = useState(false)
+    const [inquirySubmitting, setInquirySubmitting] = useState(false)
+
+    // 문의 목록 관련 상태
+    const [inquiries, setInquiries] = useState([])
+    const [inquiriesLoading, setInquiriesLoading] = useState(false)
+    const [inquiriesError, setInquiriesError] = useState(null)
+
+    // 문의 상세 보기 상태
+    const [selectedInquiry, setSelectedInquiry] = useState(null)
+
     // API 설정
     const API_BASE_URL = "http://localhost:8080/api"
 
@@ -66,6 +81,24 @@ function ProductDetail() {
             console.error("토큰 디코딩 오류:", error)
             return null
         }
+    }
+
+    // 이름 마스킹 함수
+    const maskName = (name) => {
+        if (!name || name.length <= 1) return name
+        if (name.length === 2) {
+            return name[0] + "*"
+        }
+        // 3글자 이상인 경우 가운데 글자들을 *로 마스킹
+        return name[0] + "*".repeat(name.length - 2) + name[name.length - 1]
+    }
+
+    // 작성자 표시 함수
+    const getAuthorDisplay = (inquiry) => {
+        if (inquiry.isPrivate) {
+            return "비밀글입니다. 🔒"
+        }
+        return inquiry.username ? maskName(inquiry.username) : "익명"
     }
 
     // 사용자 정보 가져오기
@@ -119,6 +152,153 @@ function ProductDetail() {
             fetchProduct()
         }
     }, [id])
+
+    // 상품별 문의 목록 가져오기
+    const fetchInquiries = async () => {
+        try {
+            setInquiriesLoading(true)
+            setInquiriesError(null)
+
+            console.log(`문의 목록 API 호출: ${API_BASE_URL}/questions/product?productId=${id}`)
+
+            const response = await fetch(`${API_BASE_URL}/questions/product?productId=${id}`, {
+                method: "GET",
+                headers: getAuthHeaders(),
+            })
+
+            console.log("문의 목록 응답 상태:", response.status)
+            console.log("문의 목록 응답 헤더:", response.headers)
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! Status: ${response.status}`)
+            }
+
+            const data = await response.json()
+            console.log("문의 목록 전체 응답 데이터:", data)
+            console.log("문의 목록 배열:", data)
+
+            // 각 문의 항목의 구조 확인
+            if (data && data.length > 0) {
+                console.log("첫 번째 문의 항목 구조:", data[0])
+                console.log("첫 번째 문의 항목의 모든 키:", Object.keys(data[0]))
+            }
+
+            setInquiries(data)
+        } catch (error) {
+            console.error("문의 목록 조회 오류:", error)
+            setInquiriesError("문의 목록을 불러올 수 없습니다.")
+        } finally {
+            setInquiriesLoading(false)
+        }
+    }
+
+    // 문의 탭이 활성화될 때 문의 목록 조회
+    useEffect(() => {
+        if (activeTab === "inquiry" && id) {
+            fetchInquiries()
+        }
+    }, [activeTab, id])
+
+    // 문의 삭제
+    const handleDeleteInquiry = async (questionId) => {
+        if (!window.confirm("정말 이 문의를 삭제하시겠습니까?")) {
+            return
+        }
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/questions?questionId=${questionId}`, {
+                method: "DELETE",
+                headers: getAuthHeaders(),
+            })
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! Status: ${response.status}`)
+            }
+
+            alert("문의가 삭제되었습니다.")
+            fetchInquiries() // 목록 새로고침
+        } catch (error) {
+            console.error("문의 삭제 오류:", error)
+            alert("문의 삭제에 실패했습니다. 다시 시도해주세요.")
+        }
+    }
+
+    // 문의 제출
+    const handleInquirySubmit = async () => {
+        if (!inquiryTitle.trim()) {
+            alert("제목을 입력해주세요.")
+            return
+        }
+        if (!inquiryContent.trim()) {
+            alert("내용을 입력해주세요.")
+            return
+        }
+
+        try {
+            setInquirySubmitting(true)
+
+            const currentUserId = userId || getUserIdFromToken()
+            if (!currentUserId) {
+                alert("사용자 정보를 가져올 수 없습니다. 다시 로그인해주세요.")
+                return
+            }
+
+            // 디버깅을 위한 상세 로그
+            console.log("=== 문의 등록 디버깅 ===")
+            console.log("isPrivate 체크박스 상태:", isPrivate)
+            console.log("isPrivate 타입:", typeof isPrivate)
+            console.log("isPrivate 값:", isPrivate)
+
+            const inquiryData = {
+                userId: currentUserId,
+                productId: product.id,
+                title: inquiryTitle.trim(),
+                content: inquiryContent.trim(),
+                isPrivate: isPrivate,
+            }
+
+            console.log("전송할 데이터:", inquiryData)
+            console.log("전송할 데이터 JSON:", JSON.stringify(inquiryData))
+            console.log("isPrivate 필드 타입:", typeof inquiryData.isPrivate)
+            console.log("isPrivate 필드 값:", inquiryData.isPrivate)
+
+            const response = await fetch(`${API_BASE_URL}/questions`, {
+                method: "POST",
+                headers: getAuthHeaders(),
+                body: JSON.stringify(inquiryData),
+            })
+
+            console.log("응답 상태:", response.status)
+            console.log("응답 Content-Type:", response.headers.get("content-type"))
+
+            if (!response.ok) {
+                const errorText = await response.text()
+                console.log("에러 응답:", errorText)
+                throw new Error(`HTTP error! Status: ${response.status}`)
+            }
+
+            // 응답이 JSON인지 텍스트인지 확인
+            const contentType = response.headers.get("content-type")
+            let responseData
+
+            if (contentType && contentType.includes("application/json")) {
+                responseData = await response.json()
+                console.log("JSON 응답 데이터:", responseData)
+            } else {
+                responseData = await response.text()
+                console.log("텍스트 응답 데이터:", responseData)
+            }
+
+            alert("문의가 등록되었습니다.")
+            handleInquiryModalClose()
+            fetchInquiries() // 문의 목록 새로고침
+        } catch (error) {
+            console.error("문의 등록 오류:", error)
+            alert("문의 등록에 실패했습니다. 다시 시도해주세요.")
+        } finally {
+            setInquirySubmitting(false)
+        }
+    }
 
     // 상품 상세 정보 (백엔드 데이터 또는 기본값)
     const product = productData
@@ -295,6 +475,42 @@ function ProductDetail() {
         }
     }
 
+    // 문의하기 버튼 클릭 핸들러
+    const handleInquiryModalOpen = () => {
+        const token = localStorage.getItem("accessToken")
+        if (!token) {
+            alert("문의하기는 로그인이 필요합니다.")
+            return
+        }
+        setIsInquiryModalOpen(true)
+    }
+
+    // 문의 모달 닫기
+    const handleInquiryModalClose = () => {
+        setIsInquiryModalOpen(false)
+        setInquiryTitle("")
+        setInquiryContent("")
+        setIsPrivate(false)
+    }
+
+    // 날짜 포맷팅 함수
+    const formatDate = (dateString) => {
+        const date = new Date(dateString)
+        return date
+            .toLocaleDateString("ko-KR", {
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+            })
+            .replace(/\. /g, ".")
+            .replace(/\.$/, "")
+    }
+
+    // 문의 상세 보기
+    const handleInquiryClick = (inquiry) => {
+        setSelectedInquiry(selectedInquiry?.id === inquiry.id ? null : inquiry)
+    }
+
     return (
         <div className="App">
             <Header />
@@ -341,7 +557,6 @@ function ProductDetail() {
                                     />
                                     <div className="farmer-details">
                                         <h3 className="farmer-name">{product.farmer.name} 농부</h3>
-                                        {/* 농장 | 경력 15년 부분 삭제 */}
                                     </div>
                                 </div>
                                 <p className="farmer-description">{product.farmer.description}</p>
@@ -426,7 +641,7 @@ function ProductDetail() {
                                 onClick={() => setActiveTab("inquiry")}
                                 className={`tab-button ${activeTab === "inquiry" ? "active" : ""}`}
                             >
-                                문의
+                                문의 ({inquiries.length})
                             </button>
                         </div>
 
@@ -444,7 +659,6 @@ function ProductDetail() {
                                                 <h3>
                                                     {product.farmer.name} 농부의 {product.name}
                                                 </h3>
-                                                {/* 농장 | 경력 15년 부분 삭제 */}
                                             </div>
                                         </div>
                                         <p className="farmer-profile-description">{product.farmer.description}</p>
@@ -474,7 +688,6 @@ function ProductDetail() {
                                             <div className="info-label">중량/용량</div>
                                             <div className="info-value">{product.details.weight}</div>
                                         </div>
-
                                         <div className="info-row">
                                             <div className="info-label">유통기한</div>
                                             <div className="info-value">{product.details.expiry}</div>
@@ -538,15 +751,189 @@ function ProductDetail() {
                             {activeTab === "inquiry" && (
                                 <div className="inquiry-content">
                                     <div className="inquiry-header">
-                                        <h3 className="content-title">상품 문의</h3>
-                                        <button className="write-inquiry-button">문의하기</button>
+                                        <h3 className="content-title">상품 문의 ({inquiries.length})</h3>
+                                        <button className="write-inquiry-button" onClick={handleInquiryModalOpen}>
+                                            문의하기
+                                        </button>
                                     </div>
-                                    <div className="no-inquiry-message">등록된 문의가 없습니다.</div>
+
+                                    {inquiriesLoading ? (
+                                        <LoadingSpinner />
+                                    ) : inquiriesError ? (
+                                        <div className="error-message">{inquiriesError}</div>
+                                    ) : (
+                                        <div className="inquiry-board">
+                                            <table className="inquiry-table">
+                                                <thead>
+                                                <tr>
+                                                    <th className="title-col">제목</th>
+                                                    <th className="author-col">작성자</th>
+                                                    <th className="date-col">작성일</th>
+                                                    <th className="status-col">답변상태</th>
+                                                </tr>
+                                                </thead>
+                                                <tbody>
+                                                {inquiries.length > 0 ? (
+                                                    inquiries.map((inquiry) => (
+                                                        <>
+                                                            <tr
+                                                                key={inquiry.id}
+                                                                className={`inquiry-row ${selectedInquiry?.id === inquiry.id ? "active" : ""}`}
+                                                                onClick={() => handleInquiryClick(inquiry)}
+                                                            >
+                                                                <td className="title-col">
+                                                                    {inquiry.isPrivate && <span className="lock-icon">🔒</span>}
+                                                                    {inquiry.title}
+                                                                </td>
+                                                                <td className="author-col">{getAuthorDisplay(inquiry)}</td>
+                                                                <td className="date-col">{formatDate(inquiry.createdAt)}</td>
+                                                                <td className={`status-col ${inquiry.answered ? "answered" : ""}`}>
+                                                                    {inquiry.answered ? "답변완료" : "답변대기"}
+                                                                </td>
+                                                            </tr>
+                                                            {selectedInquiry?.id === inquiry.id && (
+                                                                <tr className="inquiry-detail-row">
+                                                                    <td colSpan="4" className="inquiry-detail">
+                                                                        <div className="inquiry-content-box">
+                                                                            {inquiry.isPrivate && userId !== inquiry.userId ? (
+                                                                                <p className="private-message">비밀글입니다. 작성자만 확인할 수 있습니다.</p>
+                                                                            ) : (
+                                                                                <>
+                                                                                    <div className="inquiry-question">
+                                                                                        <div className="question-icon">Q</div>
+                                                                                        <div className="question-content">
+                                                                                            {inquiry.content}
+                                                                                            {userId === inquiry.userId && (
+                                                                                                <button
+                                                                                                    className="delete-inquiry-btn"
+                                                                                                    onClick={(e) => {
+                                                                                                        e.stopPropagation()
+                                                                                                        handleDeleteInquiry(inquiry.id)
+                                                                                                    }}
+                                                                                                >
+                                                                                                    삭제
+                                                                                                </button>
+                                                                                            )}
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    {inquiry.answer && (
+                                                                                        <div className="inquiry-answer">
+                                                                                            <div className="answer-icon">A</div>
+                                                                                            <div className="answer-content">
+                                                                                                <div className="answer-text">{inquiry.answer}</div>
+                                                                                                <div className="answer-signature">
+                                                                                                    감사합니다.
+                                                                                                    <br />
+                                                                                                    Better Life for All. BaroFarm
+                                                                                                </div>
+                                                                                                {inquiry.answeredAt && (
+                                                                                                    <div className="answer-date-bottom">
+                                                                                                        {formatDate(inquiry.answeredAt)}
+                                                                                                    </div>
+                                                                                                )}
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    )}
+                                                                                </>
+                                                                            )}
+                                                                        </div>
+                                                                    </td>
+                                                                </tr>
+                                                            )}
+                                                        </>
+                                                    ))
+                                                ) : (
+                                                    <tr>
+                                                        <td colSpan="4" className="no-inquiry-message">
+                                                            등록된 문의가 없습니다.
+                                                        </td>
+                                                    </tr>
+                                                )}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    )}
                                 </div>
                             )}
                         </div>
                     </div>
                 </div>
+
+                {/* 문의 모달 */}
+                {isInquiryModalOpen && (
+                    <div className="inquiry-modal-overlay" onClick={handleInquiryModalClose}>
+                        <div className="inquiry-modal" onClick={(e) => e.stopPropagation()}>
+                            <div className="inquiry-modal-header">
+                                <h3>상품 문의</h3>
+                                <button className="inquiry-modal-close" onClick={handleInquiryModalClose}>
+                                    ×
+                                </button>
+                            </div>
+
+                            <div className="inquiry-modal-body">
+                                <div className="inquiry-product-info">
+                                    <img src={product.image || "/placeholder.svg"} alt={product.name} className="inquiry-product-image" />
+                                    <div className="inquiry-product-details">
+                                        <h4>{product.name}</h4>
+                                        <p>{product.price.toLocaleString()}원</p>
+                                    </div>
+                                </div>
+
+                                <div className="inquiry-form">
+                                    <div className="form-group">
+                                        <label htmlFor="inquiryTitle">제목 *</label>
+                                        <input
+                                            type="text"
+                                            id="inquiryTitle"
+                                            value={inquiryTitle}
+                                            onChange={(e) => setInquiryTitle(e.target.value)}
+                                            placeholder="문의 제목을 입력해주세요"
+                                            maxLength={100}
+                                        />
+                                        <div className="char-count">{inquiryTitle.length}/100</div>
+                                    </div>
+
+                                    <div className="form-group">
+                                        <label htmlFor="inquiryContent">내용 *</label>
+                                        <textarea
+                                            id="inquiryContent"
+                                            value={inquiryContent}
+                                            onChange={(e) => setInquiryContent(e.target.value)}
+                                            placeholder="문의 내용을 입력해주세요"
+                                            rows={6}
+                                            maxLength={1000}
+                                        />
+                                        <div className="char-count">{inquiryContent.length}/1000</div>
+                                    </div>
+
+                                    <div className="form-group">
+                                        <label className="checkbox-label">
+                                            <input
+                                                type="checkbox"
+                                                checked={isPrivate}
+                                                onChange={(e) => {
+                                                    console.log("체크박스 변경:", e.target.checked)
+                                                    setIsPrivate(e.target.checked)
+                                                }}
+                                            />
+                                            비밀글로 작성하기
+                                        </label>
+                                        <p className="privacy-note">비밀글로 작성하시면 작성자와 판매자만 확인할 수 있습니다.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="inquiry-modal-footer">
+                                <button className="inquiry-cancel-btn" onClick={handleInquiryModalClose} disabled={inquirySubmitting}>
+                                    취소
+                                </button>
+                                <button className="inquiry-submit-btn" onClick={handleInquirySubmit} disabled={inquirySubmitting}>
+                                    {inquirySubmitting ? "등록 중..." : "문의 등록"}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
             </main>
             <Footer />
         </div>
