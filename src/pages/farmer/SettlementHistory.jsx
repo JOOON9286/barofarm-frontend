@@ -15,11 +15,11 @@ const SettlementHistory = () => {
         {
             id: 1,
             settlementId: "STL-20241201",
-            period: "2024.11.01 ~ 2024.11.30",
+            period: "2025.01.02 ~ 2025.02.01",
             totalSales: 450000,
             settlementAmount: 450000,
             status: "정산완료",
-            settlementDate: "2024.12.01",
+            settlementDate: "2025.02.02",
             orders: [
                 { orderId: "ORD-20241115", productName: "유기농 쌀 10kg", quantity: 2, amount: 120000 },
                 { orderId: "ORD-20241118", productName: "유기농 배추 3kg", quantity: 5, amount: 75000 },
@@ -30,11 +30,11 @@ const SettlementHistory = () => {
         {
             id: 2,
             settlementId: "STL-20241101",
-            period: "2024.10.01 ~ 2024.10.31",
+            period: "2025.02.02 ~ 2025.03.01",
             totalSales: 380000,
             settlementAmount: 380000,
             status: "정산완료",
-            settlementDate: "2024.11.01",
+            settlementDate: "2025.03.02",
             orders: [
                 { orderId: "ORD-20241005", productName: "유기농 쌀 10kg", quantity: 1, amount: 60000 },
                 { orderId: "ORD-20241012", productName: "유기농 배추 3kg", quantity: 8, amount: 120000 },
@@ -45,11 +45,11 @@ const SettlementHistory = () => {
         {
             id: 3,
             settlementId: "STL-20241001",
-            period: "2024.09.01 ~ 2024.09.30",
+            period: "2025.03.02 ~ 2025.04.01",
             totalSales: 520000,
             settlementAmount: 520000,
             status: "정산완료",
-            settlementDate: "2024.10.01",
+            settlementDate: "2025.04.02",
             orders: [
                 { orderId: "ORD-20240905", productName: "유기농 쌀 10kg", quantity: 3, amount: 180000 },
                 { orderId: "ORD-20240912", productName: "유기농 배추 3kg", quantity: 6, amount: 90000 },
@@ -60,11 +60,11 @@ const SettlementHistory = () => {
         {
             id: 4,
             settlementId: "STL-PENDING",
-            period: "2024.12.01 ~ 2024.12.31",
+            period: "2025.04.02 ~ 2025.05.01",
             totalSales: 180000,
             settlementAmount: 180000,
             status: "정산대기",
-            settlementDate: "2025.01.01 예정",
+            settlementDate: "2025.05.02 예정",
             orders: [
                 { orderId: "ORD-20241205", productName: "유기농 쌀 10kg", quantity: 1, amount: 60000 },
                 { orderId: "ORD-20241210", productName: "유기농 배추 3kg", quantity: 4, amount: 60000 },
