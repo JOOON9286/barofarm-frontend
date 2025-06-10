@@ -260,6 +260,9 @@ const RegisteredProductsList = () => {
 
     // 수정 모달 관련 핸들러
     const handleEditClick = (product) => {
+        console.log("=== 수정 모달 열기 ===")
+        console.log("선택된 상품:", product)
+
         setProductToEdit(product)
         setEditFormData({
             productName: product.name || "",
@@ -274,8 +277,10 @@ const RegisteredProductsList = () => {
 
         if (product.imageUrl) {
             setEditPreviewUrl(product.imageUrl)
+            console.log("기존 이미지 URL:", product.imageUrl)
         } else {
             setEditPreviewUrl(null)
+            console.log("기존 이미지 없음")
         }
 
         setEditProductImage(null)
@@ -313,10 +318,17 @@ const RegisteredProductsList = () => {
     const handleEditImageChange = (e) => {
         const file = e.target.files[0]
         if (file) {
+            console.log("=== 새 이미지 선택 ===")
+            console.log("선택된 파일:", file)
+            console.log("파일 이름:", file.name)
+            console.log("파일 크기:", file.size)
+            console.log("파일 타입:", file.type)
+
             setEditProductImage(file)
             const reader = new FileReader()
             reader.onloadend = () => {
                 setEditPreviewUrl(reader.result)
+                console.log("미리보기 URL 설정 완료")
             }
             reader.readAsDataURL(file)
         }
@@ -340,6 +352,13 @@ const RegisteredProductsList = () => {
                 throw new Error("로그인이 필요합니다.")
             }
 
+            console.log("=== 상품 수정 요청 시작 ===")
+            console.log("수정할 상품 ID:", productToEdit.id)
+            console.log("기존 상품 데이터:", productToEdit)
+            console.log("폼 데이터:", editFormData)
+            console.log("새 이미지 파일:", editProductImage)
+            console.log("현재 미리보기 URL:", editPreviewUrl)
+
             const updateData = {
                 productName: editFormData.productName,
                 category: editFormData.category,
@@ -349,7 +368,18 @@ const RegisteredProductsList = () => {
                 origin: editFormData.origin,
                 salesUnit: editFormData.salesUnit,
                 weight: editFormData.weight,
+                // 새 이미지가 선택되었으면 미리보기 URL(Base64) 전송, 아니면 기존 URL 유지
+                imageUrl: editProductImage ? editPreviewUrl : productToEdit.imageUrl,
             }
+
+            console.log("=== 이미지 처리 상태 ===")
+            console.log("새 이미지 선택됨:", !!editProductImage)
+            console.log("기존 이미지 URL:", productToEdit.imageUrl)
+            console.log("전송할 imageUrl:", updateData.imageUrl || "없음")
+
+            console.log("=== 백엔드로 전송할 데이터 ===")
+            console.log("updateData:", updateData)
+            console.log("JSON.stringify(updateData):", JSON.stringify(updateData))
 
             const response = await fetch(`/api/products/my/${productToEdit.id}`, {
                 method: "PUT",
@@ -360,6 +390,10 @@ const RegisteredProductsList = () => {
                 body: JSON.stringify(updateData),
             })
 
+            console.log("=== 백엔드 응답 ===")
+            console.log("응답 상태:", response.status)
+            console.log("응답 헤더:", response.headers)
+
             if (!response.ok) {
                 if (response.status === 401) {
                     throw new Error("인증이 만료되었습니다. 다시 로그인해주세요.")
@@ -369,12 +403,16 @@ const RegisteredProductsList = () => {
                     throw new Error("이 상품을 수정할 권한이 없습니다.")
                 } else if (response.status === 400) {
                     const errorData = await response.json()
+                    console.log("400 에러 응답 데이터:", errorData)
                     throw new Error(`입력 데이터가 올바르지 않습니다: ${errorData.message || ""}`)
                 }
                 throw new Error(`HTTP error! status: ${response.status}`)
             }
 
-            // 로컬 상태 업데이트
+            const responseData = await response.json()
+            console.log("백엔드 응답 데이터:", responseData)
+
+            // 로컬 상태 업데이트 시 기존 이미지 URL 유지
             const updatedProducts = products.map((p) =>
                 p.id === productToEdit.id
                     ? {
@@ -387,6 +425,8 @@ const RegisteredProductsList = () => {
                         origin: updateData.origin,
                         salesUnit: updateData.salesUnit,
                         weight: updateData.weight,
+                        // 기존 이미지 URL 유지 (백엔드에서 이미지 처리가 안되고 있으므로)
+                        imageUrl: p.imageUrl,
                     }
                     : p,
             )
@@ -860,12 +900,36 @@ const RegisteredProductsList = () => {
                                                 required
                                             >
                                                 <option value="">카테고리를 선택해주세요.</option>
-                                                <option value="vegetable">채소</option>
-                                                <option value="fruit">과일</option>
-                                                <option value="grain">곡물</option>
-                                                <option value="mushroom">버섯</option>
-                                                <option value="nut">견과류</option>
-                                                <option value="other">기타</option>
+
+                                                <optgroup label="채소">
+                                                    <option value="root_vegetables">고구마/감자/당근</option>
+                                                    <option value="leafy_greens">시금치/쌈채소/나물</option>
+                                                    <option value="cruciferous_vegetables">브로콜리/파프리카/양배추</option>
+                                                    <option value="allium_vegetables">양파/대파/마늘/배추</option>
+                                                    <option value="fruiting_vegetables">오이/호박/고추</option>
+                                                    <option value="sprouts_mushrooms">콩나물/버섯</option>
+                                                </optgroup>
+
+                                                <optgroup label="과일">
+                                                    <option value="apple_pear">사과/배</option>
+                                                    <option value="citrus">귤/오렌지/레몬</option>
+                                                    <option value="berry">딸기/블루베리/체리</option>
+                                                    <option value="tropical">바나나/키위/망고</option>
+                                                    <option value="stone_fruit">복숭아/자두/살구</option>
+                                                    <option value="melon">참외/멜론/수박</option>
+                                                    <option value="grape">포도</option>
+                                                </optgroup>
+
+                                                <optgroup label="곡물">
+                                                    <option value="rice">쌀</option>
+                                                    <option value="mixed_grains">잡곡</option>
+                                                    <option value="brown_rice">현미</option>
+                                                    <option value="nuts">견과류</option>
+                                                </optgroup>
+
+                                                <optgroup label="기타">
+                                                    <option value="other">기타</option>
+                                                </optgroup>
                                             </select>
                                         </div>
 
