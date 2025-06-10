@@ -4,6 +4,8 @@ import { useState, useEffect, useRef } from "react"
 import { Link } from "react-router-dom"
 import ReactDOM from "react-dom"
 import LoadingSpinner from "../../components/common/LoadingSpinner"
+import CustomAlert from "../../components/common/CustomAlert"
+import { useCustomAlert } from "../../hooks/useCustomAlert"
 import "../../styles/components/sections/RegisteredProductsList.css"
 
 const RegisteredProductsList = () => {
@@ -31,6 +33,9 @@ const RegisteredProductsList = () => {
     const [productToEdit, setProductToEdit] = useState(null)
     const [editLoading, setEditLoading] = useState(false)
     const [editError, setEditError] = useState(null)
+
+    // 커스텀 알럿 훅 사용
+    const { alertState, hideAlert, showSuccess, showError, showConfirm } = useCustomAlert()
 
     // 수정 폼 데이터
     const [editFormData, setEditFormData] = useState({
@@ -230,7 +235,7 @@ const RegisteredProductsList = () => {
         try {
             const accessToken = localStorage.getItem("accessToken")
             if (!accessToken) {
-                alert("로그인이 필요합니다.")
+                showError("로그인이 필요합니다.")
                 return
             }
 
@@ -248,10 +253,10 @@ const RegisteredProductsList = () => {
             const updatedProducts = products.filter((p) => p.id !== productToDelete.id)
             setProducts(updatedProducts)
 
-            alert("상품이 성공적으로 삭제되었습니다.")
+            showSuccess("상품이 성공적으로 삭제되었습니다.")
         } catch (error) {
             console.error("상품 삭제 실패:", error)
-            alert("상품 삭제에 실패했습니다. 다시 시도해주세요.")
+            showError("상품 삭제에 실패했습니다. 다시 시도해주세요.")
         } finally {
             setShowDeleteModal(false)
             setProductToDelete(null)
@@ -433,10 +438,11 @@ const RegisteredProductsList = () => {
             setProducts(updatedProducts)
 
             closeEditModal()
-            alert("상품이 성공적으로 수정되었습니다.")
+            showSuccess("상품이 성공적으로 수정되었습니다.")
         } catch (error) {
             console.error("상품 수정 실패:", error)
             setEditError(error.message || "상품 수정에 실패했습니다. 다시 시도해주세요.")
+            showError(error.message || "상품 수정에 실패했습니다. 다시 시도해주세요.")
         } finally {
             setEditLoading(false)
         }
@@ -447,11 +453,12 @@ const RegisteredProductsList = () => {
         const categoryMap = {
             // 채소 카테고리
             root_vegetables: "고구마/감자/당근",
-            leafy_greens: "시금치/쌈채소/나물", // 이 부분이 누락되어 있었습니다
-            leafy_vegetables: "시금치/쌈채소/나물", // 혹시 다른 이름으로도 사용될 수 있어서 추가
+            leafy_greens: "시금치/쌈채소/나물",
+            leafy_vegetables: "시금치/쌈채소/나물",
             cruciferous_vegetables: "브로콜리/파프리카/양배추",
             allium_vegetables: "양파/대파/마늘/배추",
             fruiting_vegetables: "오이/호박/고추",
+            fruit_vegetables: "오이/호박/고추", // 추가된 매핑
             sprouts_mushrooms: "콩나물/버섯",
 
             // 과일 카테고리
@@ -473,6 +480,7 @@ const RegisteredProductsList = () => {
             // 곡물 카테고리
             rice: "쌀",
             mixed_grains: "잡곡",
+            mixed_grain: "잡곡", // 추가된 매핑
             brown_rice: "현미",
             nuts: "견과류",
 
@@ -583,11 +591,29 @@ const RegisteredProductsList = () => {
                             <div className="filter-options">
                                 <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
                                     <option value="all">전체 카테고리</option>
-                                    <option value="vegetable">채소</option>
-                                    <option value="fruit">과일</option>
-                                    <option value="grain">곡물</option>
-                                    <option value="mushroom">버섯</option>
-                                    <option value="nut">견과류</option>
+                                    <optgroup label="채소">
+                                        <option value="root_vegetables">고구마/감자/당근</option>
+                                        <option value="leafy_greens">시금치/쌈채소/나물</option>
+                                        <option value="cruciferous_vegetables">브로콜리/파프리카/양배추</option>
+                                        <option value="allium_vegetables">양파/대파/마늘/배추</option>
+                                        <option value="fruiting_vegetables">오이/호박/고추</option>
+                                        <option value="sprouts_mushrooms">콩나물/버섯</option>
+                                    </optgroup>
+                                    <optgroup label="과일">
+                                        <option value="apple_pear">사과/배</option>
+                                        <option value="citrus">귤/오렌지/레몬</option>
+                                        <option value="berry">딸기/블루베리/체리</option>
+                                        <option value="tropical">바나나/키위/망고</option>
+                                        <option value="stone_fruit">복숭아/자두/살구</option>
+                                        <option value="melon">참외/멜론/수박</option>
+                                        <option value="grape">포도</option>
+                                    </optgroup>
+                                    <optgroup label="곡물">
+                                        <option value="rice">쌀</option>
+                                        <option value="mixed_grains">잡곡</option>
+                                        <option value="brown_rice">현미</option>
+                                        <option value="nuts">견과류</option>
+                                    </optgroup>
                                     <option value="other">기타</option>
                                 </select>
 
@@ -1081,6 +1107,20 @@ const RegisteredProductsList = () => {
                     </div>,
                     document.body,
                 )}
+
+            {/* 커스텀 알럿 컴포넌트 */}
+            <CustomAlert
+                isOpen={alertState.isOpen}
+                onClose={hideAlert}
+                title={alertState.title}
+                message={alertState.message}
+                type={alertState.type}
+                showCancel={alertState.showCancel}
+                confirmText={alertState.confirmText}
+                cancelText={alertState.cancelText}
+                onConfirm={alertState.onConfirm}
+                onCancel={alertState.onCancel}
+            />
         </div>
     )
 }

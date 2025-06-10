@@ -295,7 +295,7 @@
 
 /* 열 너비 조정 - 할인 열 제거 후 재분배 */
 .products-table th:nth-child(1) {
-    width: 80px;
+    width: 190px; /* 140px에서 160px로 변경 */
 } /* 이미지 */
 .products-table th:nth-child(2) {
     width: 25%;
@@ -320,12 +320,12 @@
 } /* 관리 - 드롭다운 버튼만 들어갈 크기 */
 
 .product-image {
-    width: 80px;
+    width: 190px; /* 140px에서 160px로 변경 */
 }
 
 .product-image img {
-    width: 50px;
-    height: 50px;
+    width: 140px; /* 90px에서 110px로 변경 */
+    height: 90px; /* 높이는 그대로 유지 */
     object-fit: cover;
     border-radius: 4px;
     display: inline-block;
@@ -333,8 +333,8 @@
 
 /* 이미지 placeholder 스타일 */
 .no-image-placeholder {
-    width: 50px;
-    height: 50px;
+    width: 140px; /* 90px에서 110px로 변경 */
+    height: 90px; /* 높이는 그대로 유지 */
     display: inline-flex;
     flex-direction: column;
     align-items: center;
@@ -405,46 +405,11 @@
     box-shadow: 0 1px 3px rgba(5, 150, 105, 0.1);
 }
 
-.status-badge.active::before {
-    content: "";
-    position: absolute;
-    left: 8px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 6px;
-    height: 6px;
-    background-color: #10b981;
-    border-radius: 50%;
-    animation: pulse 2s infinite;
-}
-
 .status-badge.soldout {
     background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
     color: #6b7280;
     border: 1px solid #d1d5db;
     box-shadow: 0 1px 3px rgba(107, 114, 128, 0.1);
-}
-
-.status-badge.soldout::before {
-    content: "";
-    position: absolute;
-    left: 8px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 6px;
-    height: 6px;
-    background-color: #9ca3af;
-    border-radius: 50%;
-}
-
-@keyframes pulse {
-    0%,
-    100% {
-        opacity: 1;
-    }
-    50% {
-        opacity: 0.5;
-    }
 }
 
 /* 드롭다운 스타일 */

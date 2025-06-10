@@ -7,6 +7,8 @@ const FarmerSalesHistory = () => {
     // 판매 내역 상태
     const [salesData, setSalesData] = useState([])
     const [filteredSales, setFilteredSales] = useState([])
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState(null)
 
     // 필터링 및 검색 상태
     const [searchTerm, setSearchTerm] = useState("")
@@ -20,7 +22,7 @@ const FarmerSalesHistory = () => {
 
     // 통계 데이터
     const [stats, setStats] = useState({
-        totalSales: 0,
+        totalOrders: 0,
         totalRevenue: 0,
         completedOrders: 0,
         pendingOrders: 0,
@@ -28,7 +30,133 @@ const FarmerSalesHistory = () => {
 
     // 모달 상태
     const [isModalOpen, setIsModalOpen] = useState(false)
-    const [selectedSale, setSelectedSale] = useState(null)
+    const [selectedOrder, setSelectedOrder] = useState(null)
+
+    // 상태 매핑 함수
+    const mapStatus = (apiStatus) => {
+        const statusMap = {
+            PENDING: "결제대기",
+            PAID: "결제완료",
+            PAYMENT_COMPLETED: "결제완료",
+            SHIPPING: "배송중",
+            COMPLETED: "배송완료",
+            CANCELLED: "주문취소",
+        }
+        return statusMap[apiStatus] || apiStatus
+    }
+
+    // 결제방법 매핑 함수
+    const mapPaymentMethod = (apiMethod) => {
+        const methodMap = {
+            CARD: "카드결제",
+            BANK_TRANSFER: "계좌이체",
+            TOSS: "토스페이",
+        }
+        return methodMap[apiMethod] || apiMethod
+    }
+
+    // API 데이터를 화면용 데이터로 변환 (주문 단위로 그룹핑)
+    const transformApiData = (apiData) => {
+        console.log("🔄 API 데이터 변환 시작:", apiData)
+
+        const transformedData = apiData.map((order) => {
+            console.log("📦 주문 데이터 처리:", order)
+
+            // 주문에 포함된 상품들의 총 개수 계산
+            const totalItems = order.items.reduce((sum, item) => sum + item.quantity, 0)
+
+            // 대표 상품명 생성 (첫 번째 상품명 + 외 N개)
+            const representativeProductName =
+                order.items.length > 1
+                    ? `${order.items[0].productName} 외 ${order.items.length - 1}개`
+                    : order.items[0].productName
+
+            const transformedOrder = {
+                id: order.orderId,
+                orderId: order.orderId,
+                orderNumber: order.orderNumber,
+                representativeProductName,
+                totalItems,
+                totalAmount: order.totalAmount,
+                orderDate: order.orderedAt.split("T")[0],
+                status: mapStatus(order.status),
+                customerName: order.buyerName,
+                paymentMethod: mapPaymentMethod(order.paymentMethod),
+                items: order.items, // 전체 상품 목록 보관
+                originalOrderData: order,
+            }
+
+            console.log("✅ 변환된 주문:", transformedOrder)
+            return transformedOrder
+        })
+
+        // 주문번호 기준 내림차순 정렬 (큰 번호부터)
+        transformedData.sort((a, b) => b.orderId - a.orderId)
+
+        console.log("🎯 최종 변환된 데이터:", transformedData)
+        return transformedData
+    }
+
+    // 판매 내역 API 호출
+    const fetchSalesHistory = async () => {
+        try {
+            setLoading(true)
+            setError(null)
+
+            const token = localStorage.getItem("accessToken")
+            console.log("🔑 사용할 토큰:", token ? "토큰 존재" : "토큰 없음")
+
+            if (!token) {
+                throw new Error("인증 토큰이 없습니다.")
+            }
+
+            console.log("📡 API 호출 시작: http://localhost:8080/api/order/sales/history")
+
+            const response = await fetch("http://localhost:8080/api/order/sales/history", {
+                method: "GET",
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    "Content-Type": "application/json",
+                },
+            })
+
+            console.log("📨 API 응답 상태:", response.status, response.statusText)
+
+            if (!response.ok) {
+                if (response.status === 401) {
+                    throw new Error("인증이 만료되었습니다. 다시 로그인해주세요.")
+                } else if (response.status === 403) {
+                    throw new Error("농부 권한이 필요합니다. 농부 계정으로 로그인해주세요.")
+                } else {
+                    throw new Error("판매 내역을 불러오는데 실패했습니다.")
+                }
+            }
+
+            const apiData = await response.json()
+            console.log("📋 받은 API 데이터:", apiData)
+            console.log("📊 데이터 타입:", typeof apiData, "배열 여부:", Array.isArray(apiData))
+            console.log("📈 데이터 길이:", apiData?.length || 0)
+
+            const transformedData = transformApiData(apiData)
+
+            setSalesData(transformedData)
+            setFilteredSales(transformedData)
+            calculateStats(transformedData)
+
+            console.log("✅ 데이터 설정 완료")
+        } catch (err) {
+            console.error("❌ 판매 내역 조회 오류:", err)
+            setError(err.message)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    // 컴포넌트 마운트 시 데이터 로드
+    useEffect(() => {
+        console.log("🚀 컴포넌트 마운트 - API 호출 시작")
+        fetchSalesHistory()
+    }, [])
 
     // ESC 키로 모달 닫기
     useEffect(() => {
@@ -53,141 +181,31 @@ const FarmerSalesHistory = () => {
         }
     }, [isModalOpen])
 
-    // 샘플 데이터 로드
-    useEffect(() => {
-        // 실제로는 API에서 데이터를 가져오겠지만, 여기서는 샘플 데이터 사용
-        const generateSampleData = () => {
-            const statuses = ["배송완료", "배송중", "결제완료", "주문취소"]
-            const productNames = [
-                "유기농 당근 1kg",
-                "유기농 오이 3개",
-                "유기농 애호박 1개",
-                "유기농 양상추 1개",
-                "유기농 쌈채소 200g",
-                "유기농 콩나물 150g",
-            ]
-
-            const sampleData = []
-
-            // 오늘 날짜
-            const today = new Date()
-
-            // 최근 3개월 동안의 판매 데이터 생성
-            for (let i = 0; i < 50; i++) {
-                const orderDate = new Date(today)
-                orderDate.setDate(today.getDate() - Math.floor(Math.random() * 90)) // 최근 90일 내의 랜덤 날짜
-
-                const productIndex = Math.floor(Math.random() * productNames.length)
-                const quantity = Math.floor(Math.random() * 5) + 1
-                const price = [4900, 3000, 1800, 3500, 4500, 3200][productIndex]
-                const discount = [18, 25, 40, 0, 10, 36][productIndex]
-                const discountedPrice = Math.round(price * (1 - discount / 100))
-                const totalPrice = discountedPrice * quantity
-
-                sampleData.push({
-                    id: 1000 + i,
-                    orderNumber: `ORD-${2023}${String(Math.floor(Math.random() * 10000)).padStart(4, "0")}`,
-                    productName: productNames[productIndex],
-                    productId: productIndex + 1,
-                    quantity: quantity,
-                    price: price,
-                    discount: discount,
-                    totalPrice: totalPrice,
-                    orderDate: orderDate.toISOString().split("T")[0],
-                    status: statuses[Math.floor(Math.random() * statuses.length)],
-                    customerName: `고객${Math.floor(Math.random() * 100) + 1}`,
-                    paymentMethod: Math.random() > 0.5 ? "카드결제" : "계좌이체",
-                })
-            }
-
-            return sampleData.sort((a, b) => new Date(b.orderDate) - new Date(a.orderDate))
-        }
-
-        const sampleSales = generateSampleData()
-        setSalesData(sampleSales)
-        setFilteredSales(sampleSales)
-
-        // 통계 계산
-        calculateStats(sampleSales)
-    }, [])
-
-    // 통계 계산 함수
+    // 통계 계산 함수 (주문 기준으로 변경)
     const calculateStats = (data) => {
         const stats = {
-            totalSales: data.length,
-            totalRevenue: data.reduce((sum, item) => sum + item.totalPrice, 0),
-            completedOrders: data.filter((item) => item.status === "배송완료").length,
-            pendingOrders: data.filter((item) => ["배송중", "결제완료"].includes(item.status)).length,
+            totalOrders: data.length,
+            totalRevenue: data.reduce((sum, order) => sum + order.totalAmount, 0),
+            completedOrders: data.filter((order) => order.status === "배송완료").length,
+            pendingOrders: data.filter((order) => ["배송중", "결제완료"].includes(order.status)).length,
         }
 
+        console.log("📊 계산된 통계:", stats)
         setStats(stats)
     }
 
-    // 주문 취소 핸들러
-    const handleCancelOrder = (orderId) => {
-        // 실제 환경에서는 API 호출을 통해 서버에 취소 요청을 보내야 합니다
-        // 여기서는 로컬 상태만 업데이트합니다
-        const updatedSalesData = salesData.filter((sale) => sale.id !== orderId)
-        setSalesData(updatedSalesData)
-
-        // 모달 닫기
-        closeModal()
-
-        // 통계 다시 계산
-        calculateStats(updatedSalesData)
-    }
-
-    // 배송 완료 핸들러
-    const handleCompleteDelivery = (orderId) => {
-        // 실제 환경에서는 API 호출을 통해 서버에 상태 변경 요청을 보내야 합니다
-        // 여기서는 로컬 상태만 업데이트합니다
-        const updatedSalesData = salesData.map((sale) => {
-            if (sale.id === orderId) {
-                return { ...sale, status: "배송완료" }
-            }
-            return sale
-        })
-
-        setSalesData(updatedSalesData)
-
-        // 모달 닫기
-        closeModal()
-
-        // 통계 다시 계산
-        calculateStats(updatedSalesData)
-    }
-
-    // 배송 시작 핸들러
-    const handleStartShipping = (orderId) => {
-        // 실제 환경에서는 API 호출을 통해 서버에 상태 변경 요청을 보내야 합니다
-        // 여기서는 로컬 상태만 업데이트합니다
-        const updatedSalesData = salesData.map((sale) => {
-            if (sale.id === orderId) {
-                return { ...sale, status: "배송중" }
-            }
-            return sale
-        })
-
-        setSalesData(updatedSalesData)
-
-        // 모달 닫기
-        closeModal()
-
-        // 통계 다시 계산
-        calculateStats(updatedSalesData)
-    }
-
-    // 필터링 및 검색 로직
+    // 필터링 및 검색 로직 (주문 기준으로 변경)
     useEffect(() => {
         let result = [...salesData]
 
-        // 검색어 필터링
+        // 검색어 필터링 (주문에 포함된 모든 상품명도 검색 대상에 포함)
         if (searchTerm) {
             result = result.filter(
-                (sale) =>
-                    sale.productName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                    sale.orderNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                    sale.customerName.toLowerCase().includes(searchTerm.toLowerCase()),
+                (order) =>
+                    order.representativeProductName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    order.orderNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    order.customerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    order.items.some((item) => item.productName.toLowerCase().includes(searchTerm.toLowerCase())),
             )
         }
 
@@ -198,23 +216,19 @@ const FarmerSalesHistory = () => {
 
             switch (dateFilter) {
                 case "today":
-                    // 오늘 날짜만 필터링
-                    result = result.filter((sale) => sale.orderDate === today.toISOString().split("T")[0])
+                    result = result.filter((order) => order.orderDate === today.toISOString().split("T")[0])
                     break
                 case "week":
-                    // 최근 7일
                     filterDate.setDate(today.getDate() - 7)
-                    result = result.filter((sale) => new Date(sale.orderDate) >= filterDate)
+                    result = result.filter((order) => new Date(order.orderDate) >= filterDate)
                     break
                 case "month":
-                    // 최근 30일
                     filterDate.setDate(today.getDate() - 30)
-                    result = result.filter((sale) => new Date(sale.orderDate) >= filterDate)
+                    result = result.filter((order) => new Date(order.orderDate) >= filterDate)
                     break
                 case "threeMonths":
-                    // 최근 90일
                     filterDate.setDate(today.getDate() - 90)
-                    result = result.filter((sale) => new Date(sale.orderDate) >= filterDate)
+                    result = result.filter((order) => new Date(order.orderDate) >= filterDate)
                     break
                 default:
                     break
@@ -223,29 +237,31 @@ const FarmerSalesHistory = () => {
 
         // 상태 필터링
         if (statusFilter !== "all") {
-            result = result.filter((sale) => sale.status === statusFilter)
+            result = result.filter((order) => order.status === statusFilter)
         }
 
-        // 정렬
+        // 정렬 (주문 기준으로 변경)
         switch (sortOption) {
             case "newest":
-                result.sort((a, b) => new Date(b.orderDate) - new Date(a.orderDate))
+                result.sort((a, b) => b.orderId - a.orderId) // 주문번호 기준 내림차순
                 break
             case "oldest":
-                result.sort((a, b) => new Date(a.orderDate) - new Date(b.orderDate))
+                result.sort((a, b) => a.orderId - b.orderId) // 주문번호 기준 오름차순
                 break
             case "priceHigh":
-                result.sort((a, b) => b.totalPrice - a.totalPrice)
+                result.sort((a, b) => b.totalAmount - a.totalAmount)
                 break
             case "priceLow":
-                result.sort((a, b) => a.totalPrice - b.totalPrice)
+                result.sort((a, b) => a.totalAmount - b.totalAmount)
                 break
             default:
+                result.sort((a, b) => b.orderId - a.orderId) // 기본값도 주문번호 내림차순
                 break
         }
 
+        console.log("🔍 필터링 결과:", result.length, "건")
         setFilteredSales(result)
-        setCurrentPage(1) // 필터링 시 첫 페이지로 리셋
+        setCurrentPage(1)
     }, [salesData, searchTerm, dateFilter, statusFilter, sortOption])
 
     // 페이지네이션 로직
@@ -257,19 +273,6 @@ const FarmerSalesHistory = () => {
     // 페이지 변경 핸들러
     const handlePageChange = (pageNumber) => {
         setCurrentPage(pageNumber)
-    }
-
-    // 상세보기 핸들러
-    const handleViewDetails = (sale) => {
-        console.log("상세보기 버튼 클릭:", sale)
-        setSelectedSale(sale)
-        setIsModalOpen(true)
-    }
-
-    // 모달 닫기 핸들러
-    const closeModal = () => {
-        setIsModalOpen(false)
-        setSelectedSale(null)
     }
 
     // 날짜 포맷 함수
@@ -287,6 +290,8 @@ const FarmerSalesHistory = () => {
                 return "status-badge shipping"
             case "결제완료":
                 return "status-badge paid"
+            case "결제대기":
+                return "status-badge pending"
             case "주문취소":
                 return "status-badge cancelled"
             default:
@@ -294,15 +299,53 @@ const FarmerSalesHistory = () => {
         }
     }
 
+    // 데이터 새로고침 핸들러
+    const handleRefresh = () => {
+        console.log("🔄 수동 새로고침 시작")
+        fetchSalesHistory()
+    }
+
+    // 모달 닫기 함수
+    const closeModal = () => {
+        setIsModalOpen(false)
+        setSelectedOrder(null)
+    }
+
+    // 모달 열기 함수
+    const openModal = (order) => {
+        setSelectedOrder(order)
+        setIsModalOpen(true)
+    }
+
     return (
         <div className="sales-history-container">
-            <h2 className="page-title">판매 내역</h2>
+            <div className="page-header">
+                <h2 className="page-title">판매 내역</h2>
+                <button className="refresh-button" onClick={handleRefresh}>
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    >
+                        <polyline points="23 4 23 10 17 10"></polyline>
+                        <polyline points="1 20 1 14 7 14"></polyline>
+                        <path d="m3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                    </svg>
+                    새로고침
+                </button>
+            </div>
 
             {/* 통계 카드 */}
             <div className="sales-stats">
                 <div className="stat-card">
-                    <div className="stat-value">{stats.totalSales.toLocaleString()}</div>
-                    <div className="stat-label">총 판매건수</div>
+                    <div className="stat-value">{stats.totalOrders.toLocaleString()}</div>
+                    <div className="stat-label">총 주문건수</div>
                 </div>
                 <div className="stat-card">
                     <div className="stat-value">{stats.totalRevenue.toLocaleString()}원</div>
@@ -319,33 +362,33 @@ const FarmerSalesHistory = () => {
             </div>
 
             {/* 필터 및 검색 */}
-            <div className="sales-filter">
-                <div className="search-box">
+            <div className="search-filter-container">
+                <div className="search-input-wrapper">
                     <input
                         type="text"
+                        className="search-input"
                         placeholder="상품명, 주문번호, 고객명 검색"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
-                    <button className="search-button">
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="20"
-                            height="20"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                        >
-                            <circle cx="11" cy="11" r="8"></circle>
-                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                        </svg>
-                    </button>
+                    <svg
+                        className="search-icon"
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    >
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
                 </div>
 
-                <div className="filter-options">
+                <div className="filter-controls">
                     <select value={dateFilter} onChange={(e) => setDateFilter(e.target.value)}>
                         <option value="all">전체 기간</option>
                         <option value="today">오늘</option>
@@ -359,6 +402,7 @@ const FarmerSalesHistory = () => {
                         <option value="배송완료">배송완료</option>
                         <option value="배송중">배송중</option>
                         <option value="결제완료">결제완료</option>
+                        <option value="결제대기">결제대기</option>
                         <option value="주문취소">주문취소</option>
                     </select>
 
@@ -374,7 +418,7 @@ const FarmerSalesHistory = () => {
             {/* 판매 내역 요약 */}
             <div className="sales-summary">
                 <p>
-                    총 <span className="highlight">{filteredSales.length}</span>건의 판매 내역이 있습니다.
+                    총 <span className="highlight">{filteredSales.length}</span>건의 주문이 있습니다.
                 </p>
                 <button className="export-button">
                     <svg
@@ -396,56 +440,78 @@ const FarmerSalesHistory = () => {
                 </button>
             </div>
 
-            {/* 판매 내역 테이블 */}
-            <div className="sales-table-container">
-                <table className="sales-table">
-                    <thead>
-                    <tr>
-                        <th>주문번호</th>
-                        <th>주문일자</th>
-                        <th>상품명</th>
-                        <th>수량</th>
-                        <th>판매금액</th>
-                        <th>고객명</th>
-                        <th>결제방법</th>
-                        <th>상태</th>
-                        <th>상세</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    {currentSales.length > 0 ? (
-                        currentSales.map((sale) => (
-                            <tr key={sale.id}>
-                                <td>{sale.orderNumber}</td>
-                                <td>{formatDate(sale.orderDate)}</td>
-                                <td className="product-name">{sale.productName}</td>
-                                <td>{sale.quantity}개</td>
-                                <td className="price-cell">{sale.totalPrice.toLocaleString()}원</td>
-                                <td>{sale.customerName}</td>
-                                <td>{sale.paymentMethod}</td>
-                                <td>
-                                    <span className={getStatusBadgeClass(sale.status)}>{sale.status}</span>
-                                </td>
-                                <td>
-                                    <button className="detail-button" onClick={() => handleViewDetails(sale)}>
-                                        상세보기
-                                    </button>
+            {/* 로딩 중일 때 */}
+            {loading ? (
+                <div className="sales-table-container">
+                    <div className="loading-overlay">
+                        <div className="loading-dots">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                        <p className="loading-text">판매 내역을 불러오는 중</p>
+                    </div>
+                </div>
+            ) : error ? (
+                <div className="error-container">
+                    <h3>오류가 발생했습니다</h3>
+                    <p>{error}</p>
+                    <button className="retry-button" onClick={handleRefresh}>
+                        다시 시도
+                    </button>
+                </div>
+            ) : (
+                /* 판매 내역 테이블 */
+                <div className="sales-table-container">
+                    <table className="sales-table">
+                        <thead>
+                        <tr>
+                            <th>주문번호</th>
+                            <th>주문일자</th>
+                            <th>상품명</th>
+                            <th>총 수량</th>
+                            <th>주문금액</th>
+                            <th>고객명</th>
+                            <th>결제방법</th>
+                            <th>상태</th>
+                            <th>상세</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {currentSales.length > 0 ? (
+                            currentSales.map((order) => (
+                                <tr key={order.id}>
+                                    <td>{order.orderNumber}</td>
+                                    <td>{formatDate(order.orderDate)}</td>
+                                    <td className="product-name">{order.representativeProductName}</td>
+                                    <td>{order.totalItems}개</td>
+                                    <td className="price-cell">{order.totalAmount.toLocaleString()}원</td>
+                                    <td>{order.customerName}</td>
+                                    <td>{order.paymentMethod}</td>
+                                    <td>
+                                        <span className={getStatusBadgeClass(order.status)}>{order.status}</span>
+                                    </td>
+                                    <td>
+                                        <button className="detail-button" onClick={() => openModal(order)}>
+                                            상세보기
+                                        </button>
+                                    </td>
+                                </tr>
+                            ))
+                        ) : (
+                            <tr>
+                                <td colSpan="9" className="no-sales">
+                                    주문 내역이 없습니다.
                                 </td>
                             </tr>
-                        ))
-                    ) : (
-                        <tr>
-                            <td colSpan="9" className="no-sales">
-                                판매 내역이 없습니다.
-                            </td>
-                        </tr>
-                    )}
-                    </tbody>
-                </table>
-            </div>
+                        )}
+                        </tbody>
+                    </table>
+                </div>
+            )}
 
             {/* 페이지네이션 */}
-            {totalPages > 1 && (
+            {!loading && !error && totalPages > 1 && (
                 <div className="pagination">
                     <button
                         className="pagination-button"
@@ -474,7 +540,7 @@ const FarmerSalesHistory = () => {
             )}
 
             {/* 상세보기 모달 */}
-            {isModalOpen && selectedSale && (
+            {isModalOpen && selectedOrder && (
                 <div className="modal-overlay">
                     <div className="modal-container">
                         <div className="modal-header">
@@ -485,40 +551,41 @@ const FarmerSalesHistory = () => {
                         </div>
                         <div className="modal-content">
                             <div className="order-info-section">
+                                <h4>주문 정보</h4>
                                 <table className="detail-table">
                                     <tbody>
                                     <tr>
                                         <td>주문번호</td>
-                                        <td>{selectedSale.orderNumber}</td>
+                                        <td>{selectedOrder.orderNumber}</td>
                                     </tr>
                                     <tr>
                                         <td>주문일자</td>
-                                        <td>{formatDate(selectedSale.orderDate)}</td>
+                                        <td>{formatDate(selectedOrder.orderDate)}</td>
                                     </tr>
                                     <tr>
                                         <td>주문상태</td>
                                         <td>
-                                            <span className={getStatusBadgeClass(selectedSale.status)}>{selectedSale.status}</span>
+                                            <span className={getStatusBadgeClass(selectedOrder.status)}>{selectedOrder.status}</span>
                                         </td>
                                     </tr>
                                     <tr>
                                         <td>고객명</td>
-                                        <td>{selectedSale.customerName}</td>
+                                        <td>{selectedOrder.customerName}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>결제방법</td>
+                                        <td>{selectedOrder.paymentMethod}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>총 주문금액</td>
+                                        <td className="price-cell">{selectedOrder.totalAmount.toLocaleString()}원</td>
                                     </tr>
                                     </tbody>
                                 </table>
-
-                                {selectedSale.status !== "주문취소" && selectedSale.status !== "배송완료" && (
-                                    <div style={{ textAlign: "center", marginTop: "15px" }}>
-                                        <button className="cancel-order-button" onClick={() => handleCancelOrder(selectedSale.id)}>
-                                            주문취소
-                                        </button>
-                                    </div>
-                                )}
                             </div>
 
                             <div className="product-info-section">
-                                <h4>상품 정보</h4>
+                                <h4>주문 상품 목록</h4>
                                 <table className="detail-table">
                                     <thead>
                                     <tr>
@@ -526,35 +593,22 @@ const FarmerSalesHistory = () => {
                                         <th>단가</th>
                                         <th>수량</th>
                                         <th>할인율</th>
-                                        <th>판매가</th>
+                                        <th>소계</th>
                                     </tr>
                                     </thead>
                                     <tbody>
-                                    <tr>
-                                        <td>{selectedSale.productName}</td>
-                                        <td>{selectedSale.price.toLocaleString()}원</td>
-                                        <td>{selectedSale.quantity}개</td>
-                                        <td>{selectedSale.discount}%</td>
-                                        <td>{selectedSale.totalPrice.toLocaleString()}원</td>
-                                    </tr>
+                                    {selectedOrder.items.map((item, index) => (
+                                        <tr key={index}>
+                                            <td>{item.productName}</td>
+                                            <td>{item.price.toLocaleString()}원</td>
+                                            <td>{item.quantity}개</td>
+                                            <td>{item.discountRate}%</td>
+                                            <td>{item.totalPrice.toLocaleString()}원</td>
+                                        </tr>
+                                    ))}
                                     </tbody>
                                 </table>
                             </div>
-
-                            {selectedSale.status !== "주문취소" && (
-                                <div className="action-buttons">
-                                    {selectedSale.status === "결제완료" && (
-                                        <button className="action-button shipping" onClick={() => handleStartShipping(selectedSale.id)}>
-                                            배송 시작
-                                        </button>
-                                    )}
-                                    {selectedSale.status === "배송중" && (
-                                        <button className="action-button complete" onClick={() => handleCompleteDelivery(selectedSale.id)}>
-                                            배송 완료
-                                        </button>
-                                    )}
-                                </div>
-                            )}
                         </div>
                     </div>
                 </div>
