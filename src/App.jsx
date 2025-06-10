@@ -49,7 +49,7 @@ function App() {
                     <Route path="/farmer" element={<FarmerRouteGuard><FarmerDashboard /></FarmerRouteGuard>} />
                     <Route path="/farmer/product" element={<FarmerRouteGuard><FarmerProduct /></FarmerRouteGuard>} />
                     <Route path="/farmer/product/registerproductlist" element={<FarmerRouteGuard><RegisteredProductsPage /></FarmerRouteGuard>} />
-                    <Route path="/farmer/product/producteditpage/:productId" element={<FarmerRouteGuard><ProductEditPage /></FarmerRouteGuard>} />
+                    {/*<Route path="/farmer/product/producteditpage/:productId" element={<FarmerRouteGuard><ProductEditPage /></FarmerRouteGuard>} />*/}
                     <Route path="/farmer/profile" element={<FarmerRouteGuard><FarmerProfile /></FarmerRouteGuard>} />
                     <Route path="/farmer/sales/history" element={<FarmerRouteGuard><SalesHistoryPage /></FarmerRouteGuard>} />
                     <Route path="/farmer/settlement" element={<FarmerRouteGuard><SettlementHistoryPage /></FarmerRouteGuard>} />
