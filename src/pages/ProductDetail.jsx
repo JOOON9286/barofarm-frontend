@@ -19,6 +19,9 @@ function ProductDetail() {
     const [quantity, setQuantity] = useState(1)
     const [activeTab, setActiveTab] = useState("description")
     const [userId, setUserId] = useState(null)
+    const [reviews, setReviews] = useState([]) // 리뷰 목록
+    const [averageRating, setAverageRating] = useState(0)
+    const [reviewCount, setReviewCount] = useState(0)
 
     // 문의 모달 관련 상태
     const [isInquiryModalOpen, setIsInquiryModalOpen] = useState(false)
@@ -34,6 +37,27 @@ function ProductDetail() {
 
     // 문의 상세 보기 상태
     const [selectedInquiry, setSelectedInquiry] = useState(null)
+
+    // 후기 모달 상태
+    const [isReviewModalOpen, setIsReviewModalOpen] = useState(false)
+    const [reviewRating, setReviewRating] = useState(0)
+    const [reviewComment, setReviewComment] = useState("")
+    const [reviewImages, setReviewImages] = useState([])
+    const [reviewImagePreviews, setReviewImagePreviews] = useState([])
+    const [reviewSubmitting, setReviewSubmitting] = useState(false)
+
+    const [isImageModalOpen, setIsImageModalOpen] = useState(false)
+    const [selectedImageUrl, setSelectedImageUrl] = useState("")
+
+    const handleImageClick = (url) => {
+        setSelectedImageUrl(url)
+        setIsImageModalOpen(true)
+    }
+
+    const closeImageModal = () => {
+        setSelectedImageUrl("")
+        setIsImageModalOpen(false)
+    }
 
     // API 설정
     const API_BASE_URL = "http://localhost:8080/api"
@@ -91,6 +115,84 @@ function ProductDetail() {
         }
         // 3글자 이상인 경우 가운데 글자들을 *로 마스킹
         return name[0] + "*".repeat(name.length - 2) + name[name.length - 1]
+    }
+
+    const handleReviewImageChange = async (e) => {
+        const files = Array.from(e.target.files)
+        const previews = files.map(file => URL.createObjectURL(file))
+        setReviewImagePreviews(previews)
+
+        const uploadedUrls = []
+
+        const token = localStorage.getItem("accessToken")
+        if (!token) {
+            alert("로그인이 필요합니다.")
+            return
+        }
+
+        for (const file of files) {
+            const formData = new FormData()
+            formData.append("file", file)
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/reviews/upload/image`, {
+                    method: "POST",
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+
+                    },
+                    body: formData,
+                })
+
+                if (!res.ok) throw new Error("이미지 업로드 실패")
+
+                const imageUrl = await res.text()
+                uploadedUrls.push(imageUrl)
+            } catch (err) {
+                console.error("이미지 업로드 오류:", err)
+                alert("이미지 업로드 실패")
+            }
+        }
+
+        setReviewImages(uploadedUrls)
+    }
+
+    const handleSubmitReview = async () => {
+        if (reviewRating < 1) return alert("별점을 선택해주세요.")
+        if (!reviewComment.trim()) return alert("내용을 입력해주세요.")
+
+        setReviewSubmitting(true)
+
+        try {
+            const res = await fetch(`${API_BASE_URL}/reviews`, {
+                method: "POST",
+                headers: getAuthHeaders(),
+                body: JSON.stringify({
+                    productId: product.id,
+                    rating: reviewRating,
+                    comment: reviewComment,
+                    imageUrls: reviewImages,
+                }),
+            })
+
+            if (!res.ok) throw new Error("후기 등록 실패")
+            alert("후기 등록 완료!")
+
+            // 초기화
+            setIsReviewModalOpen(false)
+            setReviewRating(0)
+            setReviewComment("")
+            setReviewImages([])
+            setReviewImagePreviews([])
+
+            // 새로고침
+            fetchReviews && fetchReviews()
+        } catch (err) {
+            console.error("리뷰 등록 오류:", err)
+            alert("리뷰 등록 실패")
+        } finally {
+            setReviewSubmitting(false)
+        }
     }
 
     // 작성자 표시 함수
@@ -152,6 +254,35 @@ function ProductDetail() {
             fetchProduct()
         }
     }, [id])
+
+    useEffect(() => {
+        if (activeTab === "reviews" && id) {
+            fetchReviews()
+        }
+    }, [activeTab, id])
+
+    // 리뷰 목록 가져오기
+    const fetchReviews = async () => {
+        try {
+            const response = await fetch(`${API_BASE_URL}/reviews/product/${id}`, {
+                method: "GET",
+                headers: getAuthHeaders(),
+            })
+
+            if (!response.ok) throw new Error("리뷰 조회 실패")
+
+            const data = await response.json()
+            console.log("리뷰 목록 불러오기 성공:", data)
+
+            setReviews(data)
+            setReviewCount(data.length) // 👉 리뷰 수
+            const avg = data.length > 0 ? data.reduce((sum, r) => sum + r.rating, 0) / data.length : 0
+            setAverageRating(avg.toFixed(1)) // 👉 평균 평점 소수점 1자리
+        } catch (err) {
+            console.error("리뷰 불러오기 오류:", err)
+        }
+    }
+
 
     // 상품별 문의 목록 가져오기
     const fetchInquiries = async () => {
@@ -314,8 +445,8 @@ function ProductDetail() {
                 description: productData.farmerDescription || "정성껏 재배합니다.",
                 image: "/farmer1.jpg",
             },
-            rating: 4.8,
-            reviewCount: 128,
+            rating: averageRating,
+            reviewCount: reviewCount,
             stock: Number.parseInt(productData.stockQuantity) || 50,
             description: productData.description || "신선한 농산물입니다.",
             image: productData.imageUrl || "/placeholder.svg?height=400&width=400",
@@ -704,49 +835,57 @@ function ProductDetail() {
                                             <div className="rating-summary">
                                                 <div className="stars">
                                                     {[...Array(5)].map((_, i) => (
-                                                        <span key={i} className={`star ${i < Math.floor(product.rating) ? "filled" : ""}`}>
-                              ★
-                            </span>
+                                                        <span key={i} className={`star ${i < Math.floor(product.rating) ? "filled" : ""}`}>★</span>
                                                     ))}
                                                 </div>
                                                 <span className="rating-average">{product.rating}</span>
                                             </div>
                                         </div>
-                                        <button className="write-review-button">후기 작성하기</button>
+                                        <button className="write-review-button" onClick={() => setIsReviewModalOpen(true)}>
+                                            후기 작성하기
+                                        </button>
                                     </div>
 
                                     <div className="reviews-list">
-                                        {[1, 2, 3].map((reviewId) => (
-                                            <div key={reviewId} className="review-item">
-                                                <div className="review-header">
-                                                    <div className="review-rating">
-                                                        <div className="stars">
-                                                            {[...Array(5)].map((_, i) => (
-                                                                <span key={i} className="star filled">
-                                  ★
-                                </span>
-                                                            ))}
+                                        {reviews.length > 0 ? (
+                                            reviews.map((review) => (
+                                                <div key={review.id} className="review-item">
+                                                    <div className="review-header">
+                                                        <div className="review-rating">
+                                                            <div className="stars">
+                                                                {[...Array(5)].map((_, i) => (
+                                                                    <span key={i} className={`star ${i < review.rating ? "filled" : ""}`}>★</span>
+                                                                ))}
+                                                            </div>
+                                                        </div>
+                                                        <div className="review-meta">
+                                                            <span className="review-author">{maskName(review.username)}</span>
+                                                            <span className="review-date">{formatDate(review.createdAt)}</span>
+                                                            <span className="review-verified">구매 확인</span>
                                                         </div>
                                                     </div>
-                                                    <div className="review-meta">
-                                                        <span className="review-author">홍길동</span>
-                                                        <span className="review-date">2023.06.15</span>
-                                                        <span className="review-verified">구매 확인</span>
-                                                    </div>
+                                                    <p className="review-text">{review.comment}</p>
+                                                    {review.imageUrls && review.imageUrls.length > 0 && (
+                                                        <div className="review-images">
+                                                            {review.imageUrls.map((url, idx) => (
+                                                                <img key={idx} src={url} alt={`리뷰 이미지 ${idx + 1}`} className="review-image"
+                                                                    onClick={() => handleImageClick(url)}
+                                                                    style={{cursor: "pointer"}}
+                                                                />
+
+                                                            ))}
+                                                        </div>
+                                                    )}
                                                 </div>
-                                                <p className="review-text">
-                                                    정말 신선하고 맛있어요! 아삭아삭한 식감이 좋고 단맛도 적당해서 샐러드로 먹기 좋았습니다.
-                                                    배송도 빠르고 포장도 꼼꼼하게 잘 되어 있었어요. 다음에도 구매할 예정입니다.
-                                                </p>
-                                                <div className="review-images">
-                                                    <img src="/placeholder.svg?height=100&width=100" alt="리뷰 이미지" className="review-image" />
-                                                    <img src="/placeholder.svg?height=100&width=100" alt="리뷰 이미지" className="review-image" />
-                                                </div>
-                                            </div>
-                                        ))}
+                                            ))
+                                        ) : (
+                                            <p style={{ color: "#666" }}>등록된 후기가 없습니다.</p>
+                                        )}
                                     </div>
                                 </div>
                             )}
+
+
 
                             {activeTab === "inquiry" && (
                                 <div className="inquiry-content">
@@ -935,6 +1074,69 @@ function ProductDetail() {
                     </div>
                 )}
             </main>
+            {isReviewModalOpen && (
+                <div className="review-modal-overlay" onClick={() => setIsReviewModalOpen(false)}>
+                    <div className="review-modal" onClick={(e) => e.stopPropagation()}>
+                        <div className="review-modal-header">
+                            <h3>후기 작성</h3>
+                            <button className="review-modal-close" onClick={() => setIsReviewModalOpen(false)}>×</button>
+                        </div>
+
+                        <div className="review-modal-body">
+                            <div className="form-group">
+                                <label>별점 *</label>
+                                <div className="star-input">
+                                    {[1, 2, 3, 4, 5].map((star) => (
+                                        <span
+                                            key={star}
+                                            className={star <= reviewRating ? "star filled" : "star"}
+                                            onClick={() => setReviewRating(star)}
+                                        >★
+              </span>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="form-group">
+                                <label>내용 *</label>
+                                <textarea
+                                    value={reviewComment}
+                                    onChange={(e) => setReviewComment(e.target.value)}
+                                    placeholder="후기 내용을 입력해주세요"
+                                    rows={6}
+                                />
+                            </div>
+
+                            <div className="form-group">
+                                <label>사진 업로드</label>
+                                <input type="file" accept="image/*" multiple onChange={handleReviewImageChange} />
+                                <div className="image-preview-container">
+                                    {reviewImagePreviews.map((src, idx) => (
+                                        <img key={idx} src={src} alt={`리뷰 이미지 ${idx + 1}`} className="review-image-preview" />
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="review-modal-footer">
+                            <button className="cancel-btn" onClick={() => setIsReviewModalOpen(false)} disabled={reviewSubmitting}>
+                                취소
+                            </button>
+                            <button className="submit-btn" onClick={handleSubmitReview} disabled={reviewSubmitting}>
+                                {reviewSubmitting ? "등록 중..." : "후기 등록"}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+            {isImageModalOpen && (
+                <div className="image-modal-overlay" onClick={closeImageModal}>
+                    <div className="image-modal" onClick={(e) => e.stopPropagation()}>
+                        <button className="close-modal-btn" onClick={closeImageModal}>×</button>
+                        <img src={selectedImageUrl} alt="리뷰 이미지 확대" className="modal-image" />
+                    </div>
+                </div>
+            )}
             <Footer />
         </div>
     )
