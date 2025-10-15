@@ -14,12 +14,15 @@ import FarmerDashboard from "./pages/farmer/Dashboard";
 import CategoryProducts from "./pages/CategoryProducts";
 import FarmerProduct from "./pages/farmer/FarmerProduct";
 import RegisteredProductsPage from "./pages/farmer/RegisteredProductsPage";
-import ProductEditPage from "./pages/farmer/ProductEditPage";
+//import ProductEditPage from "./pages/farmer/ProductEditPage";
 import FarmerProfile from "./pages/farmer/Profile";
 import SalesHistoryPage from "./pages/farmer/SalesHistoryPage"
 import FarmerRouteGuard from "./components/guard/FarmerRouteGuard";
 import UserRouteGuard from "./components/guard/UserRouteGuard";
 import FarmerB2BRequests from "./pages/farmer/FarmerB2BRequests";
+
+import AdminDashboard from "./components/admin/AdminDashboard";
+import AdminRouteGuard from "./components/guard/AdminRouteGuard";
 
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -60,6 +63,9 @@ function App() {
 
                     <Route path="*" element={<Navigate to="/auth/login" replace />} />
                     <Route path="/farmer/b2b/requests" element={<FarmerRouteGuard><FarmerB2BRequests /></FarmerRouteGuard>} />
+
+
+                    <Route path="/admin" element={<AdminRouteGuard><AdminDashboard /></AdminRouteGuard>}/>
                 </Routes>
             </Router>
             <ToastContainer position="top-center" autoClose={2000} />
