@@ -1,0 +1,91 @@
+/* AdminFarmerApproval.css */
+
+.admin-approval-container {
+    padding: 30px;
+}
+
+.admin-approval-title {
+    font-size: 28px;
+    font-weight: bold;
+    margin-bottom: 30px;
+    color: #333;
+}
+
+.admin-approval-table-container {
+    background-color: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    padding: 24px;
+    overflow-x: auto;
+}
+
+.admin-approval-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.admin-approval-th {
+    background-color: #f9f9f9;
+    padding: 16px;
+    text-align: left;
+    border-bottom: 2px solid #eee;
+    color: #555;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.admin-approval-td {
+    padding: 16px;
+    border-bottom: 1px solid #f0f0f0;
+    color: #444;
+    font-size: 14px;
+    vertical-align: middle;
+}
+
+.admin-approval-button {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 6px;
+    color: white;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    margin-right: 8px;
+    transition: opacity 0.2s;
+}
+
+.admin-approval-button.approve {
+    background-color: #28a745;
+}
+
+.admin-approval-button.reject {
+    background-color: #dc3545;
+}
+
+.admin-approval-button:hover {
+    opacity: 0.9;
+}
+
+/* 승인 상태 표시 스타일 */
+.approval-status {
+    font-size: 13px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    margin-right: 5px;
+    font-weight: 600;
+}
+
+.approval-status.approved {
+    background-color: #e6f7ed; /* 연한 초록 */
+    color: #28a745; /* 진한 초록 */
+}
+
+.approval-status.rejected {
+    background-color: #fde8e9; /* 연한 빨강 */
+    color: #dc3545; /* 진한 빨강 */
+}
+
+.approval-icon {
+    font-size: 16px;
+    vertical-align: middle;
+}
