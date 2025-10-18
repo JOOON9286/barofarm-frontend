@@ -9,8 +9,14 @@
 .sidebar .logo {
     font-size: 20px;
     font-weight: bold;
-    color: #2b8a3e; /* 바로팜 ㅁㅔ인 컬러 */
+    color: #2b8a3e;
     margin-bottom: 30px;
+}
+
+/* 로고 링크 스타일 */
+.logo-link {
+    text-decoration: none;
+    color: inherit;
 }
 
 .sidebar ul {
@@ -19,16 +25,26 @@
     margin: 0;
 }
 
+/* li의 패딩을 0으로 */
 .sidebar li {
+    padding: 0;
+    margin-bottom: 4px;
+}
+
+/* a 태그에 스타일 적용 */
+.sidebar li a {
+    display: block;
     padding: 12px;
     border-radius: 6px;
     cursor: pointer;
     color: #444;
+    text-decoration: none;
     transition: background 0.2s, color 0.2s;
 }
 
-.sidebar li:hover,
-.sidebar li.active {
+/* a:hover, a.active에 스타일 적용 */
+.sidebar li a:hover,
+.sidebar li a.active {
     background: #f0f8f4;
     color: #2b8a3e;
     font-weight: 500;

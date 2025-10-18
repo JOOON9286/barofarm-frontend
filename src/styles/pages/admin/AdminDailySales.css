@@ -1,0 +1,88 @@
+/* AdminDailySales.css */
+
+.daily-sales-container {
+    padding: 30px;
+}
+
+.daily-sales-title {
+    font-size: 28px;
+    font-weight: bold;
+    margin-bottom: 30px;
+    color: #333;
+}
+
+/* 날짜 선택 바 */
+.date-picker-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 20px;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    margin-bottom: 30px;
+}
+
+.date-picker-bar label {
+    font-size: 16px;
+    font-weight: 600;
+    color: #555;
+}
+
+.date-picker-bar input[type="date"] {
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.date-picker-bar .search-button {
+    padding: 8px 20px;
+    border: none;
+    border-radius: 6px;
+    background-color: #2b8a3e; /* 메인 컬러 */
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* 판매 리스트 테이블 */
+.sales-list-container {
+    background-color: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    padding: 24px;
+    overflow-x: auto;
+}
+
+.sales-list-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #333;
+    margin: 0 0 20px 0;
+}
+
+.sales-list-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.sales-list-table th,
+.sales-list-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #f0f0f0;
+    text-align: left;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.sales-list-table th {
+    background-color: #f9f9f9;
+    color: #555;
+    font-weight: 600;
+}
+
+.sales-list-table td {
+    color: #444;
+}

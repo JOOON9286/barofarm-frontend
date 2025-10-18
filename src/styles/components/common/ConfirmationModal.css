@@ -1,0 +1,85 @@
+/* ConfirmationModal.css */
+
+.admin-confirm-modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.admin-confirm-modal-content {
+    background-color: #fff;
+    padding: 30px 40px;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    width: 100%;
+    max-width: 450px;
+    text-align: center;
+    animation: adminConfirmFadeIn 0.3s ease-out;
+}
+
+.admin-confirm-modal-title {
+    font-size: 26px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    color: #333;
+}
+
+.admin-confirm-modal-message {
+    font-size: 17px;
+    color: #555;
+    line-height: 1.5;
+    margin-bottom: 30px;
+    /* \n (줄바꿈) 문자를 CSS로 인식하게 함 */
+    white-space: pre-wrap;
+}
+
+.admin-confirm-modal-actions {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+}
+
+.admin-confirm-modal-button {
+    padding: 12px 28px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background-color 0.2s, opacity 0.2s;
+}
+
+.admin-confirm-modal-button.cancel {
+    background-color: #e0e0e0;
+    color: #555;
+}
+
+.admin-confirm-modal-button.cancel:hover {
+    background-color: #d0d0d0;
+}
+
+.admin-confirm-modal-button.confirm {
+    color: white;
+}
+
+.admin-confirm-modal-button.confirm:hover {
+    opacity: 0.9;
+}
+
+@keyframes adminConfirmFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
