@@ -1,0 +1,77 @@
+/* AdminOrderDetailModal.css */
+.admin-order-modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6); /* 스크린샷의 어두운 배경 */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    animation: adminModalFadeIn 0.3s ease-out;
+}
+
+.admin-order-modal-content {
+    background-color: #fff;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+    width: 100%;
+    max-width: 500px;
+    padding: 30px 40px;
+}
+
+.admin-order-modal-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #333;
+    margin: 0;
+    margin-bottom: 30px;
+    text-align: left; /* 제목 왼쪽 정렬 */
+}
+
+.admin-order-modal-details {
+    margin-bottom: 40px;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    font-size: 16px;
+}
+
+.detail-label {
+    font-weight: 600;
+    color: #777; /* 회색 레이블 */
+}
+
+.detail-value {
+    font-weight: 700;
+    color: #333; /* 검은색 값 */
+}
+
+.admin-order-modal-button {
+    width: 100%;
+    padding: 14px 0;
+    border: none;
+    border-radius: 8px;
+    background-color: #0d6efd; /* 스크린샷의 파란색 버튼 */
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.admin-order-modal-button:hover {
+    background-color: #0b5ed7;
+}
+
+/* 모달 애니메이션 */
+@keyframes adminModalFadeIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}

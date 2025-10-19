@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-// 1. CSS 파일 import
 import '../../styles/pages/admin/AdminSalesStatus.css';
 
 // '매출 현황' 탭의 상세 테이블 데이터 (하드코딩)
@@ -14,11 +13,6 @@ const complexSalesTotal = {
     orders: 23, total: 509400, coupon: 326000, points: 54100, shipping: 62100, refund: 1000, net: 2200, margin: 145000
 };
 
-// '실시간 총 매출 현황' 탭의 테이블 데이터 (하드코딩)
-const realtimeSalesData = [
-    { id: 10005, user: '박교현', date: '2025-09-01', status: '주문 완료', amount: 50000 },
-    { id: 10006, user: '이현욱', date: '2025-09-04', status: '배송 중', amount: 30000 },
-];
 
 // '매출 현황' 탭 컴포넌트
 const TabSalesSummary = () => (
@@ -110,55 +104,99 @@ const TabSalesSummary = () => (
 );
 
 // '실시간 총 매출 현황' 탭 컴포넌트
-const TabRealtimeSales = () => (
-    <>
-        {/* 검색/필터 바 */}
-        <div className="admin-sales-search-bar">
-            <input type="date" />
-            <span>~</span>
-            <input type="date" />
-            <select defaultValue="all">
-                <option value="all">상태</option>
-                <option value="complete">주문 완료</option>
-                <option value="shipping">배송 중</option>
-            </select>
-            <button className="search-button">검색</button>
-        </div>
+const TabRealtimeSales = () => {
 
-        {/* 실시간 매출 테이블 */}
-        <div className="admin-sales-table-container">
-            <table className="admin-sales-simple-table">
-                <thead>
-                <tr>
-                    <th>주문 번호</th>
-                    <th>주문자</th>
-                    <th>주문일</th>
-                    <th>상태</th>
-                    <th>금액</th>
-                </tr>
-                </thead>
-                <tbody>
-                {realtimeSalesData.map(item => (
-                    <tr key={item.id}>
-                        <td>{item.id}</td>
-                        <td>{item.user}</td>
-                        <td>{item.date}</td>
-                        <td>{item.status}</td>
-                        <td>{item.amount.toLocaleString()}</td>
+    // 1. 원본 데이터
+    const allRealtimeSalesData = [
+        { id: 10005, user: '박교현', date: '2025-09-01', status: '주문 완료', amount: 50000 },
+        { id: 10006, user: '이현욱', date: '2025-09-04', status: '배송 중', amount: 30000 },
+        { id: 10007, user: '김테스트', date: '2025-09-05', status: '주문 완료', amount: 75000 },
+    ];
+
+    // 2. 필터링을 위한 state 추가
+    const [startDate, setStartDate] = useState('');
+    const [endDate, setEndDate] = useState('');
+    const [statusFilter, setStatusFilter] = useState('');
+
+    // 3. 화면에 표시될 데이터를 state로 관리
+    const [displayedSales, setDisplayedSales] = useState(allRealtimeSalesData);
+
+    // 4. '검색' 버튼 클릭 시 필터링 로직
+    const handleSearch = () => {
+        let filteredData = allRealtimeSalesData;
+
+        if (statusFilter) {
+            filteredData = filteredData.filter(order => order.status === statusFilter);
+        }
+        if (startDate) {
+            filteredData = filteredData.filter(order => new Date(order.date) >= new Date(startDate));
+        }
+        if (endDate) {
+            filteredData = filteredData.filter(order => new Date(order.date) <= new Date(endDate));
+        }
+
+        setDisplayedSales(filteredData);
+    };
+
+    return (
+        <>
+            {/* 검색/필터 바 */}
+            <div className="admin-sales-search-bar">
+                {/* 5. input/select에 state와 onChange 연결 */}
+                <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+                <span>~</span>
+                <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+                <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+                    <option value="">상태 (전체)</option>
+                    <option value="주문 완료">주문 완료</option>
+                    <option value="배송 중">배송 중</option>
+                </select>
+                <button className="search-button" onClick={handleSearch} style={{backgroundColor: '#2b8a3e'}}>검색</button>
+            </div>
+
+            {/* 실시간 매출 테이블 */}
+            <div className="admin-sales-table-container">
+                <table className="admin-sales-simple-table">
+                    <thead>
+                    <tr>
+                        <th>주문 번호</th>
+                        <th>주문자</th>
+                        <th>주문일</th>
+                        <th>상태</th>
+                        <th>금액</th>
                     </tr>
-                ))}
-                </tbody>
-            </table>
-        </div>
+                    </thead>
+                    <tbody>
+                    {/* 6. displayedSales를 map으로 렌더링 */}
+                    {displayedSales.map(item => (
+                        <tr key={item.id}>
+                            <td>{item.id}</td>
+                            <td>{item.user}</td>
+                            <td>{item.date}</td>
+                            <td>{item.status}</td>
+                            <td>{item.amount.toLocaleString()}</td>
+                        </tr>
+                    ))}
+                    {displayedSales.length === 0 && (
+                        <tr>
+                            <td colSpan="5" style={{textAlign: 'center', padding: '20px', color: '#888'}}>
+                                조회된 주문이 없습니다.
+                            </td>
+                        </tr>
+                    )}
+                    </tbody>
+                </table>
+            </div>
 
-        {/* 페이지네이션 */}
-        <div className="admin-sales-pagination">
-            <button>&lt;</button>
-            <button className="active">1</button>
-            <button>&gt;</button>
-        </div>
-    </>
-);
+            {/* 페이지네이션 */}
+            <div className="admin-sales-pagination">
+                <button>&lt;</button>
+                <button className="active" style={{backgroundColor: '#2b8a3e', borderColor: '#2b8a3e'}}>1</button>
+                <button>&gt;</button>
+            </div>
+        </>
+    );
+};
 
 
 // 메인 컴포넌트
