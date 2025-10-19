@@ -39,6 +39,10 @@ import AdminOrderStatus from "./components/admin/AdminOrderStatus.jsx";
 import AdminMemberList from "./components/admin/AdminMemberList.jsx";
 import AdminFarmerList from "./components/admin/AdminFarmerList.jsx";
 import AdminDashboard from "./components/admin/AdminDashboard.jsx";
+import AdminMemberList from "./components/admin/AdminMemberList"; // 회원관리
+import AdminFarmerList from "./components/admin/AdminFarmerList"; // 회원관리
+import CustomerService from "./pages/admin/CustomerService.jsx" //고객 섭스
+
 
 function App() {
     return (
@@ -78,6 +82,7 @@ function App() {
                         <Route path="sales-status" element={<AdminDailySales />} />
                         <Route path="member-management" element={<AdminMemberList />} />
                         <Route path="farmer-management" element={<AdminFarmerList />} />
+                        <Route path="customer-service" element={<CustomerService />} />
                     </Route>
 
                     {/* ⬇️ path="*" 라우트 (맨 마지막에 위치) */}
