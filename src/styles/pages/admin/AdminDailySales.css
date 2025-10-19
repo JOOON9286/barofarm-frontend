@@ -11,6 +11,35 @@
     color: #333;
 }
 
+/* 1. '일일/월별/연별' 탭 스타일 */
+.admin-dailysales-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+.admin-dailysales-tab {
+    padding: 10px 22px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #555;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 20px; /* 둥근 알약 형태 */
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.admin-dailysales-tab:hover {
+    background-color: #f9f9f9;
+}
+
+.admin-dailysales-tab.active {
+    background-color: #2b8a3e; /* 메인 컬러 */
+    color: white;
+    border-color: #2b8a3e;
+}
+
 /* 날짜 선택 바 */
 .date-picker-bar {
     display: flex;
@@ -29,7 +58,10 @@
     color: #555;
 }
 
-.date-picker-bar input[type="date"] {
+/* 2. input[type="month"], input[type="number"] 스타일 추가 */
+.date-picker-bar input[type="date"],
+.date-picker-bar input[type="month"],
+.date-picker-bar input[type="number"] {
     padding: 8px 12px;
     border: 1px solid #ddd;
     border-radius: 6px;
