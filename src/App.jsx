@@ -36,6 +36,8 @@ import AdminLayout from "./components/layout/AdminLayout.jsx";
 import AdminFarmerApproval from "./pages/admin/AdminFarmerApproval.jsx";
 import AdminSalesStatus from "./pages/admin/AdminSalesStatus.jsx"; // '대시보드' 역할
 import AdminDailySales from "./pages/admin/AdminDailySales.jsx"; // '매출 현황' 역할
+import AdminMemberList from "./components/admin/AdminMemberList"; // 회원관리
+import AdminFarmerList from "./components/admin/AdminFarmerList"; // 회원관리
 
 function App() {
     return (
@@ -73,6 +75,10 @@ function App() {
                         <Route path="farmer-approval" element={<AdminFarmerApproval />} />
                         {/* '매출 현황' 클릭 시 (sales-status) -> AdminDailySales 렌더링 */}
                         <Route path="sales-status" element={<AdminDailySales />} />
+                        {/*회원 관리*/}
+                        <Route path="member-management" element={<AdminMemberList />} />
+                        {/*농부 관리*/}
+                        <Route path="farmer-management" element={<AdminFarmerList />} />
                     </Route>
 
                     {/* ⬇️ path="*" 라우트 (맨 마지막에 위치) */}
