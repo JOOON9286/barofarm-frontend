@@ -39,8 +39,6 @@ import AdminOrderStatus from "./components/admin/AdminOrderStatus.jsx";
 import AdminMemberList from "./components/admin/AdminMemberList.jsx";
 import AdminFarmerList from "./components/admin/AdminFarmerList.jsx";
 import AdminDashboard from "./components/admin/AdminDashboard.jsx";
-import AdminMemberList from "./components/admin/AdminMemberList"; // 회원관리
-import AdminFarmerList from "./components/admin/AdminFarmerList"; // 회원관리
 import CustomerService from "./pages/admin/CustomerService.jsx" //고객 섭스
 
 
