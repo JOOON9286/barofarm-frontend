@@ -1,108 +1,111 @@
-.admin-dashboard {
-    display: flex;
-    min-height: 100vh;
-    font-family: "Noto Sans KR", sans-serif;
-    background: #f9f9f9;
+/* AdminDashboard.css */
+
+.admin-main-dashboard-container {
+    padding: 30px;
+    padding-top: 50px; /* 위쪽 여백 */
 }
 
-.dashboard-main {
-    flex: 1;
-    padding: 20px;
-}
-
-.dashboard-title {
-    font-size: 22px;
-    font-weight: bold;
-    margin-bottom: 20px;
-}
-
-/* 카드 컨테이너 */
-.dashboard-cards {
-    display: flex;
+/* 빠른 이동 버튼 */
+.quick-access-buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
     gap: 20px;
-    margin-bottom: 20px;
+    margin-bottom: 30px;
+}
+.quick-access-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 25px;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.quick-access-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
 }
 
-.dashboard-graph-cards {
-    display: flex;
+/* 차트 섹션 */
+.dashboard-charts {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
     gap: 20px;
+    margin-bottom: 30px;
 }
 
-/* ===== 상단 카드별 스타일 ===== */
-.dashboard-user-card {
-    width: 200px;
-    height: 90px;
-    background: #ffffff;
-    border-radius: 10px;
-    border-top: 4px solid #2b8a3e;
+/* 공통 카드 스타일 */
+.dashboard-card {
+    background-color: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    padding: 24px;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.dashboard-card-link:hover .dashboard-card {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+}
+.card-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #333;
+    margin: 0 0 20px 0;
+}
+
+.chart-card {
+    /* 차트 카드는 높이를 명시적으로 주는 것이 좋음 */
+    height: 350px; /* 카드 높이 (차트 높이 + 제목 높이 고려) */
     display: flex;
-    justify-content: center;
-    align-items: center;
-    font-weight: bold;
+    flex-direction: column;
 }
 
-.dashboard-farmer-card {
-    width: 200px;
-    height: 90px;
-    background: #ffffff;
-    border-radius: 10px;
-    border-top: 4px solid #1e88e5;
+.chart-placeholder {
+    /* 이 클래스는 더 이상 사용되지 않음 */
+}
+
+/* ⬇️ [신규] 차트 래퍼 스타일 ⬇️ */
+.chart-wrapper {
+    position: relative; /* 중요: Chart.js가 이 안에서 크기를 조절함 */
+    flex-grow: 1; /* 제목을 제외한 남은 공간을 모두 차지 */
+    height: 100%; /* 부모 높이(차트 카드 높이 - 제목 높이)만큼 차지 */
+}
+/* ⬆️ 차트 래퍼 스타일 ⬆️ */
+
+
+/* 주문 현황 요약 카드 */
+.order-summary-card {
+    /* 주문 현황 카드 특정 스타일 */
+}
+.order-summary-content {
     display: flex;
-    justify-content: center;
+    justify-content: space-around;
     align-items: center;
-    font-weight: bold;
+    padding-top: 10px;
 }
-
-.dashboard-service-card {
-    width: 200px;
-    height: 90px;
-    background: #ffffff;
-    border-radius: 10px;
-    border-top: 4px solid #fbc02d;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-weight: bold;
-}
-
-.dashboard-approve-card {
-    width: 200px;
-    height: 90px;
-    background: #ffffff;
-    border-radius: 10px;
-    border-top: 4px solid #8e24aa;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-weight: bold;
-    color: #8e24aa;
-}
-
-/* ===== 하단 카드 ===== */
-.dashboard-sales-card,
-.dashboard-signup-card,
-.dashboard-order-card {
-    flex: 1;
-    background: #ffffff;
-    border-radius: 10px;
-    padding: 20px;
+.summary-item {
     text-align: center;
 }
-
-/* 주문 현황 테이블 */
-.dashboard-order-card table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 10px;
-}
-
-.dashboard-order-card th,
-.dashboard-order-card td {
-    border: 1px solid #ddd;
-    padding: 8px;
+.summary-label {
+    display: block;
     font-size: 14px;
+    color: #777;
+    margin-bottom: 8px;
+}
+.summary-value {
+    display: block;
+    font-size: 28px;
+    font-weight: bold;
+    color: #333;
 }
 
-.dashboard-order-card th {
-    background: #f5f5f5;
+/* Link 스타일 초기화 */
+.dashboard-card-link {
+    text-decoration: none;
+    color: inherit;
 }

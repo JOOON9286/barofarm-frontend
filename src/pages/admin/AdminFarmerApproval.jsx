@@ -2,41 +2,13 @@ import React, { useState } from 'react';
 import '../../styles/pages/admin/AdminFarmerApproval.css';
 import ConfirmationModal from '../../components/common/ConfirmationModal.jsx';
 
-// 1. [수정] businessNumber 데이터를 올바른 예시로 변경
+// 1. 데이터를 5개 정도로 조정
 const initialData = [
-    {
-        id: 1,
-        farmerName: '김농부',
-        email: 'farmer1@example.com',
-        phone: '010-1234-5678',
-        farmName: '햇살 가득 농장',
-        businessNumber: '123-45-67890',
-        businessLicenseImg: 'path/to/img1.png',
-        applicationDate: '2025-10-01',
-        status: 'pending'
-    },
-    {
-        id: 2,
-        farmerName: '이농부',
-        email: 'farmer2@example.com',
-        phone: '010-2222-3333',
-        farmName: '푸른 초원 농원',
-        businessNumber: '234-56-78901',
-        businessLicenseImg: 'path/to/img2.png',
-        applicationDate: '2025-10-02',
-        status: 'rejected'
-    },
-    {
-        id: 3,
-        farmerName: '박농부',
-        email: 'farmer3@example.com',
-        phone: '010-9876-5432',
-        farmName: '맑은 공기 유기농',
-        businessNumber: '345-67-89012',
-        businessLicenseImg: 'path/to/img3.png',
-        applicationDate: '2025-10-03',
-        status: 'approved'
-    },
+    { id: 1, farmerName: '김농부', email: 'farmer1@example.com', phone: '010-1234-5678', farmName: '햇살 가득 농장', businessNumber: '123-45-67890', businessLicenseImg: 'path/to/img1.png', applicationDate: '2025-10-01', status: 'pending' },
+    { id: 2, farmerName: '이농부', email: 'farmer2@example.com', phone: '010-2222-3333', farmName: '푸른 초원 농원', businessNumber: '234-56-78901', businessLicenseImg: 'path/to/img2.png', applicationDate: '2025-10-02', status: 'pending' },
+    { id: 3, farmerName: '박농부', email: 'farmer3@example.com', phone: '010-9876-5432', farmName: '맑은 공기 유기농', businessNumber: '345-67-89012', businessLicenseImg: 'path/to/img3.png', applicationDate: '2025-10-03', status: 'approved' },
+    { id: 4, farmerName: '최농부', email: 'farmer4@example.com', phone: '010-1111-4444', farmName: '싱싱 채소 농장', businessNumber: '456-78-90123', businessLicenseImg: 'path/to/img4.png', applicationDate: '2025-10-04', status: 'rejected' },
+    { id: 5, farmerName: '정농부', email: 'farmer5@example.com', phone: '010-5555-6666', farmName: '행복 과수원', businessNumber: '567-89-01234', businessLicenseImg: 'path/to/img5.png', applicationDate: '2025-10-05', status: 'pending' },
 ];
 
 
