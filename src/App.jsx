@@ -39,6 +39,8 @@ import AdminDailySales from "./pages/admin/AdminDailySales.jsx"; // '매출 현�
 import AdminOrderStatus from "./components/admin/AdminOrderStatus.jsx";
 import AdminMemberList from "./components/admin/AdminMemberList"; // 회원관리
 import AdminFarmerList from "./components/admin/AdminFarmerList"; // 회원관리
+import CustomerService from "./pages/admin/CustomerService.jsx" //고객 섭스
+
 
 function App() {
     return (
@@ -81,6 +83,7 @@ function App() {
                         <Route path="member-management" element={<AdminMemberList />} />
                         {/*농부 관리*/}
                         <Route path="farmer-management" element={<AdminFarmerList />} />
+                        <Route path="customer-service" element={<CustomerService />} />
                     </Route>
 
                     {/* ⬇️ path="*" 라우트 (맨 마지막에 위치) */}
