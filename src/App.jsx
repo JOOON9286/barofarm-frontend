@@ -20,7 +20,6 @@ import FarmerRouteGuard from "./components/guard/FarmerRouteGuard";
 import UserRouteGuard from "./components/guard/UserRouteGuard";
 import FarmerB2BRequests from "./pages/farmer/FarmerB2BRequests";
 
-// import AdminDashboard from "./components/admin/AdminDashboard"; // 기존 대시보드 (사용 안 함)
 import AdminRouteGuard from "./components/guard/AdminRouteGuard";
 
 import { ToastContainer } from "react-toastify";
@@ -34,11 +33,12 @@ import Cart from "./pages/Cart";
 // .jsx 확장자 명시
 import AdminLayout from "./components/layout/AdminLayout.jsx";
 import AdminFarmerApproval from "./pages/admin/AdminFarmerApproval.jsx";
-import AdminSalesStatus from "./pages/admin/AdminSalesStatus.jsx"; // '대시보드' 역할
-import AdminDailySales from "./pages/admin/AdminDailySales.jsx"; // '매출 현황' 역할
+import AdminSalesStatus from "./pages/admin/AdminSalesStatus.jsx";
+import AdminDailySales from "./pages/admin/AdminDailySales.jsx";
 import AdminOrderStatus from "./components/admin/AdminOrderStatus.jsx";
-import AdminMemberList from "./components/admin/AdminMemberList"; // 회원관리
-import AdminFarmerList from "./components/admin/AdminFarmerList"; // 회원관리
+import AdminMemberList from "./components/admin/AdminMemberList.jsx";
+import AdminFarmerList from "./components/admin/AdminFarmerList.jsx";
+import AdminDashboard from "./components/admin/AdminDashboard.jsx";
 
 function App() {
     return (
@@ -71,15 +71,12 @@ function App() {
 
                     {/* ⬇️ 관리자 중첩 라우트 */}
                     <Route path="/admin" element={<AdminRouteGuard><AdminLayout /></AdminRouteGuard>}>
-                        {/* '대시 보드' 클릭 시 (index) -> AdminSalesStatus 렌더링 */}
-                        <Route index element={<AdminSalesStatus />} />
+                        {/* index element를 AdminDashboard로 변경 */}
+                        <Route index element={<AdminDashboard />} />
                         <Route path="order-status" element={<AdminOrderStatus />} />
                         <Route path="farmer-approval" element={<AdminFarmerApproval />} />
-                        {/* '매출 현황' 클릭 시 (sales-status) -> AdminDailySales 렌더링 */}
                         <Route path="sales-status" element={<AdminDailySales />} />
-                        {/*회원 관리*/}
                         <Route path="member-management" element={<AdminMemberList />} />
-                        {/*농부 관리*/}
                         <Route path="farmer-management" element={<AdminFarmerList />} />
                     </Route>
 
