@@ -36,6 +36,7 @@ import AdminLayout from "./components/layout/AdminLayout.jsx";
 import AdminFarmerApproval from "./pages/admin/AdminFarmerApproval.jsx";
 import AdminSalesStatus from "./pages/admin/AdminSalesStatus.jsx"; // '대시보드' 역할
 import AdminDailySales from "./pages/admin/AdminDailySales.jsx"; // '매출 현황' 역할
+import AdminOrderStatus from "./components/admin/AdminOrderStatus.jsx";
 
 function App() {
     return (
@@ -70,6 +71,7 @@ function App() {
                     <Route path="/admin" element={<AdminRouteGuard><AdminLayout /></AdminRouteGuard>}>
                         {/* '대시 보드' 클릭 시 (index) -> AdminSalesStatus 렌더링 */}
                         <Route index element={<AdminSalesStatus />} />
+                        <Route path="order-status" element={<AdminOrderStatus />} />
                         <Route path="farmer-approval" element={<AdminFarmerApproval />} />
                         {/* '매출 현황' 클릭 시 (sales-status) -> AdminDailySales 렌더링 */}
                         <Route path="sales-status" element={<AdminDailySales />} />
