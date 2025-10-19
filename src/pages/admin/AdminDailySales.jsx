@@ -1,44 +1,48 @@
 import React, { useState } from 'react';
-import '../../styles/pages/admin/AdminDailySales.css';
+import '../../styles/pages/admin/AdminDailySales.css'; // 경로 확인!
+import AdminDailySaleDetailModal from '../../components/admin/AdminDailySaleDetailModal.jsx';
 
 // --- 가짜 데이터 (원본) ---
+// 1. 데이터를 5개 정도로 조정
 const allDailySalesData = [
-    { id: 1001, time: "14:30", user: "김철수", product: "유기농 상추 1kg", status: "배송완료", amount: 12000, date: "2025-10-19" },
-    { id: 1002, time: "11:15", user: "이영희", product: "무농약 블루베리 500g", status: "배송완료", amount: 25000, date: "2025-10-19" },
-    { id: 1003, time: "09:05", user: "박지성", product: "GAP 인증 사과 3kg", status: "배송완료", amount: 31000, date: "2025-10-18" },
+    { id: 1001, time: "14:30", user: "김철수", farmer: "김농부", product: "유기농 상추 1kg", status: "배송완료", amount: 12000, date: "2025-10-19" },
+    { id: 1002, time: "11:15", user: "이영희", farmer: "이농부", product: "무농약 블루베리 500g", status: "배송완료", amount: 25000, date: "2025-10-19" },
+    { id: 1003, time: "09:05", user: "박지성", farmer: "박농부", product: "GAP 인증 사과 3kg", status: "배송완료", amount: 31000, date: "2025-10-18" },
+    { id: 1004, time: "10:00", user: "최현우", farmer: "김농부", product: "제주 감귤 2kg", status: "배송중", amount: 18000, date: "2025-10-17" },
+    { id: 1005, time: "16:20", user: "강민지", farmer: "최농부", product: "친환경 대파 1단", status: "주문완료", amount: 4500, date: "2025-10-19" },
 ];
 const allMonthlySalesData = [
     { id: 1, month: "2025-10", orders: 150, sales: 4500000, net: 4200000 },
     { id: 2, month: "2025-09", orders: 120, sales: 3800000, net: 3500000 },
+    { id: 3, month: "2025-08", orders: 110, sales: 3600000, net: 3300000 },
+    { id: 4, month: "2025-07", orders: 130, sales: 4100000, net: 3700000 },
+    { id: 5, month: "2025-06", orders: 100, sales: 3200000, net: 2900000 },
 ];
 const allYearlySalesData = [
     { id: 1, year: "2025", orders: 1200, sales: 45000000, net: 42000000 },
     { id: 2, year: "2024", orders: 1100, sales: 41000000, net: 38000000 },
+    { id: 3, year: "2023", orders: 1000, sales: 39000000, net: 35000000 },
 ];
 // --- ---
 
 const getTodayString = (type = 'date') => {
     const d = new Date();
-    if (type === 'month') return d.toISOString().slice(0, 7); // '2025-10'
-    if (type === 'year') return d.getFullYear().toString(); // '2025'
-    return d.toISOString().split('T')[0]; // '2025-10-19'
+    if (type === 'month') return d.toISOString().slice(0, 7);
+    if (type === 'year') return d.getFullYear().toString();
+    return d.toISOString().split('T')[0];
 };
 
 const AdminDailySales = () => {
-    // 1. 탭 상태 추가
-    const [activePeriodTab, setActivePeriodTab] = useState('daily'); // 'daily', 'monthly', 'yearly'
-
-    // 2. 일일/월별/연별 필터 및 표시 데이터 state
+    const [activePeriodTab, setActivePeriodTab] = useState('daily');
     const [selectedDate, setSelectedDate] = useState(getTodayString('date'));
     const [displayDailyData, setDisplayDailyData] = useState(allDailySalesData.filter(d => d.date === getTodayString('date')));
-
     const [selectedMonth, setSelectedMonth] = useState(getTodayString('month'));
     const [displayMonthlyData, setDisplayMonthlyData] = useState(allMonthlySalesData.filter(d => d.month === getTodayString('month')));
-
     const [selectedYear, setSelectedYear] = useState(getTodayString('year'));
     const [displayYearlyData, setDisplayYearlyData] = useState(allYearlySalesData.filter(d => d.year === getTodayString('year')));
+    const [showSaleModal, setShowSaleModal] = useState(false);
+    const [selectedSale, setSelectedSale] = useState(null);
 
-    // 3. '조회' 버튼 핸들러
     const handleDailySearch = () => {
         const filtered = allDailySalesData.filter(d => d.date === selectedDate);
         setDisplayDailyData(filtered);
@@ -51,8 +55,17 @@ const AdminDailySales = () => {
         const filtered = allYearlySalesData.filter(d => d.year === selectedYear);
         setDisplayYearlyData(filtered);
     };
+    const handleRowClick = (sale) => {
+        if (activePeriodTab === 'daily') {
+            setSelectedSale(sale);
+            setShowSaleModal(true);
+        }
+    };
+    const handleCloseSaleModal = () => {
+        setShowSaleModal(false);
+        setSelectedSale(null);
+    };
 
-    // 4. 렌더링할 뷰를 결정하는 함수
     const renderContent = () => {
         if (activePeriodTab === 'daily') {
             return (
@@ -70,6 +83,7 @@ const AdminDailySales = () => {
                                 <th>주문번호</th>
                                 <th>주문시간</th>
                                 <th>주문자</th>
+                                <th>농부</th>
                                 <th>상품명</th>
                                 <th>상태</th>
                                 <th>금액</th>
@@ -78,17 +92,18 @@ const AdminDailySales = () => {
                             <tbody>
                             {displayDailyData.length > 0 ? (
                                 displayDailyData.map(sale => (
-                                    <tr key={sale.id}>
+                                    <tr key={sale.id} onClick={() => handleRowClick(sale)} style={{cursor: 'pointer'}}>
                                         <td>{sale.id}</td>
                                         <td>{sale.time}</td>
                                         <td>{sale.user}</td>
+                                        <td>{sale.farmer}</td>
                                         <td>{sale.product}</td>
                                         <td>{sale.status}</td>
                                         <td>{sale.amount.toLocaleString()} 원</td>
                                     </tr>
                                 ))
                             ) : (
-                                <tr><td colSpan="6" style={{textAlign: 'center', padding: '20px', color: '#888'}}>데이터가 없습니다.</td></tr>
+                                <tr><td colSpan="7" style={{textAlign: 'center', padding: '20px', color: '#888'}}>데이터가 없습니다.</td></tr>
                             )}
                             </tbody>
                         </table>
@@ -179,7 +194,6 @@ const AdminDailySales = () => {
         <div className="daily-sales-container">
             <h2 className="daily-sales-title">매출 현황</h2>
 
-            {/* 5. 탭 버튼 UI 추가 */}
             <div className="admin-dailysales-tabs">
                 <button
                     className={`admin-dailysales-tab ${activePeriodTab === 'daily' ? 'active' : ''}`}
@@ -201,8 +215,13 @@ const AdminDailySales = () => {
                 </button>
             </div>
 
-            {/* 6. 탭에 따라 다른 컨텐츠 렌더링 */}
             {renderContent()}
+
+            <AdminDailySaleDetailModal
+                show={showSaleModal}
+                sale={selectedSale}
+                onClose={handleCloseSaleModal}
+            />
         </div>
     );
 };
