@@ -1,5 +1,5 @@
 import React from "react"
-import "../../styles/pages/admin/CSEditModal.css";
+import "../../styles/components/admin/CSEditModal.css";
 
 const CSEditModal = ({ editInquiry, setEditInquiry, onClose, onSave }) => (
     <div className="cs-modal-overlay" onClick={onClose}>

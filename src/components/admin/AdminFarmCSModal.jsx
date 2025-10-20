@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import "../../styles/components/admin/AdminFarmCSModal.css";
-import CSAnswerModal from "../../pages/admin/CSAnswerModal";
-import CSDetailModal from "../../pages/admin/CSDetailModal";
+import CSAnswerModal from "../../components/admin/CSAnswerModal";
+import CSDetailModal from "../../components/admin/CSDetailModal";
 
 const AdminFarmCSModal = ({ isOpen, onClose, csList }) => {
     const [activeTab, setActiveTab] = useState("all");

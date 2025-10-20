@@ -1,5 +1,5 @@
 import React from "react"
-import "../../styles/pages/admin/CSDetailModal.css";
+import "../../styles/components/admin/CSDetailModal.css";
 
 const CSDetailModal = ({ inquiry, onClose, onEdit }) => {
 

@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import "../../styles/pages/admin/CustomerService.css"
+import "../../styles/components/admin/CustomerService.css"
 import CSRegisterModal from "./CSRegisterModal"
 import CSDetailModal from "./CSDetailModal"
 import CSEditModal from "./CSEditModal"
