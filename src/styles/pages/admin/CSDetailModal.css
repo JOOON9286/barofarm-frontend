@@ -1,0 +1,94 @@
+
+.cs-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+/* 모달 본체 */
+.cs-modal-content.cs-detail-modal {
+    background-color: white;
+    border-radius: 12px;
+    padding: 24px;
+    max-width: 500px;
+    width: 90%;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/*  제목 */
+.cs-modal-title {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: #333;
+}
+
+/*  기본 정보 영역 */
+.cs-detail-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.cs-detail-body p {
+    margin: 0;
+    font-size: 14px;
+    color: #444;
+}
+
+.cs-detail-body strong {
+    display: inline-block;
+    width: 80px;
+    color: #555;
+}
+
+/* 내용 강조 박스 */
+.cs-detail-body p:nth-last-child(2), /* 내용 줄 */
+.cs-detail-body p:nth-last-child(1) { /* 메모 줄 */
+    background: #f9f9f9;
+    padding: 10px;
+    border-radius: 6px;
+}
+
+/*  버튼 영역 */
+.cs-modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.cs-btn-edit,
+.cs-btn-cancel {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.cs-btn-edit {
+    background-color: #2b8a3e;
+    color: white;
+}
+
+.cs-btn-edit:hover {
+    background-color: #238636;
+}
+
+.cs-btn-cancel {
+    background-color: white;
+    border: 1px solid #ddd;
+}
+
+.cs-btn-cancel:hover {
+    background-color: #f2f2f2;
+}

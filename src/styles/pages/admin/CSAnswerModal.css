@@ -1,0 +1,92 @@
+
+.cs-answer-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.4);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1500;
+}
+
+.cs-answer-content {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    width: 500px;
+    max-width: 90%;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+}
+
+.cs-answer-title {
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 16px;
+}
+
+.cs-answer-info-box {
+    background: #f6f6f6;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    font-size: 14px;
+}
+
+.cs-answer-details {
+    margin-top: 4px;
+    background: white;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+}
+
+.cs-answer-textarea {
+    width: 100%;
+    min-height: 120px;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    resize: vertical;
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+.cs-answer-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.cs-answer-cancel-btn {
+    background: white;
+    border: 1px solid #ccc;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.cs-answer-cancel-btn:hover {
+    background: #f0f0f0;
+}
+
+.cs-answer-save-btn {
+    background: #2b8a3e;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.cs-answer-save-btn:hover {
+    background: #238636;
+}
+
+.cs-answer-title span {
+    color: #2b8a3e;
+    font-weight: bold;
+}
