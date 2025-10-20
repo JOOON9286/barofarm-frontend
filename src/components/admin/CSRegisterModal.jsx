@@ -1,5 +1,5 @@
 import React from "react"
-import "../../styles/pages/admin/CSRegisterModal.css"
+import "../../styles/components/admin/CSRegisterModal.css"
 
 const CSRegisterModal = ({ newInquiry, setNewInquiry, onClose, onSave }) => (
     <div className="cs-modal-overlay" onClick={onClose}>

@@ -1,5 +1,5 @@
 import React from "react";
-import "../../styles/pages/admin/CSAnswerModal.css";
+import "../../styles/components/admin/CSAnswerModal.css";
 
 const CSAnswerModal = ({ inquiry, answer, setAnswer, onClose, onSave }) => {
     return (

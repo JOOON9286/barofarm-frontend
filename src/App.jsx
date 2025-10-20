@@ -41,6 +41,7 @@ import AdminFarmerList from "./components/admin/AdminFarmerList.jsx";
 import AdminDashboard from "./components/admin/AdminDashboard.jsx";
 import AdminProductManagement from "./components/admin/AdminProductManagement.jsx";
 import AdminB2BManagement from "./components/admin/AdminB2BManagement.jsx";
+import CustomerService from "./components/admin/CustomerService.jsx" //고객 섭스
 
 function App() {
     return (
@@ -83,6 +84,7 @@ function App() {
                         {/* New Routes Added */}
                         <Route path="product-management" element={<AdminProductManagement />} />
                         <Route path="b2b-management" element={<AdminB2BManagement />} />
+                        <Route path="customer-service" element={<CustomerService />} />
                     </Route>
 
                     {/* Catch-all route (last) */}
