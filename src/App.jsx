@@ -32,22 +32,22 @@ import Cart from "./pages/Cart";
 
 // .jsx 확장자 명시
 import AdminLayout from "./components/layout/AdminLayout.jsx";
-import AdminFarmerApproval from "./pages/admin/AdminFarmerApproval.jsx";
-import AdminSalesStatus from "./pages/admin/AdminSalesStatus.jsx";
-import AdminDailySales from "./pages/admin/AdminDailySales.jsx";
+import AdminFarmerApproval from "./components/admin/AdminFarmerApproval.jsx";
+import AdminSalesStatus from "./components/admin/AdminSalesStatus.jsx"; // No longer dashboard
+import AdminDailySales from "./components/admin/AdminDailySales.jsx";
 import AdminOrderStatus from "./components/admin/AdminOrderStatus.jsx";
 import AdminMemberList from "./components/admin/AdminMemberList.jsx";
 import AdminFarmerList from "./components/admin/AdminFarmerList.jsx";
 import AdminDashboard from "./components/admin/AdminDashboard.jsx";
-import CustomerService from "./pages/admin/CustomerService.jsx" //고객 섭스
-
+import AdminProductManagement from "./components/admin/AdminProductManagement.jsx";
+import AdminB2BManagement from "./components/admin/AdminB2BManagement.jsx";
 
 function App() {
     return (
         <>
             <Router>
                 <Routes>
-                    {/* --- 기존 라우트들 --- */}
+                    {/* --- Existing Routes --- */}
                     <Route path="/" element={<Home />} />
                     <Route path="/auth/login" element={<Login />} />
                     <Route path="/auth/signup" element={<Signup />} />
@@ -71,19 +71,21 @@ function App() {
                     <Route path="/mypage" element={<UserRouteGuard><MyPage /></UserRouteGuard>}/>
                     <Route path="/farmer/b2b/requests" element={<FarmerRouteGuard><FarmerB2BRequests /></FarmerRouteGuard>} />
 
-                    {/* ⬇️ 관리자 중첩 라우트 */}
+                    {/* Admin Nested Routes */}
                     <Route path="/admin" element={<AdminRouteGuard><AdminLayout /></AdminRouteGuard>}>
-                        {/* index element를 AdminDashboard로 변경 */}
+                        {/* Index route uses new AdminDashboard */}
                         <Route index element={<AdminDashboard />} />
                         <Route path="order-status" element={<AdminOrderStatus />} />
                         <Route path="farmer-approval" element={<AdminFarmerApproval />} />
                         <Route path="sales-status" element={<AdminDailySales />} />
                         <Route path="member-management" element={<AdminMemberList />} />
                         <Route path="farmer-management" element={<AdminFarmerList />} />
-                        <Route path="customer-service" element={<CustomerService />} />
+                        {/* New Routes Added */}
+                        <Route path="product-management" element={<AdminProductManagement />} />
+                        <Route path="b2b-management" element={<AdminB2BManagement />} />
                     </Route>
 
-                    {/* ⬇️ path="*" 라우트 (맨 마지막에 위치) */}
+                    {/* Catch-all route (last) */}
                     <Route path="*" element={<Navigate to="/auth/login" replace />} />
 
                 </Routes>
