@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import "../../styles/components/admin/AdminMemberList.css";
 import AdminOrderModal from "./AdminOrderModal";
+import AdminFarmCSModal from "./AdminFarmCSModal";
 
 const AdminMemberList = () => {
     const [searchQuery, setSearchQuery] = useState("");
@@ -10,6 +11,9 @@ const AdminMemberList = () => {
     const [isOrderModalOpen, setOrderModalOpen] = useState(false);
     const [selectedOrders, setSelectedOrders] = useState([]);
 
+    const [isCSModalOpen, setCSModalOpen] = useState(false);
+    const [selectedCSList, setSelectedCSList] = useState([]);
+
     const toggleChip = (value, current, setter) => {
         setter(current === value ? "" : value);
     };
@@ -18,6 +22,12 @@ const AdminMemberList = () => {
         { name: "회원", email: "user1@naver.com", phone: "010-1234-5678", address: "서울특별시 강남구 ", role: "회원", isDeleted: false },
         { name: "농부", email: "farmer@naver.com", phone: "010-1111-2222", address: "경기도 여주시 ", role: "농부", isDeleted: false },
         { name: "관리자", email: "admin@naver.com", phone: "010-9999-9999", address: "부산광역시 해운대 ", role: "관리자", isDeleted: true },
+    ];
+
+    const csDummyData = [
+        { title: "배송이 너무 느려요", type: "farmer", farmerName: "김농부", status: "pending", date: "2025-10-18" },
+        { title: "회원탈퇴 하고 싶어요", type: "admin", status: "answered", date: "2025-10-12" },
+        { title: "환불 가능한가요?", type: "admin", status: "pending", date: "2025-10-05" },
     ];
 
     const filteredMembers = members.filter((member) => {
@@ -109,7 +119,18 @@ const AdminMemberList = () => {
                                 </button>
                             </td>
 
-                            <td><button className="table-btn">문의 내역 보기</button></td>
+                            <td>
+                                <button
+                                    className="table-btn"
+                                    onClick={() => {
+                                        setSelectedCSList(csDummyData);
+                                        setCSModalOpen(true);
+                                    }}
+                                >
+                                    문의 내역 보기
+                                </button>
+                            </td>
+
                             <td>{member.role}</td>
                             <td>{member.isDeleted ? "탈퇴" : "정상"}</td>
                         </tr>
@@ -122,6 +143,12 @@ const AdminMemberList = () => {
                 isOpen={isOrderModalOpen}
                 onClose={() => setOrderModalOpen(false)}
                 orders={selectedOrders}
+            />
+
+            <AdminFarmCSModal
+                isOpen={isCSModalOpen}
+                onClose={() => setCSModalOpen(false)}
+                csList={selectedCSList}
             />
         </div>
     );
