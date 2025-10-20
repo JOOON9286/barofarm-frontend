@@ -1,0 +1,168 @@
+/* AdminDailySales.css - 회원 목록 스타일 기반으로 수정 */
+
+/* 컨테이너 및 제목 */
+.admin-member-list-container {
+    padding: 24px;
+}
+.admin-member-title {
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+/* 탭 버튼 영역 */
+.chip-group-container.new-chip-layout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+.chip-group {
+    display: flex;
+    gap: 8px;
+}
+.chip {
+    padding: 8px 14px;
+    border: 1px solid #cfcfcf;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 13px;
+    background-color: #fff;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    transition: all 0.25s;
+}
+.chip:hover {
+    border-color: #2b8a3e;
+    background-color: rgba(43,138,62,0.05);
+}
+.chip.selected {
+    background-color: #2b8a3e;
+    color: white;
+    border: none;
+    box-shadow: 0 2px 4px rgba(43,138,62,0.25);
+}
+
+/* 날짜 선택 바 */
+.admin-list-search-bar.date-picker-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 20px;
+    background-color: #f9f9f9;
+    border-radius: 8px;
+    border: 1px solid #eee;
+    margin-bottom: 30px;
+}
+.admin-list-search-bar label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #555;
+}
+.admin-list-search-bar input[type="date"],
+.admin-list-search-bar input[type="month"],
+.admin-list-search-bar input[type="number"] {
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+    background-color: #fff;
+}
+.admin-list-search-bar .search-button {
+    padding: 8px 20px;
+    border: none;
+    border-radius: 6px;
+    background-color: #2b8a3e;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.admin-list-search-bar .search-button:hover {
+    background-color: #237433;
+}
+
+/* '전체 보기' 버튼 스타일 */
+.admin-list-search-bar .show-all-button {
+    padding: 8px 15px;
+    border: 1px solid #aaa;
+    border-radius: 6px;
+    background-color: #fff;
+    color: #555;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+.admin-list-search-bar .show-all-button:hover {
+    background-color: #f5f5f5;
+}
+.admin-list-search-bar .show-all-button.active {
+    background-color: #2b8a3e;
+    color: white;
+    border-color: #2b8a3e;
+    font-weight: 600;
+}
+
+/* 테이블 컨테이너 */
+.sales-list-wrapper {
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    padding: 20px;
+    overflow-x: auto;
+}
+.sales-list-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #333;
+    margin: 0 0 15px 0;
+}
+
+/* 테이블 */
+.member-table {
+    background-color: #fcfcfc;
+    width: 100%;
+    border-collapse: collapse;
+}
+.member-table th {
+    background-color: #eaf4ec;
+    padding: 12px 16px;
+    font-weight: bold;
+    border-bottom: 1px solid #dfe8e2;
+    font-size: 14px;
+    text-align: left;
+    white-space: nowrap;
+}
+.member-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #f0f0f0;
+    text-align: left;
+    font-size: 14px;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+.member-table tbody tr {
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+.member-table tbody tr:hover {
+    background-color: rgba(230, 236, 232, 0.71);
+}
+.member-table tfoot tr {
+    background-color: #f5f5f5;
+    border-top: 2px solid #ddd;
+}
+.member-table tfoot td {
+    padding: 14px 16px;
+    font-weight: bold;
+    color: #333;
+}
+
+
+/* 데이터 없음 */
+.no-data {
+    text-align: center;
+    padding: 20px;
+    color: #888;
+}
