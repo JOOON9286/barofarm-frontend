@@ -1,0 +1,126 @@
+/* AdminProductFormModal.css */
+.admin-product-form-modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1050;
+    animation: adminFormModalFadeIn 0.3s ease-out;
+}
+
+.admin-product-form-modal-content {
+    background-color: #fff;
+    border-radius: 10px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+    width: 100%;
+    max-width: 600px;
+    padding: 30px 40px;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+.admin-product-form-modal-content h3 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #333;
+    margin: 0 0 30px 0;
+    text-align: left;
+}
+
+.admin-product-form .form-group {
+    margin-bottom: 20px;
+}
+
+.admin-product-form .form-group.inline {
+    display: flex;
+    gap: 20px;
+}
+
+.admin-product-form .form-group.inline .form-group {
+    flex: 1;
+    margin-bottom: 0;
+}
+
+.admin-product-form label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #555;
+    margin-bottom: 8px;
+}
+
+.admin-product-form input[type="text"],
+.admin-product-form input[type="number"],
+.admin-product-form select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 15px;
+    background-color: #fff;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.admin-product-form input:focus,
+.admin-product-form select:focus {
+    outline: none;
+    border-color: #2b8a3e;
+    box-shadow: 0 0 0 2px rgba(43, 138, 62, 0.2);
+}
+
+.admin-product-form select {
+    cursor: pointer;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid #eee;
+}
+
+.modal-actions button {
+    padding: 10px 25px;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s, opacity 0.2s;
+}
+
+.modal-actions .cancel-button {
+    background-color: #e0e0e0;
+    color: #555;
+}
+
+.modal-actions .cancel-button:hover {
+    background-color: #d0d0d0;
+}
+
+.modal-actions .save-button {
+    background-color: #2b8a3e;
+    color: white;
+}
+
+.modal-actions .save-button:hover {
+    background-color: #237433;
+}
+
+@keyframes adminFormModalFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
