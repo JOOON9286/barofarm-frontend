@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import '../../styles/pages/admin/AdminSalesStatus.css';
+import '../../styles/components/admin/AdminSalesStatus.css';
 
 // '매출 현황' 탭의 상세 테이블 데이터 (하드코딩)
 const complexSalesData = [
