@@ -2,6 +2,8 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 // 1. Chart.js 관련 import 추가
 import { Bar, Line } from 'react-chartjs-2';
+import { AiOutlineUser, AiOutlineTeam, AiOutlineMessage, AiOutlineCheckCircle } from "react-icons/ai";
+import { FiChevronRight } from "react-icons/fi";
 import {
     Chart as ChartJS,
     CategoryScale,
@@ -79,16 +81,16 @@ const AdminDashboard = () => {
             {/* 빠른 이동 버튼 */}
             <div className="quick-access-buttons">
                 <Link to="/admin/member-management" className="quick-access-button">
-                    <IconPlaceholder text="👤" /> 회원 관리 →
+                    <AiOutlineUser size={20} style={{marginRight: "8px"}}/> 회원 관리 <FiChevronRight size={18}/>
                 </Link>
                 <Link to="/admin/farmer-management" className="quick-access-button">
-                    <IconPlaceholder text="👨‍🌾" /> 농부 관리 →
+                    <AiOutlineTeam size={20} style={{marginRight: "8px"}}/> 농부 관리 <FiChevronRight size={18}/>
                 </Link>
                 <Link to="/admin/customer-service" className="quick-access-button">
-                    <IconPlaceholder text="💬" /> 고객 서비스 →
+                    <AiOutlineMessage size={20} style={{marginRight: "8px"}}/> 고객 서비스 <FiChevronRight size={18}/>
                 </Link>
                 <Link to="/admin/farmer-approval" className="quick-access-button">
-                    <IconPlaceholder text="✅" /> 농부 승인 →
+                    <AiOutlineCheckCircle size={20} style={{marginRight: "8px"}}/> 농부 승인 <FiChevronRight size={18}/>
                 </Link>
             </div>
 
@@ -99,7 +101,7 @@ const AdminDashboard = () => {
                         <h3 className="card-title">전체 농부 매출 현황</h3>
                         {/* 5. Bar 차트 컴포넌트로 교체 */}
                         <div className="chart-wrapper">
-                            <Bar options={chartOptions} data={salesData} />
+                            <Bar options={chartOptions} data={salesData}/>
                         </div>
                     </div>
                 </Link>
