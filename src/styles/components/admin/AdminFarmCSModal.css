@@ -1,0 +1,138 @@
+
+.afcs-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+}
+
+.afcs-container {
+    background: #fff;
+    width: 700px;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.afcs-title {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 16px;
+}
+
+/* === 칩 스타일 === */
+.afcs-chip-group {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.afcs-chip {
+    padding: 6px 12px;
+    border: 1px solid #ccc;
+    border-radius: 16px;
+    cursor: pointer;
+    font-size: 13px;
+    background: white;
+    transition: 0.2s;
+}
+
+.afcs-chip:hover {
+    border-color: #2b8a3e;
+    background: rgba(43,138,62,0.05);
+}
+
+.afcs-chip.selected {
+    background-color: #2b8a3e;
+    color: #fff;
+    border: none;
+}
+
+
+.afcs-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.afcs-table th,
+.afcs-table td {
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+    text-align: center;
+    font-size: 14px;
+    color: #333;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+/* === 상태 뱃지 === */
+.afcs-badge {
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: bold;
+    display: inline-block;
+}
+
+.afcs-badge.pending {
+    background-color: #fff8e1;
+    color: #f59e0b;
+}
+
+.afcs-badge.answered {
+    background-color: #e6f7ed;
+    color: #28a745;
+}
+
+
+.afcs-answered {
+    color: #28a745;
+    font-weight: bold;
+}
+
+
+.afcs-btn {
+    padding: 6px 12px;
+    border: 1px solid #2b8a3e;
+    background: white;
+    color: #2b8a3e;
+    border-radius: 4px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.afcs-btn:hover {
+    background: rgba(43,138,62,0.1);
+}
+
+/* === 닫기 버튼 === */
+.afcs-close-btn {
+    padding: 6px 12px;
+    border: 1px solid #999;
+    background: white;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.afcs-close-btn:hover {
+    background: #f2f2f2;
+}
+
+.afcs-footer {
+    text-align: right;
+    margin-top: 14px;
+}
+
+/* === 데이터 없음 === */
+.afcs-no-data {
+    padding: 20px;
+    color: #777;
+}
