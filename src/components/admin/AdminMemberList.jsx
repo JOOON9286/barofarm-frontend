@@ -1,10 +1,14 @@
 import React, { useState } from "react";
 import "../../styles/components/admin/AdminMemberList.css";
+import AdminOrderModal from "./AdminOrderModal";
 
 const AdminMemberList = () => {
     const [searchQuery, setSearchQuery] = useState("");
     const [filterDeletedStatus, setFilterDeletedStatus] = useState("");
     const [filterRoleStatus, setFilterRoleStatus] = useState("");
+
+    const [isOrderModalOpen, setOrderModalOpen] = useState(false);
+    const [selectedOrders, setSelectedOrders] = useState([]);
 
     const toggleChip = (value, current, setter) => {
         setter(current === value ? "" : value);
@@ -27,7 +31,6 @@ const AdminMemberList = () => {
         <div className="admin-member-list-container">
             <h2 className="admin-member-title">회원 목록</h2>
 
-
             <div className="search-box-wide">
                 <input
                     type="text"
@@ -37,7 +40,6 @@ const AdminMemberList = () => {
                 />
             </div>
 
-            {/*  칩 그룹 */}
             <div className="chip-group-container new-chip-layout">
                 <div className="chip-group">
                     {["false", "true"].map((val) => (
@@ -91,7 +93,22 @@ const AdminMemberList = () => {
                             <td>{member.email}</td>
                             <td>{member.phone}</td>
                             <td>{member.address}</td>
-                            <td><button className="table-btn">주문 내역 보기</button></td>
+
+                            <td>
+                                <button
+                                    className="table-btn"
+                                    onClick={() => {
+                                        setSelectedOrders([
+                                            { date: "2024-06-01 14:22", farmerName: "김농부", farmName: "김농원", product: "토마토 2kg", qty: "1박스", price: 20000, status: "배송중" },
+                                            { date: "2024-05-20 09:10", farmerName: "박농부", farmName: "바로팜", product: "계란 30구", qty: "2", price: 15000, status: "배송완료" }
+                                        ]);
+                                        setOrderModalOpen(true);
+                                    }}
+                                >
+                                    주문 내역 보기
+                                </button>
+                            </td>
+
                             <td><button className="table-btn">문의 내역 보기</button></td>
                             <td>{member.role}</td>
                             <td>{member.isDeleted ? "탈퇴" : "정상"}</td>
@@ -100,6 +117,12 @@ const AdminMemberList = () => {
                 )}
                 </tbody>
             </table>
+
+            <AdminOrderModal
+                isOpen={isOrderModalOpen}
+                onClose={() => setOrderModalOpen(false)}
+                orders={selectedOrders}
+            />
         </div>
     );
 };
