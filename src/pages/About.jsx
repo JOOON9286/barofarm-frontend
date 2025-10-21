@@ -1,7 +1,8 @@
-import Header from "../components/layout/Header"
-import Footer from "../components/layout/Footer"
-import "../App.css"
-import "../styles/pages/About.css"
+import Header from "../components/layout/Header";
+import Footer from "../components/layout/Footer";
+import "../App.css";
+import "../styles/pages/About.css";
+import { FaLeaf, FaGlobeAmericas, FaUserAlt } from "react-icons/fa";
 
 function About() {
     return (
@@ -25,7 +26,9 @@ function About() {
 
                         <div className="benefits-grid">
                             <div className="benefit-card">
-                                <div className="benefit-icon">🌱</div>
+                                <div className="benefit-icon-wrapper">
+                                    <FaLeaf className="benefit-icon" />
+                                </div>
                                 <h3 className="benefit-title">신선함</h3>
                                 <p>
                                     수확 후 짧은 시간 내에 소비자에게 전달되어 신선도와 영양가가 높습니다. 장거리 운송 과정에서 발생하는
@@ -34,7 +37,9 @@ function About() {
                             </div>
 
                             <div className="benefit-card">
-                                <div className="benefit-icon">🌍</div>
+                                <div className="benefit-icon-wrapper">
+                                    <FaGlobeAmericas className="benefit-icon" />
+                                </div>
                                 <h3 className="benefit-title">환경 보호</h3>
                                 <p>
                                     장거리 운송에 따른 탄소 배출을 줄이고, 포장재 사용을 최소화하여 환경 부담을 줄입니다. 지속 가능한 농업
@@ -43,7 +48,9 @@ function About() {
                             </div>
 
                             <div className="benefit-card">
-                                <div className="benefit-icon">👨‍🌾</div>
+                                <div className="benefit-icon-wrapper">
+                                    <FaUserAlt className="benefit-icon" />
+                                </div>
                                 <h3 className="benefit-title">지역 경제 활성화</h3>
                                 <p>
                                     지역 농부들에게 공정한 가격을 제공하고, 지역 내 일자리 창출과 경제 순환에 기여합니다. 농촌 공동체를
@@ -94,7 +101,7 @@ function About() {
             </main>
             <Footer />
         </div>
-    )
+    );
 }
 
-export default About
+export default About;
