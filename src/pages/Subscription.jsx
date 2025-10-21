@@ -2,6 +2,7 @@ import Header from "../components/layout/Header"
 import Footer from "../components/layout/Footer"
 import "../App.css"
 import "../styles/pages/Subscription.css"
+import { FiShoppingCart, FiCreditCard, FiTruck } from "react-icons/fi"
 
 function Subscription() {
     const subscriptionPlans = [
@@ -81,9 +82,8 @@ function Subscription() {
                         <h2 className="section-title">구독 상품</h2>
 
                         <div className="plans-grid">
-                            {subscriptionPlans.map((plan, idx) => (
-                                <div key={plan.id}
-                                     className="plan-card card-highlight">
+                            {subscriptionPlans.map((plan) => (
+                                <div key={plan.id} className="plan-card card-highlight">
                                     <img src={plan.image || "/placeholder.svg"} alt={plan.name} className="plan-image"/>
                                     <div className="plan-info">
                                         <h3 className="plan-name">{plan.name}</h3>
@@ -113,19 +113,25 @@ function Subscription() {
 
                         <div className="steps-grid">
                             <div className="step-card">
-                                <div className="step-icon">1️⃣</div>
+                                <div className="step-icon">
+                                    <FiShoppingCart size={42} />
+                                </div>
                                 <h3 className="step-title">구독 상품 선택</h3>
                                 <p>원하는 구독 상품을 선택하고 배송 주기를 설정하세요.</p>
                             </div>
 
                             <div className="step-card">
-                                <div className="step-icon">2️⃣</div>
+                                <div className="step-icon">
+                                    <FiCreditCard size={42} />
+                                </div>
                                 <h3 className="step-title">결제 및 배송 정보 입력</h3>
                                 <p>간편하게 결제하고 배송받을 주소를 입력하세요.</p>
                             </div>
 
                             <div className="step-card">
-                                <div className="step-icon">3️⃣</div>
+                                <div className="step-icon">
+                                    <FiTruck size={42} />
+                                </div>
                                 <h3 className="step-title">신선한 농산물 수령</h3>
                                 <p>설정한 주기에 맞춰 신선한 농산물을 받아보세요.</p>
                             </div>
@@ -143,8 +149,8 @@ function Subscription() {
                                     <div className="rating">
                                         {[...Array(5)].map((_, i) => (
                                             <span key={i} className={`star ${i < testimonial.rating ? "filled" : ""}`}>
-                        ★
-                      </span>
+                                                ★
+                                            </span>
                                         ))}
                                     </div>
                                     <p className="testimonial-text">"{testimonial.comment}"</p>
