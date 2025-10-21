@@ -20,14 +20,39 @@ const CustomerService = () => {
     const [typeFilter, setTypeFilter] = useState("all")
 
     const [inquiries, setInquiries] = useState([
-        { id: 1, customerName: "박교현", inquiryType: "배송 문의", target: "농부", status: "처리중", memo: "내일 연락 예정", date: "09-21", details: "오이 배송 안감", registrationDate: "09-12", answer: "" },
-        { id: 2, customerName: "김철수", inquiryType: "상품 문의", target: "관리자", status: "완료", memo: "상품 설명 전달 완료", date: "09-20", details: "토마토 인증서 확인 요청", registrationDate: "09-18", answer: "해결되었습니다." },
+        {
+            id: 1,
+            customerName: "박교현",
+            inquiryType: "배송 문의",
+            target: "농부",
+            status: "처리중",
+            memo: "내일 연락 예정",
+            date: "09-21",
+            details: "오이 배송 안감",
+            registrationDate: "09-12",
+            answer: "",
+        },
+        {
+            id: 2,
+            customerName: "김철수",
+            inquiryType: "상품 문의",
+            target: "관리자",
+            status: "완료",
+            memo: "상품 설명 전달 완료",
+            date: "09-20",
+            details: "토마토 인증서 확인 요청",
+            registrationDate: "09-18",
+            answer: "해결되었습니다.",
+        },
     ])
 
     const toggleChip = (value, current, setter) => setter(current === value ? "all" : value)
 
     const handleRegisterClick = () => setShowRegisterModal(true)
-    const handleDetailClick = (inquiry) => { setSelectedInquiry(inquiry); setShowDetailModal(true) }
+    const handleDetailClick = (inquiry) => {
+        setSelectedInquiry(inquiry)
+        setShowDetailModal(true)
+    }
 
     const handleEditClick = (inquiry) => {
         setEditInquiry({ ...inquiry })
@@ -48,7 +73,12 @@ const CustomerService = () => {
         setSelectedInquiry(null)
     }
 
-    const [newInquiry, setNewInquiry] = useState({ customerName: "", inquiryDetails: "", inquiryContent: "", registrationDate: "" })
+    const [newInquiry, setNewInquiry] = useState({
+        customerName: "",
+        inquiryDetails: "",
+        inquiryContent: "",
+        registrationDate: "",
+    })
     const [editInquiry, setEditInquiry] = useState({})
 
     const handleSaveInquiry = () => {
@@ -58,20 +88,18 @@ const CustomerService = () => {
     }
 
     const handleSaveEdit = () => {
-        setInquiries(inquiries.map(inq => inq.id === editInquiry.id ? editInquiry : inq))
+        setInquiries(inquiries.map((inq) => (inq.id === editInquiry.id ? editInquiry : inq)))
         setShowEditModal(false)
     }
 
     const handleSaveAnswer = (answerText) => {
-        setInquiries(inquiries.map(inq =>
-            inq.id === answerInquiry.id
-                ? { ...inq, status: "완료", answer: answerText }
-                : inq
-        ))
+        setInquiries(
+            inquiries.map((inq) => (inq.id === answerInquiry.id ? { ...inq, status: "완료", answer: answerText } : inq)),
+        )
         setShowAnswerModal(false)
     }
 
-    const filteredInquiries = inquiries.filter(inq => {
+    const filteredInquiries = inquiries.filter((inq) => {
         const matchesSearch = inq.customerName.toLowerCase().includes(searchTerm.toLowerCase())
         const matchesStatus = statusFilter === "all" || inq.status === statusFilter
         const matchesType = typeFilter === "all" || inq.inquiryType === typeFilter
@@ -79,20 +107,31 @@ const CustomerService = () => {
     })
 
     return (
-        <div className="cs-container">
-            <h2 className="cs-title">고객 서비스</h2>
+        <div className="admin-member-list-container">
+            <h2 className="admin-member-title">고객 서비스</h2>
 
             <div className="cs-top-bar">
-                <button className="cs-register-btn" onClick={handleRegisterClick}>+ 문의 등록</button>
+                <button className="cs-register-btn" onClick={handleRegisterClick}>
+                    + 문의 등록
+                </button>
                 <div className="cs-search-box">
-                    <input type="text" placeholder="검색 (이름 / 문의유형)" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+                    <input
+                        type="text"
+                        placeholder="검색 (이름 / 문의유형)"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                    />
                 </div>
             </div>
 
             <div className="chip-group-container new-chip-layout">
                 <div className="chip-group">
                     {["all", "대기", "처리중", "완료"].map((status) => (
-                        <div key={status} className={`chip ${statusFilter === status ? "selected" : ""}`} onClick={() => toggleChip(status, statusFilter, setStatusFilter)}>
+                        <div
+                            key={status}
+                            className={`chip ${statusFilter === status ? "selected" : ""}`}
+                            onClick={() => toggleChip(status, statusFilter, setStatusFilter)}
+                        >
                             {status === "all" ? "전체" : status}
                         </div>
                     ))}
@@ -102,14 +141,18 @@ const CustomerService = () => {
 
                 <div className="chip-group">
                     {["all", "배송 문의", "상품 문의", "환불 문의", "기타 문의"].map((type) => (
-                        <div key={type} className={`chip ${typeFilter === type ? "selected" : ""}`} onClick={() => toggleChip(type, typeFilter, setTypeFilter)}>
+                        <div
+                            key={type}
+                            className={`chip ${typeFilter === type ? "selected" : ""}`}
+                            onClick={() => toggleChip(type, typeFilter, setTypeFilter)}
+                        >
                             {type === "all" ? "전체 문의" : type}
                         </div>
                     ))}
                 </div>
             </div>
 
-            <div className="cs-table-wrapper">
+            <div className="admin-approval-table-wrapper">
                 <table className="member-table">
                     <thead>
                     <tr>
@@ -125,7 +168,11 @@ const CustomerService = () => {
                     </thead>
                     <tbody>
                     {filteredInquiries.length === 0 ? (
-                        <tr><td colSpan="8" className="no-data">검색 결과가 없습니다.</td></tr>
+                        <tr>
+                            <td colSpan="8" className="no-data">
+                                검색 결과가 없습니다.
+                            </td>
+                        </tr>
                     ) : (
                         filteredInquiries.map((inq, idx) => (
                             <tr key={inq.id}>
@@ -137,7 +184,9 @@ const CustomerService = () => {
                                     <select
                                         className="cs-status-select"
                                         value={inq.status}
-                                        onChange={(e) => setInquiries(inquiries.map(f => f.id === inq.id ? { ...f, status: e.target.value } : f))}
+                                        onChange={(e) =>
+                                            setInquiries(inquiries.map((f) => (f.id === inq.id ? { ...f, status: e.target.value } : f)))
+                                        }
                                     >
                                         <option value="대기">대기</option>
                                         <option value="처리중">처리중</option>
@@ -154,7 +203,11 @@ const CustomerService = () => {
                                     )}
                                 </td>
                                 <td>{inq.registrationDate}</td>
-                                <td><button className="cs-view-btn" onClick={() => handleDetailClick(inq)}>상세보기</button></td>
+                                <td>
+                                    <button className="cs-view-btn" onClick={() => handleDetailClick(inq)}>
+                                        상세보기
+                                    </button>
+                                </td>
                             </tr>
                         ))
                     )}
@@ -162,14 +215,32 @@ const CustomerService = () => {
                 </table>
             </div>
 
-            {showRegisterModal && <CSRegisterModal newInquiry={newInquiry} setNewInquiry={setNewInquiry} onClose={handleCloseModals} onSave={handleSaveInquiry} />}
+            <div className="admin-list-pagination">
+                <button>&lt;</button>
+                <button className="active">1</button>
+                <button>&gt;</button>
+            </div>
+
+            {showRegisterModal && (
+                <CSRegisterModal
+                    newInquiry={newInquiry}
+                    setNewInquiry={setNewInquiry}
+                    onClose={handleCloseModals}
+                    onSave={handleSaveInquiry}
+                />
+            )}
 
             {showDetailModal && selectedInquiry && (
                 <CSDetailModal inquiry={selectedInquiry} onClose={handleCloseModals} onEdit={handleEditClick} />
             )}
 
             {showEditModal && (
-                <CSEditModal editInquiry={editInquiry} setEditInquiry={setEditInquiry} onClose={handleCloseModals} onSave={handleSaveEdit} />
+                <CSEditModal
+                    editInquiry={editInquiry}
+                    setEditInquiry={setEditInquiry}
+                    onClose={handleCloseModals}
+                    onSave={handleSaveEdit}
+                />
             )}
 
             {showAnswerModal && answerInquiry && (
