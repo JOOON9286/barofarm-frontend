@@ -1,0 +1,174 @@
+/* 전체 모달*/
+.farmer-product-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.farmer-product-modal-container {
+    background: #fff;
+    width: 850px;
+    border-radius: 10px;
+    padding: 24px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/*제목*/
+.farmer-product-modal-title {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 16px;
+}
+
+/* 필터 바 */
+.farmer-product-filter-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+/* 칩  */
+.farmer-product-status-chip-group {
+    display: flex;
+    gap: 8px;
+}
+
+.farmer-product-status-chip {
+    padding: 6px 12px;
+    border: 1px solid #ccc;
+    border-radius: 16px;
+    cursor: pointer;
+    font-size: 13px;
+    background: white;
+    transition: 0.2s;
+}
+
+.farmer-product-status-chip:hover {
+    border-color: #2b8a3e;
+    background: rgba(43, 138, 62, 0.05);
+}
+
+.farmer-product-status-chip.selected {
+    background-color: #2b8a3e;
+    color: #fff;
+    border: none;
+}
+
+/*  날짜 필터  */
+.farmer-product-date-filter {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.farmer-product-date-filter input {
+    padding: 6px 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #333;
+}
+
+.farmer-product-date-filter input:focus {
+    outline: none;
+    border-color: #2b8a3e;
+    box-shadow: 0 0 0 2px rgba(43, 138, 62, 0.1);
+}
+
+.farmer-product-date-sep {
+    color: #666;
+    font-size: 13px;
+}
+
+/* 테이블  */
+.farmer-product-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-radius: 8px;
+    overflow: hidden;
+    background-color: #fcfcfc;
+}
+
+.farmer-product-table th {
+    background-color: #eaf4ec;
+    padding: 12px;
+    font-weight: bold;
+    color: #333;
+    border-bottom: 1px solid #dfe8e2;
+}
+
+.farmer-product-table td {
+    padding: 12px;
+    border-bottom: 1px solid #f0f0f0;
+    text-align: center;
+    color: #444;
+}
+
+.farmer-product-table tr:nth-child(even) {
+    background-color: #f9fbf9;
+}
+
+/*  이미지  */
+.farmer-product-thumb {
+    width: 50px;
+    height: 50px;
+    border-radius: 6px;
+    object-fit: cover;
+}
+
+/* 상태 뱃지*/
+.farmer-product-status-badge {
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.farmer-product-status-badge.판매중 {
+    background-color: #e6f7ed;
+    color: #28a745;
+}
+
+.farmer-product-status-badge.품절 {
+    background-color: #fde8e9;
+    color: #dc3545;
+}
+
+.farmer-product-status-badge.숨김 {
+    background-color: #e5e5e5;
+    color: #555;
+}
+
+/* 닫기 버튼  */
+.farmer-product-footer {
+    text-align: right;
+    margin-top: 16px;
+}
+
+.farmer-product-close-btn {
+    padding: 8px 14px;
+    border: 1px solid #999;
+    background: white;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.farmer-product-close-btn:hover {
+    background: #f2f2f2;
+}
+
+/* 데이터 없음 */
+.farmer-product-no-data {
+    text-align: center;
+    color: #777;
+    padding: 20px;
+}
