@@ -8,7 +8,7 @@
     margin-bottom: 20px;
 }
 
-/*  검색창*/
+/* 검색창*/
 .search-box-wide {
     width: 100%;
     margin-bottom: 14px;
@@ -39,12 +39,12 @@
     display: none !important;
 }
 
-/*  칩 그룹 */
+/* 칩 그룹 */
 .new-chip-layout {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-bottom: 16px;
+    margin-bottom: 20px; /* [수정] 16px -> 20px (테이블 래퍼와의 간격) */
 }
 
 .chip-group {
@@ -82,32 +82,49 @@
     box-shadow: 0 2px 4px rgba(43,138,62,0.25);
 }
 
+/* [추가] 다른 페이지와 동일한 테이블 래퍼 */
+.admin-approval-table-wrapper {
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    padding: 20px;
+    overflow-x: auto;
+}
 
 .member-table {
     background-color: #fcfcfc;
     width: 100%;
     border-collapse: collapse;
+    /* [삭제] 래퍼가 감싸므로 radius, overflow 제거
     border-radius: 8px;
     overflow: hidden;
+    */
 }
 
 .member-table th {
     background-color: #eaf4ec;
-    padding: 12px;
+    padding: 12px 16px; /* [수정] 패딩 통일 */
     font-weight: bold;
     border-bottom: 1px solid #dfe8e2;
+    text-align: left; /* [추가] 좌측 정렬 통일 */
+    font-size: 14px; /* [추가] 폰트 크기 통일 */
+    white-space: nowrap; /* [추가] 줄바꿈 방지 */
 }
 
 .member-table td {
-    padding: 12px;
+    padding: 12px 16px; /* [수정] 패딩 통일 */
     border-bottom: 1px solid #f0f0f0;
-    text-align: center;
+    text-align: left; /* [수정] 중앙 -> 좌측 정렬 */
+    font-size: 14px; /* [추가] 폰트 크기 통일 */
+    vertical-align: middle; /* [추가] 세로 정렬 */
+    white-space: nowrap; /* [추가] 줄바꿈 방지 */
 }
 
 .member-table tr:hover {
     background-color: rgba(230, 236, 232, 0.71);
 }
 
+/* [수정] 버튼 스타일 통일 */
 .table-btn {
     padding: 6px 12px;
     border: 1px solid #2b8a3e;
@@ -117,15 +134,43 @@
     font-size: 12px;
     cursor: pointer;
     transition: all 0.2s;
+    margin-right: 5px; /* [추가] 버튼 간격 */
 }
 
 .table-btn:hover {
-    background-color: #308641;
+    background-color: #308641; /* [수정] #2b8a3e -> #308641 */
     color: white;
     box-shadow: 0 1px 3px rgba(0,0,0,0.1);
 }
 
+/* [추가] 삭제 버튼 스타일 */
+.table-btn.delete {
+    border-color: #dc3545;
+    color: #dc3545;
+}
+
+.table-btn.delete:hover {
+    background-color: #dc3545;
+    color: white;
+}
+
+/* [추가] 비활성화 버튼 스타일 */
+.table-btn:disabled {
+    border-color: #ccc;
+    color: #aaa;
+    background: #f9f9f9;
+    cursor: not-allowed;
+    opacity: 0.6;
+    box-shadow: none;
+}
+.table-btn:disabled:hover {
+    background: #f9f9f9;
+    color: #aaa;
+}
+
+
 .no-data {
     text-align: center;
     padding: 20px;
+    color: #888; /* [추가] 색상 */
 }
