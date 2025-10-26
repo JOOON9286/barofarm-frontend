@@ -1,0 +1,412 @@
+/*
+  AdminFarmerDetailModal.css
+*/
+
+/* 모달 오버레이 (배경) */
+.admin-member-detail-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+/* 모달 본체 */
+.admin-member-detail-modal-content {
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    width: 90%;
+    max-width: 1000px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* 모달 헤더 */
+.modal-header {
+    padding: 16px 24px;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.modal-header h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    word-break: keep-all; /* 농장 이름이 길 경우 */
+}
+.modal-close-btn {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: #888;
+}
+
+/* 모달 바디 (사이드바 + 컨텐츠) */
+.modal-body-container {
+    display: flex;
+    min-height: 500px;
+    max-height: calc(90vh - 130px);
+}
+
+/* 모달 사이드바 (탭 메뉴) */
+.modal-sidebar {
+    flex: 0 0 180px;
+    background-color: #f8f9fa;
+    border-right: 1px solid #eee;
+    padding: 12px 0;
+    overflow-y: auto;
+}
+.modal-sidebar ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.modal-sidebar li {
+    padding: 14px 20px;
+    cursor: pointer;
+    font-size: 15px;
+    color: #555;
+    border-bottom: 1px solid #eee;
+}
+.modal-sidebar li:last-child {
+    border-bottom: none;
+}
+.modal-sidebar li:hover {
+    background-color: #f1f3f5;
+}
+.modal-sidebar li.active {
+    background-color: #eaf4ec;
+    color: #2b8a3e;
+    font-weight: 600;
+}
+
+/* 모달 메인 컨텐츠 */
+.modal-main-content {
+    flex: 1;
+    padding: 24px;
+    overflow-y: auto;
+}
+.modal-main-content h4 {
+    font-size: 18px;
+    margin-top: 0;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 10px;
+}
+
+/* 기본 정보 그리드 */
+.info-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    font-size: 14px;
+}
+
+.info-row {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    gap: 16px;
+    align-items: start;
+}
+
+.info-row label {
+    font-weight: 600;
+    color: #555;
+    padding-top: 8px;
+}
+
+.info-row span {
+    color: #333;
+    word-break: break-all;
+    padding-top: 8px;
+}
+
+
+/* 모달 내부 input, select, textarea */
+.modal-input {
+    width: 100%;
+    padding: 8px 12px;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+.modal-input:focus {
+    border-color: #2b8a3e;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(43,138,62,0.2);
+}
+
+.modal-textarea {
+    width: 100%;
+    padding: 10px;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    resize: vertical;
+    box-sizing: border-box;
+}
+/* .modal-select 는 현재 농부 모달에 없음 (필요시 추가) */
+
+
+/* 모달 내 통합 검색창 */
+.modal-search-input {
+    width: 100%;
+    padding: 10px 14px;
+    font-size: 14px;
+    border: 1px solid #dcdcdc;
+    border-radius: 6px;
+    box-sizing: border-box;
+    margin-bottom: 20px; /* 탭 제목(h4)과의 간격 */
+}
+
+/* 리스트 아이템 (매출, CS 등) */
+.modal-list-item {
+    display: grid;
+    grid-template-columns: 120px 1fr 100px 80px;
+    gap: 12px;
+    padding: 14px 10px;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 14px;
+    align-items: center;
+}
+.modal-list-item:last-child {
+    border-bottom: none;
+}
+
+/* 상품 관리 리스트 스타일 */
+.modal-list-item.product {
+    grid-template-columns: 80px 1fr 100px 120px;
+    gap: 10px;
+}
+
+/* 정산 내역 리스트 스타일 */
+.modal-list-item.payout {
+    grid-template-columns: 120px 1fr 100px 100px; /* 날짜 | 금액 | 방법 | 상태 */
+    gap: 12px;
+}
+
+/* CS 리스트 스타일 */
+.modal-list-item.cs {
+    grid-template-columns: 1fr; /* 제목 영역만 */
+    gap: 0; /* 상세 내용과 붙이기 */
+    padding: 0; /* 내부 패딩 제거 */
+}
+.cs-summary {
+    display: grid;
+    grid-template-columns: 120px 1fr 100px;
+    gap: 12px;
+    padding: 14px 10px;
+    cursor: pointer;
+    border-bottom: 1px solid #f0f0f0;
+    align-items: center;
+}
+.modal-list-item.cs:last-child .cs-summary { /* 마지막 항목 */
+    border-bottom: none;
+}
+.modal-list-item.cs.expandable .cs-summary:hover {
+    background-color: #f8f9fa;
+}
+
+
+/* [신규] CS 상세 내용 스타일 */
+.cs-detail {
+    padding: 15px 20px 20px 20px;
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #e9ecef;
+}
+.cs-content {
+    margin-bottom: 15px;
+}
+.cs-content:last-child {
+    margin-bottom: 0;
+}
+.cs-content strong {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+    color: #333;
+}
+.cs-content p {
+    margin: 0;
+    font-size: 14px;
+    color: #555;
+    line-height: 1.6;
+    white-space: pre-wrap; /* 줄바꿈 유지 */
+}
+.cs-content textarea {
+    width: 100%;
+    padding: 10px;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    resize: vertical;
+    box-sizing: border-box;
+    margin-bottom: 10px;
+}
+.cs-save-btn {
+    padding: 8px 16px;
+    background-color: #2b8a3e;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+.cs-save-btn:hover {
+    background-color: #237433;
+}
+.cs-save-btn:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+}
+
+
+/* 기본/사업자 정보 검색 결과 스타일 */
+.modal-list-item.info {
+    grid-template-columns: 100px 1fr;
+    gap: 16px;
+}
+.info-match-label {
+    font-weight: 600;
+    color: #555;
+}
+
+
+/* 1:1 문의 상태 */
+.cs-status-answered { color: #2b8a3e; font-weight: 600; }
+.cs-status-pending { color: #f59e0b; }
+
+/* B2B/정산 상태 배지 (공통 사용) */
+.modal-status-badge {
+    font-size: 13px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    text-align: center;
+}
+.modal-status-badge.status-approved {
+    background-color: #e6f7ed;
+    color: #28a745;
+}
+.modal-status-badge.status-pending {
+    background-color: #fff8e1;
+    color: #f59e0b;
+}
+
+/* 사업자 정보 탭 스타일 */
+.business-license-title {
+    font-size: 16px;
+    margin-top: 24px;
+    margin-bottom: 12px;
+    border-top: 1px solid #eee;
+    padding-top: 20px;
+}
+.business-license-img {
+    width: 100%;
+    max-width: 400px;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+}
+
+
+/* 검색 결과 섹션 스타일 */
+.search-result-section {
+    margin-bottom: 24px;
+}
+.search-result-heading {
+    font-size: 16px;
+    color: #333;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 8px;
+    display: inline-block;
+}
+
+/* 클릭 가능한 검색 결과 헤더 */
+.search-result-heading.clickable {
+    cursor: pointer;
+    color: #2b8a3e;
+    font-weight: 600;
+}
+.search-result-heading.clickable:hover {
+    text-decoration: underline;
+}
+
+/* 관리자 메모 검색 결과 스타일 */
+.memo-search-result {
+    font-size: 14px;
+    color: #555;
+    line-height: 1.6;
+    padding: 10px;
+    background-color: #f8f9fa;
+    border-radius: 6px;
+}
+.memo-search-result mark {
+    background-color: #fff3cd;
+    font-weight: bold;
+    border-radius: 3px;
+}
+
+
+/* 데이터 없음 */
+.modal-no-data {
+    text-align: center;
+    padding: 40px;
+    color: #888;
+    font-size: 15px;
+}
+
+/* 검색 결과용 작은 '데이터 없음' 메시지 */
+.modal-no-data.small {
+    padding: 10px 0;
+    font-size: 14px;
+    color: #aaa;
+    text-align: left;
+}
+
+
+/* 모달 푸터 (버튼) */
+.modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid #eee;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    background-color: #fdfdfd;
+}
+.modal-footer button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.modal-btn-cancel {
+    background-color: #e9ecef;
+    color: #555;
+}
+.modal-btn-cancel:hover {
+    background-color: #dee2e6;
+}
+.modal-btn-save {
+    background-color: #2b8a3e;
+    color: white;
+}
+.modal-btn-save:hover {
+    background-color: #237433;
+}
