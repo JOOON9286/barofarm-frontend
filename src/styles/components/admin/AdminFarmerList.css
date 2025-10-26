@@ -1,90 +1,135 @@
-.admin-farmer-list-container {
+/*
+  AdminFarmerList.css
+  (AdminMemberList.css와 동일한 스타일 적용)
+*/
+
+.admin-farmer-list-container { /* 기존 클래스 이름 사용 */
     padding: 24px;
 }
 
-.admin-farmer-title {
+.admin-farmer-title { /* 기존 클래스 이름 사용 */
     font-size: 22px;
     font-weight: bold;
     margin-bottom: 20px;
 }
 
-/* 검색창  */
-.search-box {
+/* 검색창 (search-box-wide 재사용) */
+.search-box-wide {
+    width: 100%;
+    margin-bottom: 20px; /* 테이블 래퍼와의 간격 */
     position: relative;
-    display: block;
-    margin-bottom: 20px;
 }
 
-.search-box input {
-    width: 350px;
-    padding: 10px 12px 10px 38px;
+.search-box-wide input {
+    width: 100%;
+    padding: 12px 14px 12px 40px;
     border: 1px solid #dcdcdc;
     border-radius: 6px;
-    font-size: 14px;
+    font-size: 15px;
     background-color: #fff;
     box-shadow: 0 1px 2px rgba(0,0,0,0.03);
-    transition: all 0.2s;
 }
 
-.search-box input:focus {
-    outline: none;
-    border-color: #2b8a3e;
-    box-shadow: 0 0 0 3px rgba(43,138,62,0.1);
-}
-
-.search-box::before {
-    content: "🔍";
+.search-box-wide::before {
     position: absolute;
-    left: 12px;
-    top: 9px;
+    left: 16px;
+    top: 14px;
     font-size: 14px;
     color: #777;
+    /* (Optional) 돋보기 아이콘
+    content: '\f002';
+    font-family: 'Font Awesome 5 Free';
+    font-weight: 900;
+    */
 }
 
-/* 테이블 */
+/* 테이블 래퍼 (흰색 박스) */
+.admin-approval-table-wrapper {
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    padding: 20px;
+    overflow-x: auto;
+}
+
+/* 테이블 (기존 farmer-table 클래스 사용하되, 스타일은 member-table 기준으로 통일) */
 .farmer-table {
     background-color: #fcfcfc;
     width: 100%;
     border-collapse: collapse;
-    border-radius: 8px;
-    overflow: hidden;
 }
 
 .farmer-table th {
     background-color: #eaf4ec;
-    padding: 12px;
+    padding: 12px 16px;
     font-weight: bold;
     border-bottom: 1px solid #dfe8e2;
+    text-align: left;
+    font-size: 14px;
+    white-space: nowrap;
 }
 
 .farmer-table td {
-    padding: 12px;
+    padding: 12px 16px;
     border-bottom: 1px solid #f0f0f0;
-    text-align: center;
+    text-align: left;
+    font-size: 14px;
+    vertical-align: middle;
+    white-space: nowrap;
 }
 
+/* 테이블 행 호버 및 클릭 (member-table-row 클래스 사용) */
 .farmer-table tr:hover {
     background-color: rgba(230, 236, 232, 0.71);
 }
+.member-table-row { /* 행 클릭 가능하도록 커서 변경 */
+    cursor: pointer;
+}
 
-/* 버튼 */
+/* 테이블 내 버튼 (기존 table-btn 클래스 사용) */
 .table-btn {
     padding: 6px 12px;
     border: 1px solid #2b8a3e;
     background: transparent;
     color: #2b8a3e;
     border-radius: 4px;
-    cursor: pointer;
     font-size: 12px;
+    cursor: pointer;
     transition: all 0.2s;
+    margin-right: 5px;
 }
 
 .table-btn:hover {
     background-color: #308641;
     color: white;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
 }
+
+.table-btn.delete { /* 탈퇴 버튼 스타일 */
+    border-color: #dc3545;
+    color: #dc3545;
+}
+.table-btn.delete:hover {
+    background-color: #dc3545;
+    color: white;
+}
+
+.table-btn:disabled {
+    border-color: #ccc;
+    color: #aaa;
+    background: #f9f9f9;
+    cursor: not-allowed;
+    opacity: 0.6;
+    box-shadow: none;
+}
+.table-btn:disabled:hover {
+    background: #f9f9f9;
+    color: #aaa;
+}
+
 
 .no-data {
     text-align: center;
     padding: 20px;
+    color: #888;
 }
