@@ -346,6 +346,35 @@
     font-size: 20px;
 }
 
+/* 내 위치 마커 스타일 */
+.my-location-marker {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.my-location-marker::before {
+    content: "";
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    background: rgba(66, 133, 244, 0.2);
+    border-radius: 50%;
+    animation: pulse 2s ease-out infinite;
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(2);
+        opacity: 0;
+    }
+}
+
 /* 반응형 디자인 */
 @media (max-width: 768px) {
     .map-sidebar {

@@ -17,13 +17,25 @@ const Market = () => {
     const [searchKeyword, setSearchKeyword] = useState("")
     const [searchType, setSearchType] = useState("keyword") // 'keyword' 또는 'address'
     const [addressMarker, setAddressMarker] = useState(null)
+    const [myLocationMarker, setMyLocationMarker] = useState(null)
+    const [myLocation, setMyLocation] = useState(null)
 
     // 지역별 검색 상태
     const [selectedCity, setSelectedCity] = useState("")
     const [selectedDistrict, setSelectedDistrict] = useState("")
 
-    // 로컬푸드 전용 검색 키워드들 (하나로마트 제외)
-    const defaultSearchKeywords = ["농협 로컬푸드", "로컬푸드 직매장", "로컬푸드코너", "농협 직매장", "농협로컬푸드"]
+    const defaultSearchKeywords = [
+        "로컬푸드",
+        "로컬푸드직매장",
+        "농협 로컬푸드",
+        "농산물직매장",
+        "친환경농산물",
+        "농협직매장",
+        "농협하나로마트 로컬푸드",
+        "지역농산물",
+        "농민장터",
+        "농부시장",
+    ]
 
     // 지역 데이터
     const regionData = {
@@ -76,7 +88,7 @@ const Market = () => {
         대구광역시: ["남구", "달서구", "달성군", "동구", "북구", "서구", "수성구", "중구"],
         인천광역시: ["강화군", "계양구", "남동구", "동구", "미추홀구", "부평구", "서구", "연수구", "옹진군", "중구"],
         광주광역시: ["광산구", "남구", "동구", "북구", "서구"],
-        대전광역시: ["대덕구", "동구", "서구", "유성구", "중구"],
+        대전광역시: ["대덕구", "동구", "서구", "��성구", "중구"],
         울산광역시: ["남구", "동구", "북구", "울주군", "중구"],
         세종특별자치시: ["세종시"],
         경기도: [
@@ -250,6 +262,28 @@ const Market = () => {
         제주특별자치도: ["서귀포시", "제주시"],
     }
 
+    // 지역 변경 핸들러 (새로 추가)
+    const handleCityChange = (city) => {
+        setSelectedCity(city)
+        setSelectedDistrict("") // 도시가 변경되면 구/군 초기화
+        if (city === "전국") {
+            // 전국 선택 시 바로 검색
+            searchByRegion()
+        } else if (city) {
+            // 다른 도시 선택 시 해당 도시의 구/군 목록만 표시
+            // searchByRegion() 호출은 지역 선택 후 버튼 클릭 시 이루어지도록 수정
+        }
+    }
+
+    // 지역 변경 핸들러 (새로 추가)
+    const handleDistrictChange = (district) => {
+        setSelectedDistrict(district)
+        // 지역 선택 후 바로 검색 실행 (선택사항, 버튼 클릭으로 변경 가능)
+        if (selectedCity && district) {
+            searchByRegion()
+        }
+    }
+
     useEffect(() => {
         // 카카오맵 초기화 스크립트
         const script = document.createElement("script")
@@ -259,36 +293,108 @@ const Market = () => {
 
         script.onload = () => {
             window.kakao.maps.load(() => {
-                const options = {
-                    center: new window.kakao.maps.LatLng(37.5665, 126.978), // 서울 중심으로 변경
-                    level: 8, // 더 자세한 레벨로 시작
-                    maxLevel: 11, // 최대 줌 아웃 레벨 제한 (약 64km)
-                }
-                const kakaoMap = new window.kakao.maps.Map(mapContainer.current, options)
-                setMap(kakaoMap)
-
-                // 지도 로드 후 매장 검색
-                searchStoresInCurrentView(kakaoMap)
-
-                // 지도 이동 이벤트 리스너 추가
-                window.kakao.maps.event.addListener(kakaoMap, "dragend", () => {
-                    searchStoresInCurrentView(kakaoMap)
-                })
-
-                window.kakao.maps.event.addListener(kakaoMap, "zoom_changed", () => {
-                    searchStoresInCurrentView(kakaoMap)
-                })
-
-                // 지도 클릭 시 인포윈도우 닫기 - 개선된 버전
-                window.kakao.maps.event.addListener(kakaoMap, "click", () => {
-                    // 현재 열려있는 모든 인포윈도우 닫기
-                    if (window.currentInfoWindow) {
-                        window.currentInfoWindow.setMap(null)
-                        window.currentInfoWindow = null
+                const initializeMap = (lat, lng, isUserLocation = false) => {
+                    const options = {
+                        center: new window.kakao.maps.LatLng(lat, lng),
+                        level: 7,
+                        maxLevel: 11,
                     }
-                    setInfoWindow(null)
-                    setSelectedStore(null)
-                })
+                    const kakaoMap = new window.kakao.maps.Map(mapContainer.current, options)
+                    setMap(kakaoMap)
+
+                    kakaoMap.setCenter(new window.kakao.maps.LatLng(lat, lng))
+
+                    if (isUserLocation) {
+                        const position = new window.kakao.maps.LatLng(lat, lng)
+                        setMyLocation({ lat, lng })
+
+                        // 내 위치 커스텀 오버레이 생성
+                        const myLocationContent = document.createElement("div")
+                        myLocationContent.className = "my-location-marker"
+                        myLocationContent.innerHTML = `
+              <div style="
+                width: 20px;
+                height: 20px;
+                background: #4285F4;
+                border: 3px solid white;
+                border-radius: 50%;
+                box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+              "></div>
+              <div style="
+                width: 40px;
+                height: 40px;
+                background: rgba(66, 133, 244, 0.2);
+                border-radius: 50%;
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                z-index: -1;
+              "></div>
+            `
+
+                        const myMarkerOverlay = new window.kakao.maps.CustomOverlay({
+                            position: position,
+                            content: myLocationContent,
+                            map: kakaoMap,
+                            yAnchor: 0.5,
+                            xAnchor: 0.5,
+                            zIndex: 5,
+                        })
+
+                        setMyLocationMarker(myMarkerOverlay)
+                    }
+
+                    // 지도 로드 후 매장 검색
+                    searchStoresInCurrentView(kakaoMap)
+
+                    // 지도 이동 이벤트 리스너 추가
+                    let searchTimeout = null
+                    window.kakao.maps.event.addListener(kakaoMap, "idle", () => {
+                        if (searchTimeout) {
+                            clearTimeout(searchTimeout)
+                        }
+                        searchTimeout = setTimeout(() => {
+                            searchStoresInCurrentView(kakaoMap)
+                        }, 500)
+                    })
+
+                    // 지도 클릭 시 인포윈도우 닫기
+                    window.kakao.maps.event.addListener(kakaoMap, "click", () => {
+                        if (window.currentInfoWindow) {
+                            window.currentInfoWindow.setMap(null)
+                            window.currentInfoWindow = null
+                        }
+                        setInfoWindow(null)
+                        setSelectedStore(null)
+                    })
+                }
+
+                // 사용자 현재 위치 가져오기
+                if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(
+                        (position) => {
+                            // 위치 정보 성공적으로 가져옴
+                            const lat = position.coords.latitude
+                            const lng = position.coords.longitude
+                            initializeMap(lat, lng, true)
+                        },
+                        (error) => {
+                            // 위치 정보 가져오기 실패 시 서울 중심으로 기본 설정
+                            console.log("위치 정보를 가져올 수 없습니다. 기본 위치(서울)로 설정합니다.", error)
+                            initializeMap(37.5665, 126.978, false)
+                        },
+                        {
+                            enableHighAccuracy: false,
+                            timeout: 10000,
+                            maximumAge: 60000,
+                        },
+                    )
+                } else {
+                    // Geolocation을 지원하지 않는 브라우저
+                    console.log("이 브라우저는 위치 정보를 지원하지 않습니다. 기본 위치(서울)로 설정합니다.")
+                    initializeMap(37.5665, 126.978, false)
+                }
             })
         }
 
@@ -765,24 +871,6 @@ const Market = () => {
         }
     }
 
-    // 시/도 변경 시 구/군 초기화
-    const handleCityChange = (city) => {
-        setSelectedCity(city)
-        setSelectedDistrict("")
-    }
-
-    // 구/군 변경 시 자동 검색
-    const handleDistrictChange = (district) => {
-        setSelectedDistrict(district)
-    }
-
-    // 구/군 선택 완료 시 검색 실행
-    useEffect(() => {
-        if (selectedCity && selectedDistrict) {
-            searchByRegion()
-        }
-    }, [selectedCity, selectedDistrict])
-
     // 현재 지도 영역에서 매장 검색
     const searchStoresInCurrentView = async (kakaoMap) => {
         if (!window.kakao || !window.kakao.maps || !window.kakao.maps.services) {
@@ -815,17 +903,46 @@ const Market = () => {
                 await new Promise((resolve) => {
                     const searchOptions = {
                         bounds: bounds, // 현재 지도 영역으로 검색 제한
-                        size: 15, // 검색 결과 개수 증가
+                        size: 15, // 검색 결과 개수
                     }
 
                     ps.keywordSearch(
                         keyword,
                         (data, status) => {
                             if (status === window.kakao.maps.services.Status.OK) {
-                                // 하나로마트 제외 필터링
-                                const filteredData = data.filter(
-                                    (place) => !place.place_name.includes("하나로마트") && !place.place_name.includes("하나로 마트"),
-                                )
+                                const filteredData = data.filter((place) => {
+                                    const name = place.place_name.toLowerCase()
+                                    const category = place.category_name || ""
+
+                                    // 음식점/카페/식당 카테고리만 확실히 제외
+                                    if (
+                                        category.includes("음식점") ||
+                                        category.includes("카페") ||
+                                        category.includes("커피") ||
+                                        category.includes("베이커리") ||
+                                        category.includes("치킨") ||
+                                        category.includes("피자") ||
+                                        category.includes("분식")
+                                    ) {
+                                        return false
+                                    }
+
+                                    // 로컬푸드, 직매장, 농산물, 농협, 장터, 시장 관련 포함
+                                    if (
+                                        name.includes("로컬푸드") ||
+                                        name.includes("직매장") ||
+                                        name.includes("농산물") ||
+                                        name.includes("농협") ||
+                                        name.includes("하나로") ||
+                                        name.includes("장터") ||
+                                        name.includes("농민") ||
+                                        name.includes("농부") ||
+                                        name.includes("친환경")
+                                    ) {
+                                        return true
+                                    }
+                                    return false
+                                })
 
                                 // 검색 결과를 매장 데이터로 변환
                                 const storeData = filteredData.map((place, index) => ({
