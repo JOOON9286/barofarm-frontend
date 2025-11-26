@@ -106,6 +106,16 @@ function Login() {
                     } else {
                         window.location.href = "/"
                     }
+                    if (role === "ROLE_ADMIN") {
+                        // 관리자일 경우 /admin 경로로 이동
+                        window.location.href = "/admin"
+                    } else if (role === "ROLE_FARMER") {
+                        // 농부일 경우 /farmer 경로로 이동
+                        window.location.href = "/farmer"
+                    } else {
+                        // 일반 사용자일 경우 메인 페이지로 이동
+                        window.location.href = "/"
+                    }
                 } else {
                     alert("로그인 실패: accessToken이 없습니다.")
                     setIsLoading(false)
