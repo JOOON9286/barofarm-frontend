@@ -22,6 +22,9 @@ import FarmerB2BRequests from "./pages/farmer/FarmerB2BRequests";
 
 import AdminRouteGuard from "./components/guard/AdminRouteGuard";
 
+import Success from "./pages/Pay/Success"
+// import Fail from "./pages/Pay/Fail";
+
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import "./App.css";
@@ -57,6 +60,10 @@ function App() {
                     <Route path="/category/:category" element={<CategoryProducts />} />
                     <Route path="/about" element={<About />} />
                     <Route path="/search" element={<Search />} />
+
+                    <Route path="/success" element={<Success />} />
+                    {/* <Route path="/fail" element={<Fail />} /> */}
+
                     <Route path="/market" element={<UserRouteGuard><Market /></UserRouteGuard>} />
                     <Route path="/subscription" element={<UserRouteGuard><Subscription /></UserRouteGuard>} />
                     <Route path="/b2b" element={<UserRouteGuard><B2B /></UserRouteGuard>} />
