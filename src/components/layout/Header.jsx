@@ -6,6 +6,7 @@ import "../../styles/components/layout/Header.css"
 import { getLocalCartCount } from "../../utils/cartUtils"
 import { useCustomAlert } from "../../hooks/useCustomAlert"
 import CustomAlert from "../common/CustomAlert"
+import AlertModal from "../../pages/Auth/AlertModal"
 
 const Header = () => {
     const [searchTerm, setSearchTerm] = useState("")
@@ -19,6 +20,11 @@ const Header = () => {
 
     // 커스텀 알럿 훅 사용
     const { alertState, showConfirm, hideAlert } = useCustomAlert()
+
+    //  토스트 알럿 상태 (로그아웃/검색 안내 등)
+    const [toastOpen, setToastOpen] = useState(false)
+    const [toastMessage, setToastMessage] = useState("")
+    const [toastType, setToastType] = useState("info")
 
     //나중엔 로그인 유저 정보에서 가져오도록 수정해야 함
     const isFarmer = location.pathname.startsWith("/farmer")
@@ -48,6 +54,8 @@ const Header = () => {
             }
         } else {
             console.log("토큰이 없습니다. 로그인 상태가 아닙니다.")
+            setIsLoggedIn(false)
+            setUserName("")
         }
     }, [location])
 
@@ -88,6 +96,7 @@ const Header = () => {
         }
     }, [])
 
+    //  검색
     const handleSearch = (e) => {
         e.preventDefault()
         if (searchTerm.trim()) {
@@ -95,8 +104,10 @@ const Header = () => {
             navigate(`/search?q=${encodeURIComponent(searchTerm.trim())}`)
             setSearchTerm("") // 검색 후 검색창 비우기
         } else {
-            // 검색어가 없을 경우 알림
-            alert("검색어를 입력해주세요.")
+            // alert 대신 토스트 알럿 사용
+            setToastMessage("검색어를 입력해주세요.")
+            setToastType("success")
+            setToastOpen(true)
         }
     }
 
@@ -113,24 +124,11 @@ const Header = () => {
 
         // 3. 로그아웃 메시지 표시 (선택사항)
         console.log("로그아웃 되었습니다.")
+        navigate("/")
 
-        // 4. 홈페이지로 리다이렉트 (필요한 경우 주석 해제)
-        window.location.href = "/"
-
-        // 또는 간단한 알림 표시 (선택사항)
-        alert("로그아웃 되었습니다.")
-    }
-
-    // 비로그인 사용자가 찜하기 클릭 시 처리 - 커스텀 알럿 사용
-    const handleWishlistClick = (e) => {
-        e.preventDefault()
-        showConfirm(
-            "로그인하셔야 찜 서비스를 이용하실 수 있습니다.\n로그인 페이지로 이동하시겠습니까?",
-            () => {
-                window.location.href = "/auth/login"
-            },
-            "로그인 필요",
-        )
+        setToastMessage("로그아웃 되었습니다.")
+        setToastType("success")
+        setToastOpen(true)
     }
 
     return (
@@ -216,8 +214,8 @@ const Header = () => {
                                 )}
                             </div>
 
-                            {/* 찜하기 아이콘 - 항상 표시 */}
-                            {isLoggedIn ? (
+                            {/* 찜 아이콘 - 로그인한 경우에만 표시 */}
+                            {isLoggedIn && (
                                 <Link to="/mypage?tab=wishlist" className="icon-wrapper">
                                     <svg
                                         className="header-icon heart-icon"
@@ -229,35 +227,25 @@ const Header = () => {
                                         <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
                                     </svg>
                                 </Link>
-                            ) : (
-                                <div className="icon-wrapper" onClick={handleWishlistClick}>
+                            )}
+
+                            {/* 장바구니 아이콘 - 로그인한 경우에만 표시 */}
+                            {isLoggedIn && (
+                                <Link to="/cart" className="icon-wrapper cart-icon-wrapper">
                                     <svg
-                                        className="header-icon heart-icon"
+                                        className="header-icon cart-icon"
                                         viewBox="0 0 24 24"
                                         fill="none"
                                         stroke="currentColor"
                                         strokeWidth="1.5"
                                     >
-                                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                                        <circle cx="8" cy="21" r="1" />
+                                        <circle cx="19" cy="21" r="1" />
+                                        <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57L20.05 7H5.12" />
                                     </svg>
-                                </div>
+                                    {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
+                                </Link>
                             )}
-
-                            {/* 장바구니 아이콘 */}
-                            <Link to="/cart" className="icon-wrapper cart-icon-wrapper">
-                                <svg
-                                    className="header-icon cart-icon"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="1.5"
-                                >
-                                    <circle cx="8" cy="21" r="1" />
-                                    <circle cx="19" cy="21" r="1" />
-                                    <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57L20.05 7H5.12" />
-                                </svg>
-                                {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
-                            </Link>
                         </div>
                     </div>
                 </div>
@@ -314,6 +302,15 @@ const Header = () => {
                 cancelText={alertState.cancelText}
                 onConfirm={alertState.onConfirm}
                 onCancel={alertState.onCancel}
+            />
+
+            {/* 토스트 알럿 (로그아웃/검색 안내) */}
+            <AlertModal
+                isOpen={toastOpen}
+                message={toastMessage}
+                type={toastType}
+                duration={2000}
+                onClose={() => setToastOpen(false)}
             />
         </>
     )
