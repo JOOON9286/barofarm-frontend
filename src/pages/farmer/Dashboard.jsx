@@ -58,7 +58,7 @@ function Dashboard() {
                 throw new Error("인증 토큰이 없습니다.")
             }
 
-            console.log("📡 대시보드 데이터 API 호출 시작: http://localhost:8080/api/order/sales/history")
+            console.log("대시보드 데이터 API 호출 시작: http://localhost:8080/api/order/sales/history")
 
             const response = await fetch("http://localhost:8080/api/order/sales/history", {
                 method: "GET",
@@ -73,11 +73,11 @@ function Dashboard() {
             }
 
             const apiData = await response.json()
-            console.log("📋 대시보드용 API 데이터:", apiData)
+            console.log("대시보드용 API 데이터:", apiData)
 
             // 이번 주 범위 계산
             const { startOfWeek, endOfWeek } = getThisWeekRange()
-            console.log("📅 이번 주 범위:", startOfWeek.toISOString(), "~", endOfWeek.toISOString())
+            console.log("이번 주 범위:", startOfWeek.toISOString(), "~", endOfWeek.toISOString())
 
             // 이번 주 주문들만 필터링
             const thisWeekOrders = apiData.filter((order) => {
@@ -85,7 +85,7 @@ function Dashboard() {
                 return orderDate >= startOfWeek && orderDate <= endOfWeek
             })
 
-            console.log("📊 이번 주 주문 건수:", thisWeekOrders.length)
+            console.log("이번 주 주문 건수:", thisWeekOrders.length)
 
             // 이번 주 매출 합계 계산 (취소된 주문 제외)
             const weeklyRevenue = thisWeekOrders
@@ -95,8 +95,8 @@ function Dashboard() {
             // 이번 주 주문 건수 (취소된 주문 제외)
             const orderCount = thisWeekOrders.filter((order) => mapStatus(order.status) !== "주문취소").length
 
-            console.log("💰 이번 주 매출:", weeklyRevenue)
-            console.log("📦 이번 주 주문 건수:", orderCount)
+            console.log("이번 주 매출:", weeklyRevenue)
+            console.log("이번 주 주문 건수:", orderCount)
 
             setDashboardSummary({
                 weeklyRevenue,
@@ -104,7 +104,7 @@ function Dashboard() {
                 loading: false,
             })
         } catch (err) {
-            console.error("❌ 대시보드 데이터 로딩 오류:", err)
+            console.error("대시보드 데이터 로딩 오류:", err)
             setDashboardSummary((prev) => ({ ...prev, loading: false }))
         }
     }

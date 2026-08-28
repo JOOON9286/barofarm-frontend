@@ -203,7 +203,7 @@ const ProductList = () => {
                 </div>
             ) : error ? (
                 <div className="product-loading">
-                    <p style={{ color: "red" }}>⚠️ API 연결 오류: {error}</p>
+                    <p style={{ color: "red" }}>API 연결 오류: {error}</p>
                     <p style={{ fontSize: "14px", color: "#666" }}>백엔드 서버 연결을 확인해주세요.</p>
                     <p style={{ fontSize: "12px", color: "#999" }}>
                         확인사항: 백엔드 서버가 http://localhost:8080에서 실행 중인지, CORS 설정이 되어있는지 확인해주세요.

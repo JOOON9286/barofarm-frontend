@@ -57,10 +57,10 @@ const FarmerSalesHistory = () => {
 
     // API 데이터를 화면용 데이터로 변환 (주문 단위로 그룹핑)
     const transformApiData = (apiData) => {
-        console.log("🔄 API 데이터 변환 시작:", apiData)
+        console.log("API 데이터 변환 시작:", apiData)
 
         const transformedData = apiData.map((order) => {
-            console.log("📦 주문 데이터 처리:", order)
+            console.log("주문 데이터 처리:", order)
 
             // 주문에 포함된 상품들의 총 개수 계산
             const totalItems = order.items.reduce((sum, item) => sum + item.quantity, 0)
@@ -86,14 +86,14 @@ const FarmerSalesHistory = () => {
                 originalOrderData: order,
             }
 
-            console.log("✅ 변환된 주문:", transformedOrder)
+            console.log("변환된 주문:", transformedOrder)
             return transformedOrder
         })
 
         // 주문번호 기준 내림차순 정렬 (큰 번호부터)
         transformedData.sort((a, b) => b.orderId - a.orderId)
 
-        console.log("🎯 최종 변환된 데이터:", transformedData)
+        console.log("최종 변환된 데이터:", transformedData)
         return transformedData
     }
 
@@ -104,13 +104,13 @@ const FarmerSalesHistory = () => {
             setError(null)
 
             const token = localStorage.getItem("accessToken")
-            console.log("🔑 사용할 토큰:", token ? "토큰 존재" : "토큰 없음")
+            console.log("사용할 토큰:", token ? "토큰 존재" : "토큰 없음")
 
             if (!token) {
                 throw new Error("인증 토큰이 없습니다.")
             }
 
-            console.log("📡 API 호출 시작: http://localhost:8080/api/order/sales/history")
+            console.log("API 호출 시작: http://localhost:8080/api/order/sales/history")
 
             const response = await fetch("http://localhost:8080/api/order/sales/history", {
                 method: "GET",
@@ -120,7 +120,7 @@ const FarmerSalesHistory = () => {
                 },
             })
 
-            console.log("📨 API 응답 상태:", response.status, response.statusText)
+            console.log("API 응답 상태:", response.status, response.statusText)
 
             if (!response.ok) {
                 if (response.status === 401) {
@@ -133,9 +133,9 @@ const FarmerSalesHistory = () => {
             }
 
             const apiData = await response.json()
-            console.log("📋 받은 API 데이터:", apiData)
-            console.log("📊 데이터 타입:", typeof apiData, "배열 여부:", Array.isArray(apiData))
-            console.log("📈 데이터 길이:", apiData?.length || 0)
+            console.log("받은 API 데이터:", apiData)
+            console.log("데이터 타입:", typeof apiData, "배열 여부:", Array.isArray(apiData))
+            console.log("데이터 길이:", apiData?.length || 0)
 
             const transformedData = transformApiData(apiData)
 
@@ -143,9 +143,9 @@ const FarmerSalesHistory = () => {
             setFilteredSales(transformedData)
             calculateStats(transformedData)
 
-            console.log("✅ 데이터 설정 완료")
+            console.log("데이터 설정 완료")
         } catch (err) {
-            console.error("❌ 판매 내역 조회 오류:", err)
+            console.error("판매 내역 조회 오류:", err)
             setError(err.message)
         } finally {
             setLoading(false)
@@ -154,7 +154,7 @@ const FarmerSalesHistory = () => {
 
     // 컴포넌트 마운트 시 데이터 로드
     useEffect(() => {
-        console.log("🚀 컴포넌트 마운트 - API 호출 시작")
+        console.log("컴포넌트 마운트 - API 호출 시작")
         fetchSalesHistory()
     }, [])
 
@@ -190,7 +190,7 @@ const FarmerSalesHistory = () => {
             pendingOrders: data.filter((order) => ["배송중", "결제완료"].includes(order.status)).length,
         }
 
-        console.log("📊 계산된 통계:", stats)
+        console.log("계산된 통계:", stats)
         setStats(stats)
     }
 
@@ -259,7 +259,7 @@ const FarmerSalesHistory = () => {
                 break
         }
 
-        console.log("🔍 필터링 결과:", result.length, "건")
+        console.log("필터링 결과:", result.length, "건")
         setFilteredSales(result)
         setCurrentPage(1)
     }, [salesData, searchTerm, dateFilter, statusFilter, sortOption])
@@ -301,7 +301,7 @@ const FarmerSalesHistory = () => {
 
     // 데이터 새로고침 핸들러
     const handleRefresh = () => {
-        console.log("🔄 수동 새로고침 시작")
+        console.log("수동 새로고침 시작")
         fetchSalesHistory()
     }
 

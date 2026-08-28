@@ -275,9 +275,9 @@ function ProductDetail() {
             console.log("리뷰 목록 불러오기 성공:", data)
 
             setReviews(data)
-            setReviewCount(data.length) // 👉 리뷰 수
+            setReviewCount(data.length) // 리뷰 수
             const avg = data.length > 0 ? data.reduce((sum, r) => sum + r.rating, 0) / data.length : 0
-            setAverageRating(avg.toFixed(1)) // 👉 평균 평점 소수점 1자리
+            setAverageRating(avg.toFixed(1)) // 평균 평점 소수점 1자리
         } catch (err) {
             console.error("리뷰 불러오기 오류:", err)
         }
